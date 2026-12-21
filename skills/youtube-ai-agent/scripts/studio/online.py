@@ -1,0 +1,147 @@
+"""Network operations are opt-in. No browser cookies or stored OAuth tokens."""
+import base64
+import hashlib
+import json
+import os
+import re
+import urllib.error
+import urllib.request
+from datetime import datetime, timedelta, timezone
+from html import unescape
+from urllib.parse import urlencode, urlsplit
+
+from .plan import SCHEMA, validate
+
+
+class NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, *args):
+        return None
+
+
+def secret(name):
+    value = os.getenv(name)
+    if not value:
+        raise ValueError(f"Set {name} in your environment")
+    return value
+
+
+def call(url, headers, body=None, method=None, length=None, binary=False):
+    if isinstance(body, dict):
+        body = json.dumps(body).encode()
+        headers = {**headers, "Content-Type": "application/json"}
+    if length is not None:
+        headers = {**headers, "Content-Length": str(length)}
+    req = urllib.request.Request(url, data=body, headers=headers, method=method)
+    try:
+        with urllib.request.build_opener(NoRedirect()).open(req, timeout=300) as res:
+            data = res.read()
+            return (data if binary else (json.loads(data) if data else {})), res.headers.get("Location")
+    except urllib.error.HTTPError as ex:
+        # Never print a signed upload URL, key, prompt or raw remote error body.
+        raise RuntimeError(f"{urlsplit(url).hostname} returned HTTP {ex.code}. "
+                           "Check permissions, request format, access and quotas.") from None
+    except (OSError, ValueError):
+        raise RuntimeError(f"Invalid response or connection failure at {urlsplit(url).hostname}") from None
+
+
+def discover(query, days, region, language, limit):
+    if not 1 <= days <= 365 or not 1 <= limit <= 50 or not re.fullmatch("[A-Z]{2}", region):
+        raise ValueError("Use 1-365 days, 1-50 results and a two-letter region such as SE")
+    since = datetime.now(timezone.utc) - timedelta(days=days)
+    params = dict(q=query, part="snippet", type="video", order="viewCount", regionCode=region,
+                  relevanceLanguage=language, maxResults=limit,
+                  publishedAfter=since.strftime("%Y-%m-%dT%H:%M:%SZ"))
+    res, _ = call("https://www.googleapis.com/youtube/v3/search?" + urlencode(params),
+                  {"X-Goog-Api-Key": secret("YOUTUBE_API_KEY")})
+    videos = []
+    for item in res["items"]:
+        snippet = item["snippet"]
+        vid = item["id"]["videoId"]
+        videos.append(dict(title=unescape(snippet["title"]), channel=snippet["channelTitle"],
+                           published=snippet["publishedAt"], url="https://www.youtube.com/watch?v=" + vid))
+    return {"source": "YouTube", "query": query, "order": "viewCount", "videos": videos}
+
+
+def openai(path, payload):
+    token = secret("OPENAI_API_KEY")
+    return call("https://api.openai.com/v1/" + path, {"Authorization": f"Bearer {token}"}, payload)[0]
+
+
+def generate(request, model):
+    spec = dict(type="json_schema", name="storyboard", strict=True, schema=SCHEMA)
+    data = openai("responses", dict(model=model, input=request, store=False, text={"format": spec}))
+    for item in data.get("output", []):
+        for chunk in item.get("content", []):
+            if chunk.get("type") == "output_text":
+                plan = validate(json.loads(chunk["text"]))
+                supplied = set(re.findall(r'https://[^\s"<>\\]+', request))
+                if not set(plan["sources"]) <= supplied:
+                    raise ValueError("Generated source missing from input. Review the brief.")
+                return plan
+    raise ValueError("No storyboard returned. Review your brief or model access.")
+
+
+def speak(text, language, path):
+    voice = secret("ELEVENLABS_VOICE_ID")
+    if not re.fullmatch(r"[A-Za-z0-9_-]{1,100}", voice):
+        raise ValueError("Invalid voice ID")
+    audio, _ = call("https://api.elevenlabs.io/v1/text-to-speech/" + voice + "?output_format=mp3_44100_128",
+                    {"xi-api-key": secret("ELEVENLABS_API_KEY")},
+                    {"model_id": "eleven_v3", "text": text, "language_code": language}, binary=True)
+    if not audio:
+        raise ValueError("Empty TTS response")
+    path.write_bytes(audio)
+
+
+def illustrate(plan, folder, model):
+    size = "1024x1536" if plan["format"] == "short" else "1536x1024"
+    folder.mkdir(parents=True, exist_ok=True)
+    for i, scene in enumerate(plan["scenes"], 1):
+        output = folder / f"{i:02}.png"
+        if output.exists():
+            continue
+        prompt = ("Original editorial photography, clean natural light, teal and warm amber. "
+                  "Keep subject centered and lower third clear. No typography or logos. " + scene["visual"])
+        data = openai("images/generations", dict(prompt=prompt, model=model, size=size, n=1))
+        image = base64.b64decode(data["data"][0]["b64_json"], validate=True)
+        if not image.startswith(b"\x89PNG\r\n\x1a\n"):
+            raise ValueError("Expected a PNG image")
+        with output.open("xb") as file:
+            file.write(image)
+
+
+def review(folder, settings):
+    from .plan import load
+    metadata = load(folder / "metadata.json")
+    body = {"snippet": metadata, "status": settings}
+    digest = hashlib.sha256(json.dumps(body, sort_keys=True).encode())
+    with (folder / "video.mp4").open("rb") as file:
+        for chunk in iter(lambda: file.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return body, digest.hexdigest()[:16]
+
+
+def upload(folder, settings, approval):
+    body, fingerprint = review(folder, settings)
+    if not approval:
+        return {"preview": body, "approval": fingerprint, "uploaded": False}
+    if approval != fingerprint:
+        raise ValueError("Review again. Video, metadata or upload settings changed.")
+    token = secret("YOUTUBE_OAUTH_TOKEN")
+    video = folder / "video.mp4"
+    size = video.stat().st_size
+    auth = {"Authorization": f"Bearer {token}"}
+    url = ("https://www.googleapis.com/upload/youtube/v3/videos?"
+           "part=snippet,status&uploadType=resumable&notifySubscribers=false")
+    # Keep a marker even on ambiguous failures. Review Studio before retrying.
+    with (folder / "upload.lock").open("x") as lock:
+        lock.write(fingerprint)
+    _, location = call(url, {**auth, "X-Upload-Content-Length": str(size),
+                             "X-Upload-Content-Type": "video/mp4"}, body)
+    target = urlsplit(location or "")
+    if target.scheme != "https" or target.netloc not in {"www.googleapis.com", "youtube.googleapis.com"}:
+        raise ValueError("Unexpected upload location. Stopped before sending media.")
+    with video.open("rb") as file:
+        result, _ = call(location, {**auth, "Content-Type": "video/mp4"}, file, "PUT", size)
+    return {"uploaded": True, "url": "https://youtu.be/" + result["id"],
+            "privacy": result.get("status", {}).get("privacyStatus", "verify in Studio")}

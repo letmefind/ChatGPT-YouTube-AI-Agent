@@ -1,0 +1,11 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "youtube-ai-agent",
+  "version": "0.1.0",
+  "description": "Plan, score and render original YouTube videos from a brief, with English and Persian tools and a separate upload review.",
+  "author": {
+    "name": "letmefind"
+  },
+  "repository": "https://github.com/letmefind/youtube-ai-agent",
+  "license": "MIT"
+}

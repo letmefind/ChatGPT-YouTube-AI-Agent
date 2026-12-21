@@ -1,0 +1,42 @@
+{
+  "language": "en",
+  "format": "short",
+  "angle": "Diagnose a frozen call by comparing latency at rest and during an upload.",
+  "title": "Fast Wi-Fi, frozen calls? Try this test",
+  "thumbnail": "Watch the delay",
+  "description": "Test why a video call freezes even when your internet speed looks great. Compare idle and loaded latency before changing equipment.",
+  "tags": [
+    "loaded latency",
+    "Wi-Fi",
+    "video calls",
+    "bufferbloat"
+  ],
+  "sources": [],
+  "scenes": [
+    {
+      "heading": "Speed isn't delay",
+      "narration": "Why does your call freeze when your speed test looks fine?",
+      "visual": "Split screen of a clear video call and a frozen frame."
+    },
+    {
+      "heading": "Start at rest",
+      "narration": "Pause other transfers. Run a speed test that shows both idle and loaded latency.",
+      "visual": "Close up of a laptop with a simple latency chart."
+    },
+    {
+      "heading": "Watch the upload",
+      "narration": "Compare the idle delay with the delay during the upload. Both are measured in milliseconds.",
+      "visual": "A row of packets builds into a queue."
+    },
+    {
+      "heading": "Check the queue",
+      "narration": "If the delay jumps under load, a queue may be holding up your call.",
+      "visual": "One turquoise packet caught behind a line of file transfers."
+    },
+    {
+      "heading": "Try one change",
+      "narration": "Pause your cloud backup during the next call. Does the freeze go away?",
+      "visual": "A home office with a smooth video call and a paused sync icon."
+    }
+  ]
+}
