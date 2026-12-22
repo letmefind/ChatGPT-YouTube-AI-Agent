@@ -1,20 +1,32 @@
 ![Brief to Cut — A ChatGPT skill for YouTube creators. A lighthouse stands against a rising moon.](docs/header.png)
 
-**Brief to Cut is a ChatGPT skill for YouTube creators.** Turn a viewer’s question into an original script, a shot list and a captioned video you can review before publishing. Works with Codex, too.
+**Brief to Cut is a ChatGPT skill for YouTube creators.** Turn a viewer’s question into an original script, a shot list and a narrated, captioned video you can review before publishing. Works with Codex, too.
 
-**[Download the plugin](https://github.com/letmefind/youtube-ai-agent/releases/download/v0.2.0/brief-to-cut.zip)** &nbsp; · &nbsp; [Try the prompt in ChatGPT](docs/start.md) &nbsp; · &nbsp; [Download the 31-second demo](https://github.com/letmefind/youtube-ai-agent/releases/download/v0.2.0/brief-to-cut-demo.mp4)
+**[Download the plugin](https://github.com/letmefind/youtube-ai-agent/releases/download/v0.3.0/brief-to-cut.zip)** &nbsp; · &nbsp; [Download Voice Studio](https://github.com/letmefind/youtube-ai-agent/releases/download/v0.3.0/voice-studio.html) &nbsp; · &nbsp; [Hear the 25-second demo](https://github.com/letmefind/youtube-ai-agent/releases/download/v0.3.0/brief-to-cut-demo.mp4)
 
 ## Start with one question
 
 > Why does the moon look so small in photos? Turn this into a 30-second YouTube Short for beginners. Give me two openings and five shots. Show what changes when I step back and zoom in.
 
-[![Three frames from the demo. From farther away, the moon appears much larger beside the same lighthouse.](docs/short.jpg)](https://github.com/letmefind/youtube-ai-agent/releases/download/v0.2.0/brief-to-cut-demo.mp4)
+[![Three frames from the demo. From farther away, the moon appears much larger beside the same lighthouse.](docs/short.jpg)](https://github.com/letmefind/youtube-ai-agent/releases/download/v0.3.0/brief-to-cut-demo.mp4)
 
-The [sample storyboard](skills/brief-to-cut/references/example.json) pairs every spoken line with a visual direction. [Download the sample project](https://github.com/letmefind/youtube-ai-agent/releases/download/v0.2.0/brief-to-cut-review.zip), unzip it and open `index.html`. Select a shot to play it, then download the script, captions or cover. The demo is silent and works offline.
+The [sample storyboard](skills/brief-to-cut/references/example.json) pairs every spoken line with a visual direction. [Download the sample project](https://github.com/letmefind/youtube-ai-agent/releases/download/v0.3.0/brief-to-cut-review.zip), unzip it and open `index.html`. Select a shot to play it, then download the script, captions or cover. The sample uses a synthetic voice and the original **Glow** instrumental. It works offline.
+
+## Choose the voice of your channel
+
+Compare nine AI voice samples in [Voice Studio](https://github.com/letmefind/youtube-ai-agent/releases/download/v0.3.0/voice-studio.html). Open the downloaded page in your browser, set the pace and music, and save a reusable voice profile. No sign-in or API key is needed to listen.
+
+| Listen to the same lesson | Narrator | Accent |
+| --- | --- | --- |
+| [English · 25 seconds](https://github.com/letmefind/youtube-ai-agent/releases/download/v0.3.0/brief-to-cut-demo.mp4) | Heart | American |
+| [English · 27 seconds](https://github.com/letmefind/youtube-ai-agent/releases/download/v0.3.0/brief-to-cut-uk.mp4) | George | British |
+| [Español · 26 seconds](https://github.com/letmefind/youtube-ai-agent/releases/download/v0.3.0/brief-to-cut-es.mp4) | Dora | Spanish |
+
+Generate new lines with local Kokoro or an optional paid voice provider. The mixer lowers music under speech. Each review includes captions and a separate voice track when narrated. [Set up narration and compare engines](docs/voice.md)
 
 ## Use it in ChatGPT
 
-1. Download [brief-to-cut.zip](https://github.com/letmefind/youtube-ai-agent/releases/download/v0.2.0/brief-to-cut.zip). Keep it zipped.
+1. Download [brief-to-cut.zip](https://github.com/letmefind/youtube-ai-agent/releases/download/v0.3.0/brief-to-cut.zip). Keep it zipped.
 2. On ChatGPT web, open **Plugins → Add ZIP file** if your account has that option. Choose the file and enable **Brief to Cut**.
 3. Try the question above or bring your own topic. Specify your audience, language and target length.
 
@@ -49,9 +61,16 @@ python3 agent.py demo --render --out runs/first
 python3 agent.py demo --lang es --render --out runs/spanish
 ~~~
 
+The CLI sample defaults to silence. After [Kokoro setup](docs/voice.md#local-neural-speech), use these commands to hear a preview and render the full video with the same settings.
+
+~~~sh
+python3 agent.py preview --voice kokoro --speaker af_heart --speed 0.90 --music glow --out runs/voice
+python3 agent.py demo --profile runs/voice/voice.json --render --out runs/narrated
+~~~
+
 ## Languages
 
-English is the default. Choose a language for the script, captions, metadata and review page. Arabic and Persian use a right-to-left layout.
+English is the default. Choose a language for the script, captions, metadata and review page. Arabic and Persian use a right-to-left layout. Speech availability varies by engine.
 
 [English](docs/languages.md#english) · [Español](docs/languages.md#español) · [Français](docs/languages.md#français) · [Deutsch](docs/languages.md#deutsch) · [Português do Brasil](docs/languages.md#português-do-brasil) · [Svenska](docs/languages.md#svenska) · [العربية](docs/languages.md#العربية) · [فارسی](README.fa.md)
 

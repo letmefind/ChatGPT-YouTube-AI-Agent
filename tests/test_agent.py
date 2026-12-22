@@ -16,7 +16,7 @@ from zipfile import ZipFile
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "skills/brief-to-cut/scripts"))
 sys.path.insert(0, str(ROOT))
-from studio import bundle, cli, editor, media, online, plan
+from studio import bundle, cli, editor, media, online, plan, voice
 from tools.package import package
 
 
@@ -68,7 +68,7 @@ class AgentTest(unittest.TestCase):
                     bundle.build(self.sample, out)
 
     def test_language_handoff(self):
-        self.assertEqual(cli.parser().parse_args(["demo"]).lang, "en")
+        self.assertEqual(voice.options(cli.parser().parse_args(["demo"]))[0].language, "en")
         for code, labels in editor.LANGUAGES.items():
             with self.subTest(code=code):
                 request = plan.prompt("Portraits", code, "short", "")
@@ -208,7 +208,7 @@ class AgentTest(unittest.TestCase):
         mp3 = subprocess.check_output(["ffmpeg", "-v", "error", "-f", "lavfi", "-i",
                                        "sine=frequency=440:duration=1", "-f", "mp3", "-"])
         image = {"data": [{"b64_json": base64.b64encode(png).decode()}]}
-        call.side_effect = [(discovery, None), (answer, None), (image, None), (mp3, None)]
+        call.side_effect = [(discovery, None), (answer, None), (image, None), ({"audio_base64": base64.b64encode(mp3).decode()}, None)]
         result = cli.run(cli.parser().parse_args(["produce", "Wi-Fi", "--research", "--images",
                                                  "--voice", "elevenlabs", "--out", str(self.dest)]))
         self.assertTrue(result["rendered"])

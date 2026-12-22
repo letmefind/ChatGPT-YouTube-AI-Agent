@@ -1,8 +1,8 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "brief-to-cut",
-  "version": "0.2.0",
-  "description": "A ChatGPT skill for YouTube creators. Write original scripts, plan shots and review captioned videos. Also works with Codex.",
+  "version": "0.3.0",
+  "description": "A ChatGPT skill for YouTube creators. Script, narrate and review captioned videos with Voice Studio. Also works with Codex.",
   "author": {
     "name": "letmefind"
   },
@@ -18,14 +18,17 @@
     "storyboard",
     "subtitles",
     "ffmpeg",
-    "creator-tools"
+    "creator-tools",
+    "voiceover",
+    "text-to-speech",
+    "kokoro"
   ],
   "extensions": {
     "com.openai": {
       "interface": {
         "displayName": "Brief to Cut",
         "shortDescription": "Plan YouTube videos in ChatGPT",
-        "longDescription": "A ChatGPT skill for YouTube creators. Develop an original angle, compare openings, write a script and review shots in eight languages. Render a captioned MP4 with local Python and FFmpeg where available. Online research, AI images and speech use optional external services. Uploading requires a separate approval.",
+        "longDescription": "A ChatGPT skill for YouTube creators. Plan original scripts, compare AI narrators, mix background music and review captioned videos. Local rendering requires Python and FFmpeg. Voice engines vary by language. Online research, images and cloud speech are optional. Upload requires separate approval.",
         "developerName": "letmefind",
         "category": "Productivity",
         "brandColor": "#D84720",
@@ -34,7 +37,7 @@
         "composerIcon": "./skills/brief-to-cut/assets/mark.svg",
         "defaultPrompt": [
           "Turn my idea into a 35-second YouTube Short with five shots and two different openings.",
-          "Compare three title and thumbnail pairs for my next video.",
+          "Preview two English narrators for my Short, one American and one British, with soft music. Use local voices.",
           "Read my retention export and suggest one edit to test."
         ]
       }

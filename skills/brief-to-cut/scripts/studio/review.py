@@ -41,8 +41,14 @@ def dashboard(plan, report, video, text, illustrated=False):
         else:
             player = f'<div class="cover">{escape(plan["thumbnail"])}</div>'
         player += f'<div class="legend" aria-live="polite">{escape(first["heading"])}</div>'
+    if report["voice"] != "none":
+        files.extend([("narration.wav", "narration"), ("voice.json", "profile")])
     downloads = "".join(f'<a href="{name}" download>{t[key]}</a>' for name, key in files)
     voice = t["silent"] if report["voice"] == "none" else escape(report["voice"])
+    if report["music"] != "off":
+        voice = (voice + " + " if report["voice"] != "none" else "") + t["music"]
+    if report["voice"] not in ("none", "files"):
+        voice += " · " + t["disclosure"]
     sources = "".join(f'<a href="{escape(u)}" rel="noreferrer">{escape(u)}</a>' for u in plan["sources"])
     return TEMPLATE.substitute(
         lang=lang, direction="rtl" if lang in RTL else "ltr", status=t["review"],

@@ -17,7 +17,10 @@
     "pairing": "Title & cover",
     "scene": "Scene",
     "visual": "Visual",
-    "play": "Play from"
+    "play": "Play from",
+    "narration": "Narration",
+    "profile": "Voice profile",
+    "music": "Music"
   },
   "es": {
     "name": "Spanish",
@@ -37,7 +40,10 @@
     "pairing": "Título y portada",
     "scene": "Escena",
     "visual": "Imagen",
-    "play": "Reproducir desde"
+    "play": "Reproducir desde",
+    "narration": "Narración",
+    "profile": "Perfil de voz",
+    "music": "Música"
   },
   "fr": {
     "name": "French",
@@ -57,7 +63,10 @@
     "pairing": "Titre et miniature",
     "scene": "Scène",
     "visual": "Visuel",
-    "play": "Lire à partir de"
+    "play": "Lire à partir de",
+    "narration": "Voix off",
+    "profile": "Profil vocal",
+    "music": "Musique"
   },
   "de": {
     "name": "German",
@@ -77,7 +86,10 @@
     "pairing": "Titel und Titelbild",
     "scene": "Szene",
     "visual": "Bild",
-    "play": "Abspielen ab"
+    "play": "Abspielen ab",
+    "narration": "Sprechspur",
+    "profile": "Stimmprofil",
+    "music": "Musik"
   },
   "pt": {
     "name": "Brazilian Portuguese",
@@ -97,7 +109,10 @@
     "pairing": "Título e capa",
     "scene": "Cena",
     "visual": "Imagem",
-    "play": "Reproduzir a partir de"
+    "play": "Reproduzir a partir de",
+    "narration": "Narração",
+    "profile": "Perfil de voz",
+    "music": "Música"
   },
   "sv": {
     "name": "Swedish",
@@ -117,7 +132,10 @@
     "pairing": "Titel och omslag",
     "scene": "Scen",
     "visual": "Bild",
-    "play": "Spela från"
+    "play": "Spela från",
+    "narration": "Berättarröst",
+    "profile": "Röstprofil",
+    "music": "Musik"
   },
   "ar": {
     "name": "Arabic",
@@ -137,7 +155,10 @@
     "pairing": "العنوان والغلاف",
     "scene": "المشهد",
     "visual": "الصورة",
-    "play": "تشغيل من"
+    "play": "تشغيل من",
+    "narration": "التعليق الصوتي",
+    "profile": "إعدادات الصوت",
+    "music": "موسيقى"
   },
   "fa": {
     "name": "Persian",
@@ -157,6 +178,9 @@
     "pairing": "عنوان و کاور",
     "scene": "صحنه",
     "visual": "تصویر",
-    "play": "پخش از"
+    "play": "پخش از",
+    "narration": "صدای گوینده",
+    "profile": "تنظیمات صدا",
+    "music": "موسیقی"
   }
 }

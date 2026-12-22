@@ -1,6 +1,6 @@
 ---
 name: brief-to-cut
-description: A ChatGPT skill for YouTube creators. Plan original videos and Shorts, write scripts and storyboards, review titles, analyze audience retention and render captioned cuts. Use in ChatGPT or Codex for YouTube production and channel reviews.
+description: A ChatGPT skill for YouTube creators. Plan original videos and Shorts, write scripts and storyboards, review titles, analyze audience retention and render captioned cuts. Use Voice Studio for synthetic narration, voice previews, accent selection, music and mixing. Use in ChatGPT or Codex for YouTube production and channel reviews.
 ---
 
 # Brief to Cut
@@ -38,16 +38,41 @@ in chat for creative tasks. No API key is needed to write a plan in chat.
    using the script path relative to this skill and absolute paths for user files.
    Add `--render` when the creator wants a video and FFmpeg with libass is installed.
    Use numbered approved images and recordings with `--assets DIR --voice files`.
-   Without assets, explain that the result has motion graphics and no narration.
+   Without images, use motion graphics. For narration or music, use Voice Studio below.
    If execution is unavailable, provide the JSON and commands. Never claim a render or
    measurement you did not perform.
 6. Deliver the review page, editable script, metadata, runtime, media if rendered, and
    any outstanding factual or rights checks. Keep replies short and useful.
 
+## Voice Studio
+
+- Match the spoken script to the requested language before synthesis. A voice setting
+  does not translate an existing plan. Use the same speaker for every scene.
+- For a tour or comparison, generate the offline picker with `python3 scripts/agent.py
+  studio --out NEW.html`. It has nine prerecorded AI samples in four languages.
+  The user can audition them and return the downloaded `voice.json`. No account needed.
+- If narration is requested and the creator has no preference, use local Kokoro when
+  installed for English, French, Spanish or Brazilian Portuguese. Start English with
+  `--voice kokoro --accent american --gender female --speed 0.90`. For a British male
+  narrator use `--accent british --gender male`. Select a different voice if requested.
+  List speakers with `voices --voice kokoro --lang en`. If models are missing, explain
+  the optional 354 MB download and follow [voice setup](references/voice.md).
+- To audition the actual script, run `preview --plan PLAN --voice kokoro --out NEW_DIR`
+  with the chosen controls. Offer `preview.wav` and save the adjacent `voice.json`.
+  Use `--profile PATH_TO_VOICE_JSON` with `build PLAN --render` to reuse it, or use
+  voice flags directly for a requested full render. Add `--music glow` for a light
+  instrumental or `--music PATH` for a permitted WAV or MP3. Respect requests for silence.
+- For expressive direction use `--voice openai` with style and emotion. For an
+  ElevenLabs catalog query, use `voices --voice elevenlabs` only when requested.
+  Both cloud engines need explicit authorization for each scope of usage. Never treat a
+  saved profile as permission to spend money. Never silently substitute a paid engine.
+- Label generated speech as synthetic when sharing clips. Check the first and last
+  words, quiet sections and caption breaks, and report estimated timing honestly.
+
 ## External actions
 
 Use built-in writing by default. Running `produce`, `draft --ai`, `illustrate`
-or the ElevenLabs voice option sends data to paid services. Obtain authorization
+or either cloud voice option sends data to paid services. Obtain authorization
 covering the data and expense first. Never ask for secrets in chat or expose environment
 variables. Use the local CLI only with credentials already configured by the operator.
 

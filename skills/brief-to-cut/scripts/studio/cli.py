@@ -1,15 +1,13 @@
 """Command line interface shared by the plugin and standalone checkout."""
 import argparse
 import json
-import shutil
 import subprocess
 import sys
 from pathlib import Path
 
-from . import editor, online, plan
+from . import audio, editor, models, online, plan, sampler, voice
 from .bundle import build
 
-VOICES = ["none", "say", "espeak", "elevenlabs"]
 IMAGE_MODEL = "gpt-image-2.5-sunburst"
 
 
@@ -23,20 +21,54 @@ def parser():
     def language(p):
         p.add_argument("--lang", choices=list(editor.LANGUAGES), default="en")
 
+    def studio(p, *, allow_files=False, choose_language=True):
+        group = p.add_argument_group("Voice Studio")
+        if choose_language:
+            group.add_argument("--lang", choices=list(editor.LANGUAGES), help="Defaults to profile language or en")
+        engines = [v for v in voice.ENGINES if allow_files or v != "files"]
+        group.add_argument("--voice", choices=engines, help="OpenAI and ElevenLabs incur charges")
+        group.add_argument("--profile", type=Path, help="Reuse voice.json from a preview")
+        group.add_argument("--speaker", help="Voice name or ElevenLabs ID")
+        group.add_argument("--accent", type=str.lower, help="e.g. american or british")
+        group.add_argument("--gender", choices=voice.GENDERS)
+        group.add_argument("--age", choices=voice.AGES, help="OpenAI hint or ElevenLabs filter")
+        group.add_argument("--style", choices=list(voice.STYLES), help="OpenAI delivery instructions")
+        group.add_argument("--emotion", choices=voice.EMOTIONS, help="OpenAI delivery instructions")
+        group.add_argument("--speed", type=float, help="Speech rate, 0.7–1.2")
+        group.add_argument("--music", help="glow, off or a local MP3/WAV path")
+        group.add_argument("--music-db", type=float, help="Music trim from -32 to -8 dB, default -17")
+
+    command("setup-kokoro", "Download and verify optional Kokoro models from GitHub (354 MB)")
+
+    p = command("studio", "Make a standalone HTML voice picker with offline samples")
+    p.add_argument("--out", type=Path, default=Path("runs/voice-studio.html"))
+
+    p = command("voices", "List speakers. ElevenLabs queries your account when explicitly selected.")
+    p.add_argument("--voice", choices=["kokoro", "openai", "elevenlabs", "say", "espeak"], default="kokoro")
+    language(p)
+    p.add_argument("--accent", type=str.lower, default="")
+    p.add_argument("--gender", choices=voice.GENDERS, default="")
+    p.add_argument("--age", choices=voice.AGES, default="")
+
+    p = command("preview", "Audition up to ten seconds and save reusable voice.json")
+    studio(p)
+    source = p.add_mutually_exclusive_group()
+    source.add_argument("--text", help="Use your own preview text in the target language")
+    source.add_argument("--plan", type=Path, help="Preview the start of this storyboard")
+    p.add_argument("--out", type=Path, required=True)
+
     for name in ("demo", "build"):
         p = command(name, "Build a review folder from " + ("the sample" if name == "demo" else "a plan"))
-        if name == "demo":
-            language(p)
-        else:
+        if name == "build":
             p.add_argument("plan", type=Path)
         p.add_argument("--out", type=Path, default=Path("runs") / name)
         p.add_argument("--assets", type=Path, help="Local 01.jpg, 02.png, 01.wav, ...")
         p.add_argument("--render", action="store_true", help="Render MP4 and cover with FFmpeg")
-        p.add_argument("--voice", choices=VOICES + ["files"], default="none")
+        studio(p, allow_files=True, choose_language=name == "demo")
 
     p = command("produce", "Create a paid API storyboard and render a review copy without uploading")
     p.add_argument("topic")
-    language(p)
+    studio(p)
     p.add_argument("--format", choices=["short", "wide"], default="short")
     p.add_argument("--notes", type=Path)
     p.add_argument("--out", type=Path, required=True)
@@ -45,7 +77,6 @@ def parser():
     p.add_argument("--region", default="US")
     p.add_argument("--images", action="store_true", help="Generate one paid illustration per shot")
     p.add_argument("--image-model", default=IMAGE_MODEL)
-    p.add_argument("--voice", choices=VOICES, default="none")
 
     p = command("draft", "Write a ChatGPT prompt or request a storyboard from OpenAI")
     p.add_argument("topic")
@@ -97,15 +128,13 @@ def parser():
 
 
 def produce(a):
-    for tool in ["ffmpeg", "ffprobe"] + {"espeak": ["espeak-ng"], "say": ["say"]}.get(a.voice, []):
-        if not shutil.which(tool):
-            raise ValueError("Missing executable: " + tool)
+    cfg, music = voice.options(a)
+    if cfg.engine == "files":
+        raise ValueError("Choose build for recorded audio")
+    cfg = voice.resolve(cfg)
+    a.lang = cfg.language
+    audio.preflight(cfg, music)
     online.secret("OPENAI_API_KEY")
-    if a.voice == "elevenlabs":
-        online.secret("ELEVENLABS_VOICE_ID")
-        online.secret("ELEVENLABS_API_KEY")
-    if a.voice == "say" and a.lang != "en":
-        raise ValueError("The Samantha preset is English only. Choose espeak or elevenlabs.")
     notes = a.notes.read_text(encoding="utf-8") if a.notes else ""
     a.out.mkdir(exist_ok=False, parents=True)
     request = plan.prompt(a.topic, a.lang, a.format, notes)
@@ -127,23 +156,38 @@ def produce(a):
     assets = a.out / "art" if a.images else None
     if a.images:
         online.illustrate(result, assets, a.image_model)
-    return build(result, a.out / "review", True, a.voice, assets)
+    return build(result, a.out / "review", True, assets=assets, cfg=cfg, music=music)
 
 
 def run(a):
     if a.action == "produce":
         return produce(a)
-    if a.action in ("build", "demo"):
-        if a.action == "demo":
-            src = editor.example(a.lang)
-        else:
-            src = a.plan
-        if not a.render and (a.voice != "none" or a.assets):
+    if a.action == "setup-kokoro":
+        return models.install()
+    if a.action == "studio":
+        return sampler.write(a.out)
+    if a.action == "voices":
+        cfg = voice.Voice(engine=a.voice, language=a.lang, accent=a.accent,
+                          gender=a.gender, age=a.age).check()
+        return voice.catalog(cfg)
+    if a.action in ("build", "demo", "preview"):
+        src = getattr(a, "plan", None)
+        data = plan.validate(plan.load(src)) if src else None
+        cfg, music = voice.options(a, data["language"] if data else None)
+        if a.action != "preview" and not a.render and (cfg.engine != "none" or a.assets or music):
             raise ValueError("Use --render for media")
+        if a.out.exists():
+            raise ValueError("Choose a fresh --out directory")
+        cfg = voice.resolve(cfg)
+        data = data or plan.validate(plan.load(editor.example(cfg.language)))
+        if a.action == "preview":
+            line = a.text if a.text is not None else " ".join(
+                s["narration"] for s in data["scenes"][:2])[:500]
+            return audio.preview(cfg, line, music, a.out)
         assets = a.assets
-        if a.action == "demo" and assets is None and a.voice != "files":
+        if a.action == "demo" and assets is None and cfg.engine != "files":
             assets = editor.DEMO_ART
-        return build(plan.load(src), a.out, a.render, a.voice, assets)
+        return build(data, a.out, a.render, assets=assets, cfg=cfg, music=music)
     if a.action == "draft":
         if a.out.exists():
             raise ValueError("Choose a new --out file")

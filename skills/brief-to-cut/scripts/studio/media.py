@@ -1,59 +1,26 @@
 """Build a video from timed shots using FFmpeg, libass and optional local speech."""
 import math
 import os
-import shutil
-import subprocess
-
-from . import online
+from . import audio
+from .audio import ff
 from .editor import DEMO_ART, RTL
-
-
-def execute(args, cwd):
-    env = dict(os.environ, XDG_CACHE_HOME=str(cwd / ".cache"))
-    result = subprocess.run(args, cwd=cwd, env=env, stdin=subprocess.DEVNULL,
-                            capture_output=True, text=True, errors="replace", timeout=600)
-    if result.returncode:
-        raise RuntimeError(f"{args[0]} failed: {result.stderr[-700:]}")
-    return result.stdout.strip()
-
-
-def ff(cwd, *args):
-    execute(["ffmpeg", "-nostdin", "-loglevel", "error", "-y", *map(str, args)], cwd)
 
 
 def dimensions(plan):
     return (720, 1280) if plan["format"] == "short" else (1280, 720)
 
 
-def timing(plan, voice, assets, work):
+def timing(plan, cfg, assets, work):
+    timings = []
     start = 0
     data = []
     for i, scene in enumerate(plan["scenes"], 1):
         text = scene["narration"]
         sound = None
-        if voice == "files":
-            sound = (assets / f"{i:02}.wav").resolve(strict=True)
-        elif voice == "elevenlabs":
-            sound = work / f"{i}.mp3"
-            online.speak(text, plan["language"], sound)
-        elif voice == "say":
-            if plan["language"] != "en":
-                raise ValueError("Samantha is English only. Choose files, espeak or elevenlabs.")
-            sound = work / f"{i}.aiff"
-            (work / "line.txt").write_text(text, encoding="utf-8")
-            execute(["say", "-v", "Samantha", "-o", str(sound), "-f", "line.txt"], work)
-        elif voice == "espeak":
-            sound = work / f"{i}.wav"
-            (work / "line.txt").write_text(text, encoding="utf-8")
-            execute(["espeak-ng", "-v", plan["language"], "-s", "152",
-                     "-f", "line.txt", "-w", str(sound)], work)
-        if sound:
-            info = execute(["ffprobe", "-v", "error", "-protocol_whitelist", "file",
-                            "-f", sound.suffix[1:], "-show_entries", "format=duration",
-                            "-of", "csv=p=0", str(sound)], work)
-            if info in ("", "N/A") or not .1 < float(info) <= 180:
-                raise ValueError("No usable narration. Try --voice files or --voice none.")
-            length = float(info) + .45
+        if cfg.engine != "none":
+            sound, duration, marks = audio.record(cfg, text, work, i, assets)
+            timings.append(marks)
+            length = duration + .32
         else:
             length = max(3.0, len(text.split()) / 2.45 + .4)
         # Whole video frames keep the scene boundaries and subtitle clock aligned.
@@ -62,7 +29,7 @@ def timing(plan, voice, assets, work):
         start += length
     if plan["format"] == "short" and start > 180:
         raise ValueError("Over 180 seconds. Trim the narration or choose wide.")
-    return data
+    return data, timings
 
 
 def phrases(tokens):
@@ -85,14 +52,22 @@ def phrases(tokens):
         start = stop
 
 
-def captions(plan, data):
-    cues = []
-    for scene, (a, b, _) in zip(plan["scenes"], data):
-        tokens = scene["narration"].split()
-        scale = (b-a) / len(tokens)
-        for i, j in phrases(tokens):
-            cues.append((a+i*scale, min(b, a+j*scale), " ".join(tokens[i:j])))
-    return cues
+def captions(plan, data, timings=()):
+    cues, methods = [], []
+    for n, (scene, (a, b, _)) in enumerate(zip(plan["scenes"], data)):
+        text = scene["narration"]
+        tokens = text.split()
+        spans = list(phrases(tokens))
+        if timings:
+            points, method = audio.boundaries(text, spans, timings[n])
+            methods.append(method)
+            points[-1] = b - a
+        else:
+            points = [(b-a)*i / len(tokens) for i, _ in spans] + [b-a]
+            methods.append("text-estimate")
+        for (i, j), lo, hi in zip(spans, points, points[1:]):
+            cues.append((a+lo, a+hi, " ".join(tokens[i:j])))
+    return cues, methods
 
 
 def wrap(items, columns):
@@ -226,20 +201,23 @@ def frames(work, plan, index, duration, lines, assets, target, cover=False):
     ff(work, *inputs, "-filter_complex", graph, *output, target)
 
 
-def render(plan, folder, data, lines, assets, work):
-    for tool in ("ffmpeg", "ffprobe"):
-        if not shutil.which(tool):
-            raise ValueError(f"Install {tool} to render video")
+def render(plan, folder, data, lines, assets, work, cfg, music):
+    duration = data[-1][1]
+    track = work / "stereo.wav"
+    if cfg.engine != "none" or music:
+        dry = folder / "narration.wav" if cfg.engine != "none" else work / "silence.wav"
+        audio.stem(data, dry)
+        audio.mix(work, dry, duration, cfg, music, track)
+        soundtrack = ["-i", track]
+    else:
+        soundtrack = ["-f", "lavfi", "-t", f"{duration:.6f}", "-i", "anullsrc=r=48000:cl=mono"]
     files = []
-    for i, (start, end, sound) in enumerate(data, 1):
+    for i, (start, end, _) in enumerate(data, 1):
         local = [(a-start, b-start, t) for a, b, t in lines if start-.001 <= a < end-.001]
-        frames(work, plan, i, end-start, local, assets, "shot.mp4")
-        audio = (["-protocol_whitelist", "file", "-f", sound.suffix[1:],
-                  "-i", sound] if sound else ["-f", "lavfi", "-i", "anullsrc=r=48000:cl=mono"])
-        ff(work, "-i", "shot.mp4", *audio, "-map", "0:v", "-map", "1:a", "-af", "apad",
-           "-ar", "48000", "-ac", "1", "-t", f"{end-start:.6f}", "-c:v", "copy", "-c:a", "pcm_s16le", f"{i}.mkv")
-        files.append(f"file '{i}.mkv'")
+        frames(work, plan, i, end-start, local, assets, f"{i}.mp4")
+        files.append(f"file '{i}.mp4'")
     (work / "concat.txt").write_text("\n".join(files), encoding="utf-8")
-    ff(work, "-f", "concat", "-safe", "1", "-i", "concat.txt", "-c:v", "copy", "-c:a", "aac",
-       "-b:a", "128k", "-movflags", "+faststart", folder / "video.mp4")
+    ff(work, "-f", "concat", "-safe", "1", "-i", "concat.txt", *soundtrack,
+       "-map", "0:v:0", "-map", "1:a:0", "-c:v", "copy", "-c:a", "aac",
+       "-b:a", "192k", "-movflags", "+faststart", folder / "video.mp4")
     frames(work, plan, 1, 1, [], assets, folder / "thumbnail.jpg", cover=True)

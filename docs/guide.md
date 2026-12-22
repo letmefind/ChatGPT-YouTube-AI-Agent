@@ -2,6 +2,8 @@
 
 [Brief to Cut](../README.md) · [Creator playbook](../skills/brief-to-cut/references/playbook.md) · [Language examples](languages.md)
 
+[Voice Studio](voice.md) covers the offline picker, cloud providers, reusable profiles, audio timing and music.
+
 ## Local setup
 
 Run these commands in the repository with Python 3.10 or later. No Python dependencies are required. On Windows, substitute `py -3` for `python3`.
@@ -27,7 +29,7 @@ The sample includes five original illustrations. Open `index.html` in the output
 
 ## ChatGPT and Codex
 
-Use the [published plugin ZIP](https://github.com/letmefind/youtube-ai-agent/releases/download/v0.2.0/brief-to-cut.zip), or build it with `python3 tools/package.py`. In ChatGPT on the web, choose **Plugins → Add ZIP file** if available and select `brief-to-cut.zip`. Account and runtime support vary. See [OpenAI's plugin guide](https://help.openai.com/en/articles/20001256-plugins-in-chatgpt).
+Use the [published plugin ZIP](https://github.com/letmefind/youtube-ai-agent/releases/download/v0.3.0/brief-to-cut.zip), or build it with `python3 tools/package.py`. In ChatGPT on the web, choose **Plugins → Add ZIP file** if available and select `brief-to-cut.zip`. Account and runtime support vary. See [OpenAI's plugin guide](https://help.openai.com/en/articles/20001256-plugins-in-chatgpt).
 
 In Codex, copy the folder `skills/brief-to-cut` into `.agents/skills/` in your project and mention `$brief-to-cut`. The skill includes its own Python entry point and references. When working directly inside that folder use `python3 scripts/agent.py` in place of `python3 agent.py`.
 
@@ -58,7 +60,9 @@ Omit `--render` to review the plan with Python alone. Add `--lang fr` or `--form
 | `discover` or `produce --research` | `YOUTUBE_API_KEY` | Search query, region, language and time window to YouTube Data API v3 |
 | `draft --ai` or `produce` | `OPENAI_API_KEY` | Topic, notes and optionally recent public titles to the Responses API |
 | `illustrate` or `produce --images` | `OPENAI_API_KEY` | One visual prompt per scene to the image API |
-| `--voice elevenlabs` | `ELEVENLABS_API_KEY` and `ELEVENLABS_VOICE_ID` | Each narration line to ElevenLabs using a voice you may use |
+| `--voice openai` | `OPENAI_API_KEY` | Preview text or scene narration, speaker, speed and directions to OpenAI |
+| `--voice elevenlabs` | `ELEVENLABS_API_KEY` plus voice ID or filters | Filters for account voice queries, narration, speed, language and speaker for synthesis |
+| `setup-kokoro` | Optional local setup | Requests two model files from GitHub without sending narration |
 | Confirmed `upload` only | `YOUTUBE_OAUTH_TOKEN` | Reviewed MP4, metadata and audience settings to YouTube |
 
 ~~~sh

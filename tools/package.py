@@ -7,12 +7,16 @@ SKILL = ROOT / "skills/brief-to-cut"
 FILES = [ROOT / "plugin.json", ROOT / "LICENSE", SKILL / "SKILL.md",
          SKILL / "scripts/agent.py", *sorted((SKILL / "scripts/studio").glob("*.py"))]
 FILES.extend(SKILL / "references" / name for name in (
-    "playbook.md", "hooks.json", "LICENSE-hooks.txt", "languages.json", "example.json"
+    "playbook.md", "voice.md", "hooks.json", "LICENSE-hooks.txt", "languages.json", "example.json"
 ))
 FILES.extend(SKILL / "references" / f"example-{code}.json" for code in ("es", "de", "fr", "pt", "sv", "ar", "fa"))
 FILES.append(SKILL / "agents/openai.yaml")
-FILES.extend(SKILL / "assets" / name for name in ("mark.svg", "review.html", "review.js"))
+FILES.extend(SKILL / "assets" / name for name in ("mark.svg", "review.html", "review.js", "glow.mp3", "studio.html", "studio.js"))
 FILES.extend(SKILL / "assets" / f"{n:02}.jpg" for n in range(1, 6))
+
+FILES.extend(SKILL / "assets/samples" / f"{name}.mp3" for name in (
+    "af_heart", "am_michael", "bf_emma", "bm_george", "ff_siwis", "ef_dora", "em_alex", "pf_dora", "pm_alex"
+))
 
 
 def package(path):

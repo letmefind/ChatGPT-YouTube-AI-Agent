@@ -1,16 +1,22 @@
-"""Make a reviewable, local production folder. No network access."""
+"""Stage an atomic review folder. Only explicit cloud narration uses the network."""
 from shutil import copyfile
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from . import media
+from . import audio, media, voice as speech
 from .review import dashboard
 from .editor import LANGUAGES, DEMO_ART, chapters, hook, pairing, stamp
 from .plan import dump, validate
 
 
-def build(plan, output, render=False, voice="none", assets=None):
+def build(plan, output, render=False, voice="none", assets=None, *, cfg=None, music=None):
     validate(plan)
+    cfg = cfg or speech.resolve(speech.Voice(engine=voice, language=plan["language"]))
+    voice = cfg.engine
+    if not render and (voice != "none" or music):
+        raise ValueError("Use --render for media")
+    if render:
+        audio.preflight(cfg, music)
     if voice == "files" and assets is None:
         raise ValueError("--voice files requires --assets with numbered WAV files")
     if assets is not None and not assets.is_dir():
@@ -23,19 +29,22 @@ def build(plan, output, render=False, voice="none", assets=None):
         work = Path(tmp)
         stage = work / "bundle"
         stage.mkdir()
-        data = media.timing(plan, voice, assets, work)
+        data, timings = media.timing(plan, cfg, assets, work)
         scenes = plan["scenes"]
-        lines = media.captions(plan, data)
+        lines, methods = media.captions(plan, data, timings)
         outline = [(a, b, scene["heading"]) for (a, b, _), scene in zip(data, scenes)]
         lang = plan["language"]
         marks = chapters(outline, lang=lang) if plan["format"] == "wide" else []
         report = dict(timeline=[[round(a, 3), round(b, 3)] for a, b, _ in data],
                       duration=round(data[-1][1], 3), voice=voice, chapters=marks,
+                      caption_timing=methods, music="custom" if music and music != speech.GLOW else cfg.music,
                       hook=hook(scenes[0]["narration"], lang),
                       packaging=pairing(plan["title"], plan["thumbnail"], lang))
         description = "\n\n".join(x for x in (plan["description"], "\n".join(marks),
                                                "\n".join(plan["sources"])) if x)
-        if voice in ("say", "espeak", "elevenlabs"):
+        if voice != "none":
+            dump(stage / "voice.json", cfg.public())
+        if voice not in ("none", "files"):
             description += "\n\n" + LANGUAGES[lang]["disclosure"]
         if len(description.encode()) > 5000:
             raise ValueError("Shorten description or sources to fit the 5,000-byte upload limit")
@@ -56,6 +65,6 @@ def build(plan, output, render=False, voice="none", assets=None):
                               "index.html": dashboard(plan, report, render, description, illustrated)}.items():
             (stage / name).write_text(content, encoding="utf-8")
         if render:
-            media.render(plan, stage, data, lines, assets, work)
+            media.render(plan, stage, data, lines, assets, work, cfg, music)
         stage.rename(folder)
     return dict(review=str(folder / "index.html"), duration=report["duration"], rendered=render, voice=voice)

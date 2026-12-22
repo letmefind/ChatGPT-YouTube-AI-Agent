@@ -18,3 +18,9 @@ dist/
 *.zip
 notes.local.*
 voice.local.*
+!skills/brief-to-cut/assets/glow.mp3
+!skills/brief-to-cut/assets/samples/*.mp3
+voice.json
+models/
+*.onnx
+*.bin

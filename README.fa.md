@@ -4,6 +4,21 @@
 
 با یک موضوع شروع کن و سناریو، متن روی تصویر، طرح هر صحنه، عنوان، توضیحات، زیرنویس و نسخهٔ قابل بازبینی ویدئو را بگیر. خروجی عمودی یا افقی است. زبان پیش‌فرض انگلیسی است. [نمونه‌های هر هشت زبان](docs/languages.md) را ببین.
 
+## صداگذاری خودکار
+
+[انتخاب‌گر صدا](https://github.com/letmefind/youtube-ai-agent/releases/download/v0.3.0/voice-studio.html) را دانلود کن و در مرورگر باز کن. می‌توانی به ۹ نمونهٔ صدای مصنوعی گوش بدهی، لهجه، سرعت و موسیقی را انتخاب کنی و فایل `voice.json` را ذخیره کنی. نمونه‌ها به انگلیسی، اسپانیایی، فرانسوی و پرتغالی برزیل هستند.
+
+[نمونهٔ آمریکایی](https://github.com/letmefind/youtube-ai-agent/releases/download/v0.3.0/brief-to-cut-demo.mp4) · [نمونهٔ بریتانیایی](https://github.com/letmefind/youtube-ai-agent/releases/download/v0.3.0/brief-to-cut-uk.mp4) · [راهنمای نصب و صداگذاری](docs/voice.md)
+
+بعد از نصب Kokoro، برای ساخت پیش‌نمایش و ویدئوی انگلیسی این دستورها را اجرا کن.
+
+~~~sh
+python3 agent.py preview --voice kokoro --accent british --gender male --music glow --out runs/listen
+python3 agent.py demo --profile runs/listen/voice.json --render --out runs/narrated
+~~~
+
+برای پیش‌نمایش فارسی می‌توانی از `python3 agent.py preview --voice espeak --lang fa --out runs/fa-test` در صورت نصب صدای فارسی eSpeak NG استفاده کنی. Kokoro در این نسخه فارسی ندارد. برای تنظیم لحن و احساس با OpenAI به کلید API و اعتبار جداگانه نیاز داری. در ElevenLabs لهجه به گویندهٔ انتخابی وابسته است.
+
 ## شروع بدون هزینهٔ API
 
 پایتون نسخهٔ ۳٫۱۰ به بالا کافی است. برای ساخت ویدئو به FFmpeg و FFprobe با پشتیبانی از libass و libx264 و فونت فارسی نیاز داری.
@@ -19,7 +34,7 @@ python3 agent.py demo --lang fa --render --out runs/first
 
 ## استفاده با ChatGPT
 
-[بستهٔ آمادهٔ افزونه](https://github.com/letmefind/youtube-ai-agent/releases/download/v0.2.0/brief-to-cut.zip) را بگیر یا آن را خودت بساز. با اجرای `python3 tools/package.py` بستهٔ افزونه در `dist/brief-to-cut.zip` ساخته می‌شود. در نسخهٔ وب اگر گزینهٔ **Plugins → Add ZIP file** را داری، همین بسته را وارد کن. برای Codex می‌توانی پوشهٔ `skills/brief-to-cut` را به `.agents/skills/` در پروژه‌ات کپی کنی.
+[بستهٔ آمادهٔ افزونه](https://github.com/letmefind/youtube-ai-agent/releases/download/v0.3.0/brief-to-cut.zip) را بگیر یا آن را خودت بساز. با اجرای `python3 tools/package.py` بستهٔ افزونه در `dist/brief-to-cut.zip` ساخته می‌شود. در نسخهٔ وب اگر گزینهٔ **Plugins → Add ZIP file** را داری، همین بسته را وارد کن. برای Codex می‌توانی پوشهٔ `skills/brief-to-cut` را به `.agents/skills/` در پروژه‌ات کپی کنی.
 
 نمونهٔ درخواست برای دستیار
 

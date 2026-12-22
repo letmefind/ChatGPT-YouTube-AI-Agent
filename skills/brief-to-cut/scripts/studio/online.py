@@ -81,16 +81,42 @@ def generate(request, model):
     raise ValueError("No storyboard returned. Review your brief or model access.")
 
 
-def speak(text, language, path):
-    voice = secret("ELEVENLABS_VOICE_ID")
-    if not re.fullmatch(r"[A-Za-z0-9_-]{1,100}", voice):
+def speech(text, speaker, speed, instructions, path):
+    payload = dict(model="gpt-4o-mini-tts", input=text, voice=speaker,
+                   instructions=instructions, speed=speed, response_format="wav")
+    audio, _ = call("https://api.openai.com/v1/audio/speech",
+                    {"Authorization": "Bearer " + secret("OPENAI_API_KEY")}, payload, binary=True)
+    if not audio.startswith(b"RIFF") or audio[8:12] != b"WAVE":
+        raise ValueError("OpenAI did not return WAV audio")
+    path.write_bytes(audio)
+
+
+def voices(accent, gender, age):
+    filters = {k: v for k, v in dict(accent=accent, gender=gender, age=age).items() if v}
+    query = urlencode(dict(page_size=100, **filters))
+    data, _ = call("https://api.elevenlabs.io/v2/voices?" + query,
+                   {"xi-api-key": secret("ELEVENLABS_API_KEY")})
+    results = []
+    for item in data["voices"]:
+        labels = item.get("labels") or {}
+        if all(str(labels.get(k, "")).lower() == v for k, v in filters.items()):
+            results.append(dict(speaker=item["voice_id"], name=item["name"],
+                                **{k: labels.get(k) for k in ("accent", "age", "gender", "language")}))
+    return results
+
+
+def speak(text, language, path, speaker, speed):
+    if not re.fullmatch(r"[A-Za-z0-9_-]{1,100}", speaker):
         raise ValueError("Invalid voice ID")
-    audio, _ = call("https://api.elevenlabs.io/v1/text-to-speech/" + voice + "?output_format=mp3_44100_128",
-                    {"xi-api-key": secret("ELEVENLABS_API_KEY")},
-                    {"model_id": "eleven_v3", "text": text, "language_code": language}, binary=True)
+    data, _ = call(f"https://api.elevenlabs.io/v1/text-to-speech/{speaker}/with-timestamps"
+                   "?output_format=mp3_44100_128", {"xi-api-key": secret("ELEVENLABS_API_KEY")},
+                   dict(model_id="eleven_v3", text=text, language_code=language,
+                        voice_settings={"speed": speed}))
+    audio = base64.b64decode(data["audio_base64"], validate=True)
     if not audio:
         raise ValueError("Empty TTS response")
     path.write_bytes(audio)
+    return data.get("alignment")
 
 
 def illustrate(plan, folder, model):

@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-{{digest}}'; style-src 'unsafe-inline'; media-src data:; base-uri 'none'; form-action 'none'">
+<title>Voice Studio · Brief to Cut</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#101728;--ink2:#525b70;--orange:#ff714f;--cream:#fff8eb;--line:#dededc}
+body{margin:0;background:#f8f7f3;color:var(--ink);font:16px/1.5 system-ui,-apple-system,sans-serif}
+main{width:min(1060px,91%);margin:auto;padding:28px 0 64px}
+header,.row,.playback,header strong,label,.controls{display:flex;align-items:center;gap:12px}
+header,.row,label{justify-content:space-between}
+header{border-bottom:1px solid var(--line);padding-bottom:22px}
+header strong{font-size:21px;letter-spacing:-.7px}
+header span,small,p{color:var(--ink2)}
+header span{font-size:13px;font-weight:600}
+h1,h2,p{margin:0}
+h1{font-size:clamp(38px,5.4vw,62px);letter-spacing:-.058em;line-height:1.04;margin:36px 0 12px}
+h2{font-size:20px;letter-spacing:-.55px}
+main>p{font-size:18px}
+section{display:grid;grid-template-columns:1fr 1.08fr;gap:28px;margin-top:32px;align-items:start}
+.panel,.monitor{padding:26px;border-radius:22px}
+.panel{background:white;border:1px solid var(--line)}
+.settings{display:grid;grid-template-columns:1fr 1fr;gap:18px 14px}
+.wide{grid-column:1/-1}
+input,select,button,a{font:inherit}
+input,select,button,.primary,a{border-radius:11px}
+input[type=text],select{width:100%;height:44px;background:white;border:1px solid #c9cbd1;padding:0 10px;color:inherit;font-size:15px}
+select,input[type=range],button{cursor:pointer}
+input[type=range]{width:100%;margin:12px 0 0;accent-color:#d84622}
+label{font-size:14px;font-weight:650;margin-bottom:6px}
+label output{font-variant-numeric:tabular-nums;color:#ad3518}
+small{display:block;font-size:13px}
+aside,section>div,.settings>div{min-width:0}
+.monitor{background:radial-gradient(ellipse at 115% 0%,#744159,transparent 58%),var(--ink);color:var(--cream)}
+.eyebrow{font-size:12px;text-transform:uppercase;letter-spacing:1.6px;font-weight:700;color:#ffad90}
+#name{font-size:34px;letter-spacing:-1.3px;line-height:1.2;margin:16px 0 6px;overflow-wrap:anywhere}
+.monitor p{font-size:17px;color:#ece9ef;min-height:54px}
+.playback{margin-top:24px;gap:15px}
+button,.primary{background:var(--orange);color:var(--ink);border:0;font-weight:700}
+#play{border-radius:50%;width:48px;height:48px;display:grid;place-items:center;flex:none}
+button:hover,.primary:hover{filter:brightness(.94)}
+#bars{height:56px;display:flex;align-items:center;gap:3px;flex:1}
+#bars i{min-width:1px;flex:1;background:#64627a;border-radius:10px}
+#bars i.lit{background:var(--orange)}
+#clock{font:14px ui-monospace,monospace}
+.monitor small{color:#d7d9e3;margin-top:18px}
+.controls{margin:20px 0 10px;justify-content:space-between}
+.primary{display:block;text-align:center;padding:12px 18px;text-decoration:none}
+#save{flex:1}
+#reset{border:1px solid #c9cbd1;background:transparent;padding:11px 16px}
+#guide{margin-top:24px}
+#guide p{font-size:14px;margin:6px 0 14px}
+pre{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;padding:16px 18px;border:1px solid var(--line);background:#edede9;border-radius:14px;font:13px/1.75 ui-monospace,monospace}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid #4073df;outline-offset:3px}
+@media(max-width:780px){section{display:block}.panel,.monitor{padding:20px}.monitor{margin-top:20px}main{padding-top:18px}h1{margin-top:28px}}
+@media(max-width:430px){.settings{grid-template-columns:1fr}#bars{gap:2px}header strong{font-size:18px}header span{font-size:12px}.controls{gap:8px}.primary{padding-inline:10px}}
+</style>
+</head>
+<body>
+<main>
+<header><strong><svg width="35" height="35" viewBox="0 0 128 128" aria-hidden="true"><rect width="128" height="128" rx="30" fill="#ff613b"/><path fill="#161821" d="M37 24h21L37 104H16zM70 24l42 40-63 40 7-26 23-15-15-15z"/></svg>Brief to Cut</strong><span>Offline voice picker</span></header>
+<h1>Voice Studio</h1>
+<p>Choose a narrator, listen to a sample and save the voice for your next video.</p>
+<section>
+<div class="panel settings" id="settings">
+<div><label for="language">Language</label><select id="language"></select></div>
+<div><label for="engine">Speech engine</label><select id="engine">
+<option value="kokoro">Kokoro · local</option><option value="openai">OpenAI · paid</option>
+<option value="elevenlabs">ElevenLabs · paid</option><option value="espeak">eSpeak NG · local</option><option value="say">macOS · local</option>
+</select></div>
+<div><label for="accent">Accent</label><select id="accent"></select></div>
+<div><label for="gender">Voice</label><select id="gender"></select></div>
+<div class="wide"><label for="speaker">Narrator</label><select id="speaker"></select></div>
+<div><label for="age">Age</label><select id="age"></select></div>
+<div><label for="style">Delivery</label><select id="style"></select></div>
+<div><label for="emotion">Emotion</label><select id="emotion"></select></div>
+<div class="wide"><label for="speed">Speech rate <output id="rate"></output></label><input id="speed" type="range" min="0.7" max="1.2" step="0.01" value="0.90"></div>
+<div class="wide"><label for="music">Background music</label><select id="music"><option value="glow">Glow · original instrumental</option><option value="off">Voice only</option></select></div>
+<div class="wide"><label for="level">Music level <output id="db"></output></label><input type="range" min="-32" max="-8" value="-17" step="1" id="level"></div>
+<small class="wide" id="hint"></small>
+</div>
+<aside>
+<div class="monitor">
+<div class="eyebrow" id="badge"></div>
+<h2 id="name"></h2>
+<p id="line" dir="auto"></p>
+<div class="playback" id="playback">
+<button type="button" id="play" aria-label="Play voice sample"><svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true"><path id="icon" fill="currentColor" d="M9 5L27 16 9 27Z"/></svg></button>
+<div id="bars" aria-hidden="true"></div><span id="clock">0:00</span>
+</div>
+<small id="status" role="status"></small>
+</div>
+<div class="controls"><a class="primary" id="save" download="voice.json">Save voice profile</a><button type="button" id="reset">Reset</button></div>
+<small>Only your settings go into the JSON file. This page makes no API calls.</small>
+<div id="guide"><h2>Hear the final mix</h2>
+<p>Place <b>voice.json</b> beside <b>agent.py</b> in your checkout. After <a href="https://github.com/letmefind/youtube-ai-agent/blob/main/docs/voice.md" target="_blank" rel="noreferrer">engine setup</a>, run the first command for a preview and the second for a video.</p>
+<pre id="commands"></pre></div>
+</aside>
+</section>
+</main>
+<script>{{script}}</script>
+</body></html>
