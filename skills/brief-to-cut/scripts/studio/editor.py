@@ -8,7 +8,16 @@ import unicodedata
 from pathlib import Path
 
 REF = Path(__file__).resolve().parents[2] / "references"
+DEMO_ART = REF.parent / "assets"
 FORMULAS = json.loads((REF / "hooks.json").read_text(encoding="utf-8"))["hooks"]
+LANGUAGES = json.loads((REF / "languages.json").read_text(encoding="utf-8"))
+RTL = {"ar", "fa"}
+
+
+def example(lang):
+    return REF / ("example.json" if lang == "en" else f"example-{lang}.json")
+
+
 FA = [
     r"\d+\s*(?:%|٪|درصد|از \d+)", r"این کانال|این سازنده", r"اشتباه|غلط",
     r"همه میگن|همه می گویند|برخلاف", r"نشونت|نشانت|نشان می", r"سریع ترین|بهترین|بدترین",
@@ -18,7 +27,26 @@ FA = [
     r"پنهان|مخفی", r"بدون|حتی یک", r"در برابر|مقایسه|کدام|کدوم",
     r"دلیل اصلی|از اینجا شروع", r"از امروز|هفته آینده|ماه بعد", r"^(?:اگه|اگر) (?:تو|شما)",
 ]
-STOP = set("a an is the it to and how i in for of you your چرا چطور از به با رو را و در است که این یک".split())
+# Common function words, direct address, stakes, question words and vague qualifiers.
+LEXICON = {
+    "en": ("a an is the it to and how i in for of you your", "you your", "lost lose fail stop waste cost risk before", "why which what how but until", "insane huge amazing ultimate crazy"),
+    "es": ("el la los las un una de en por a con que tu y", "tú tu tus usted te", "error riesgo pierdes antes perder", "por qué cómo cuál pero", "increíble mejor enorme"),
+    "fr": ("le la les un une des de en et pour à vous vos", "vous votre vos tu ton tes", "risque avant perdre erreur", "pourquoi comment quel quelle mais", "incroyable meilleur énorme"),
+    "de": ("der die das ein eine von für wie in zu du und", "du dein deine deinen ihr sie", "fehler verlust risiko bevor verlieren", "warum wie was welche aber", "unglaublich beste riesig"),
+    "pt": ("a o as os de e um uma no na em que sua", "você seu seus sua suas", "perder antes risco erro", "por que como qual mas", "incrível melhor enorme"),
+    "sv": ("en ett i på av med och för du din det", "du din ditt dina dig", "risk förlora misstag innan", "varför hur vad vilken men", "otrolig bästa enorm"),
+    "ar": ("و في على من كيف هو التي هذا إلى هل", "أنت أنتِ لك لديك صورك", "خطر خسارة قبل خطأ", "لماذا كيف ما هل لكن", "مذهل أفضل ضخم"),
+    "fa": ("چرا چطور از به با رو را و در است که این یک", "تو شما اگه اگر", "مشکل هزینه خطر اشتباه قبل گیر", "چرا چطور چگونه کدام اما چی چیه", "بهترین عالی خفن شگفت"),
+}
+FILLERS = {
+    "en": "um uh hmm", "es": "eh este em", "fr": "euh heu", "de": "äh ähm hm",
+    "pt": "é ah hum", "sv": "eh öh hm", "ar": "آه أمم يعني", "fa": "آم ام اوم خب یعنی",
+}
+
+
+def vocabulary(lang):
+    profiles = [LEXICON[lang]] if lang else LEXICON.values()
+    return [set(words(" ".join(field))) for field in zip(*profiles)]
 
 
 def norm(s):
@@ -31,7 +59,9 @@ def words(s):
     return re.findall(r"[^\W_]+(?:'[^\W_]+)?", norm(s))
 
 
-def formula(s):
+def formula(s, lang=None):
+    if lang not in (None, "en", "fa"):
+        return "The Question" if s.strip().endswith(("?", "؟")) else "Unclassified"
     s = norm(s).strip()
     hits = [(sum(bool(re.search(p, s, re.I)) for p in f["match"]) +
              2 * len(re.findall(fa, s)), f["name"]) for f, fa in zip(FORMULAS, FA)]
@@ -39,15 +69,13 @@ def formula(s):
     return name if count else "Unclassified"
 
 
-def hook(s):
+def hook(s, lang=None):
     w = words(s)
     if not w:
         raise ValueError("Empty hook")
     vocab = set(w)
-    vague = vocab.intersection("insane huge amazing ultimate crazy بهترین عالی خفن شگفت".split())
-    direct = set("you your تو شما اگه اگر".split())
-    risk = set("lost lose fail stop waste cost risk before مشکل هزینه خطر اشتباه مشکل قبل گیر".split())
-    question = set("why which what how but until چرا چطور چگونه کدام اما چی چیه".split())
+    _, direct, risk, question, weak = vocabulary(lang)
+    vague = vocab & weak
     digits = len(re.findall(r"\d+", s))
     parts = {
         "specificity": min(100, max(0, 40 + 22 * digits - 12 * len(vague))),
@@ -57,11 +85,11 @@ def hook(s):
         "brevity": max(10, 100 - 8 * max(0, 9 - len(w), len(w) - 24)),
     }
     value = round(0.6 * statistics.mean(parts.values()) + 0.4 * min(parts.values()))
-    return dict(text=s, score=value, properties=parts, formula=formula(s))
+    return dict(text=s, score=value, properties=parts, formula=formula(s, lang))
 
 
-def pairing(title, thumb):
-    shared = (set(words(title)) & set(words(thumb))) - STOP
+def pairing(title, thumb, lang=None):
+    shared = (set(words(title)) & set(words(thumb))) - vocabulary(lang)[0]
     issues = []
     if len(title) > 60:
         issues.append("long title")
@@ -119,13 +147,14 @@ def cues(path):
     return data
 
 
-def edit(data):
+def edit(data, lang=None):
+    fillers = set(words(FILLERS[lang] if lang else " ".join(FILLERS.values())))
     cuts, previous = [], None
     for i, (a, b, text) in enumerate(data):
         if i and a - data[i-1][1] > .55:
             cuts.append(("gap", round(data[i-1][1] + .2, 3), round(a - .2, 3)))
         w = words(text)
-        if w and set(w) <= {"um", "uh", "hmm", "آم", "ام", "اوم", "خب", "یعنی"}:
+        if w and set(w) <= fillers:
             cuts.append(("filler", a, b))
         elif w:
             if previous and len(w) >= 3 and previous[2][:5] == w[:5]:
@@ -134,13 +163,15 @@ def edit(data):
     return sorted(cuts, key=lambda x: x[1])
 
 
-def chapters(data, target=7):
+def chapters(data, target=7, lang=None):
     total = int(data[-1][1])
     if total < 30:
         return []
+    common = vocabulary(lang)[0]
+
     def weight(i):
         def terms(span):
-            return set(words(" ".join(t for _, _, t in span))) - STOP
+            return set(words(" ".join(t for _, _, t in span))) - common
         left, right = terms(data[max(0, i-3):i]), terms(data[i:i+3])
         overlap = len(left & right) / max(1, len(left | right))
         return data[i][0] - data[i-1][1] - overlap

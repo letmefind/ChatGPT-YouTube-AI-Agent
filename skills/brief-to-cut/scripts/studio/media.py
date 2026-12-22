@@ -5,6 +5,7 @@ import shutil
 import subprocess
 
 from . import online
+from .editor import DEMO_ART, RTL
 
 
 def execute(args, cwd):
@@ -37,7 +38,7 @@ def timing(plan, voice, assets, work):
             online.speak(text, plan["language"], sound)
         elif voice == "say":
             if plan["language"] != "en":
-                raise ValueError("Use Persian recordings or espeak-ng for Persian narration")
+                raise ValueError("Samantha is English only. Choose files, espeak or elevenlabs.")
             sound = work / f"{i}.aiff"
             (work / "line.txt").write_text(text, encoding="utf-8")
             execute(["say", "-v", "Samantha", "-o", str(sound), "-f", "line.txt"], work)
@@ -64,15 +65,50 @@ def timing(plan, voice, assets, work):
     return data
 
 
+def phrases(tokens):
+    """Keep short clauses intact when splitting narration into subtitle cues."""
+    start = 0
+    ends = ".?!؟。"
+    while start < len(tokens):
+        stop = min(len(tokens), start + 8)
+        choices = range(start + 1, stop + 1)
+        # Keep punctuation attached, including the space before a French question mark.
+        breaks = [i for i in choices if i == len(tokens) or tokens[i][0] not in ends + ",،"]
+        sentences = [i for i in breaks if tokens[i-1][-1] in ends]
+        if sentences:
+            stop = sentences[0]
+        elif stop < len(tokens):
+            target = start + (len(tokens)-start) / math.ceil((len(tokens)-start) / 8)
+            pauses = [i for i in breaks if start + 3 <= i <= len(tokens)-3 and tokens[i-1][-1] in ",،:"]
+            stop = min(pauses or breaks or [stop], key=lambda i: abs(i-target))
+        yield start, stop
+        start = stop
+
+
 def captions(plan, data):
     cues = []
     for scene, (a, b, _) in zip(plan["scenes"], data):
         tokens = scene["narration"].split()
-        group = math.ceil(len(tokens) / math.ceil(len(tokens) / 8))
-        for i in range(0, len(tokens), group):
-            scale = (b-a) / len(tokens)
-            cues.append((a+i*scale, min(b, a+(i+group)*scale), " ".join(tokens[i:i+group])))
+        scale = (b-a) / len(tokens)
+        for i, j in phrases(tokens):
+            cues.append((a+i*scale, min(b, a+j*scale), " ".join(tokens[i:j])))
     return cues
+
+
+def wrap(items, columns):
+    """Balance nearby lines instead of leaving an isolated word below a long line."""
+    best = [(0, [])]
+    for end in range(1, len(items)+1):
+        choices = []
+        for start in range(end-1, -1, -1):
+            row = " ".join(items[start:end])
+            if len(row) > columns and start < end-1:
+                break
+            cost, rows = best[start]
+            orphan = 10000 if row[0] in ".,،؟?!" else 0
+            choices.append((cost + (columns-len(row))**2 + orphan, rows + [row]))
+        best.append(min(choices))
+    return best[-1][1]
 
 
 def color(hexcode):
@@ -87,8 +123,8 @@ def clock(t):
 def overlay(w, h, lang, index, count, heading, duration, lines, photo, cover=False):
     """Render type, geometric shapes and timing cues at the final canvas size."""
     tall = h > w
-    font = "DejaVu Sans" if lang == "fa" and os.name != "nt" else "Arial"
-    ink, paper, accent = "101825", "F4F4EF", "D6FA61"
+    font = "DejaVu Sans" if lang in RTL and os.name != "nt" else "Arial"
+    ink, paper, accent = "101728", "FFF8EB", "FF896B"
     events = [f"""[Script Info]
 ScriptType: v4.00+
 PlayResX: {w}
@@ -110,11 +146,7 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text"
         value = " ".join(items)
         size = min(size, int(width / (.59 * max(map(len, items), default=1))),
                    int(width * (2.65 if len(value) < 70 else 3.4) / max(1, .56 * len(value))))
-        rows = [""]
-        for word in items:
-            if rows[-1] and len(rows[-1] + " " + word) * size * .56 > width:
-                rows.append("")
-            rows[-1] = (rows[-1] + " " + word).strip()
+        rows = wrap(items, width / max(1, size * .56))
         motion = rf"\move({x},{y+18},{x},{y},0,320)\fad(150,0)" if animate else rf"\pos({x},{y})"
         add(rf"\q2{motion}\fs{size}\c{color(tint)}", r"\N".join(rows), a, b, 2)
 
@@ -166,19 +198,28 @@ def frames(work, plan, index, duration, lines, assets, target, cover=False):
     w, h = (1280, 720) if cover else dimensions(plan)
     still = None
     if assets:
+        art_index = 5 if cover and assets == DEMO_ART else index
         still = next((p for ext in (".png", ".jpg", ".jpeg")
-                      if (p := assets / f"{index:02}{ext}").is_file()), None)
+                      if (p := assets / f"{art_index:02}{ext}").is_file()), None)
     title = plan["thumbnail"] if cover else plan["scenes"][index-1]["heading"]
     ass = overlay(w, h, plan["language"], index, len(plan["scenes"]), title,
                   duration, lines, still is not None, cover)
     (work / "layer.ass").write_text(ass, encoding="utf-8")
-    inputs = ["-f", "lavfi", "-i", f"color=0x101825:s={w}x{h}:r=24:d={duration:.6f}"]
+    inputs = ["-f", "lavfi", "-i", f"color=0x101728:s={w}x{h}:r=24:d={duration:.6f}"]
     graph = "[0:v]ass=layer.ass"
     if still:
         inputs += ["-protocol_whitelist", "file", "-f", "image2", "-pattern_type", "none", "-i", still.resolve()]
-        x, y, pw, ph = (48, 380, 624, 472) if h > w else (704, 76, 494, 454)
-        graph = (f"[1:v]scale={pw}:{ph}:force_original_aspect_ratio=increase,crop={pw}:{ph},"
-                 f"setsar=1[art];[0:v][art]overlay={x}:{y},ass=layer.ass")
+        x, y, pw, ph = (48, 380, 624, 472) if h > w else (704, 110 if cover else 76, 510, 454)
+        # Oversample the slow push-in to keep subpixel moves smooth on small images.
+        n = round(duration * 24)
+        scale = 1 if cover else 3
+        motion = "" if cover else (
+            f",zoompan=z='1+0.045*on/{n}':x='(iw-iw/zoom)/2':y='(ih-ih/zoom)/2':"
+            f"d={n}:s={pw}x{ph}:fps=24"
+        )
+        graph = (f"[1:v]scale={pw*scale}:{ph*scale}:force_original_aspect_ratio=increase,"
+                 f"crop={pw*scale}:{ph*scale},setsar=1{motion}[art];"
+                 f"[0:v][art]overlay={x}:{y},ass=layer.ass")
     output = (["-frames:v", "1", "-q:v", "2"] if cover else
               ["-frames:v", round(duration * 24), "-c:v", "libx264", "-preset", "veryfast",
                "-crf", "18", "-pix_fmt", "yuv420p"])

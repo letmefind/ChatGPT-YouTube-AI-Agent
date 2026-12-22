@@ -6,7 +6,7 @@ Where Python is unavailable, give qualitative feedback and label scores unavaila
 
 ## yt-viral · discovery
 
-Use `discover TOPIC --days 7 --region US --limit 10` when the user has configured
+Use `discover TOPIC --lang CODE --days 7 --region US --limit 10` when the user has configured
 the YouTube Data API. This returns recent search results ordered by views.
 Show up to five examples with source links, dates and one repeatable structure.
 Offer three new ideas, each with a different example, audience or test.
@@ -19,14 +19,14 @@ and format first. Report channel median, multiple and sample gaps.
 Read [hooks.json](hooks.json) for the 21 opening structures. Its examples are
 illustrative, including any numbers. Write five openings using distinct structures.
 Run `hooks LINE1 LINE2 LINE3 LINE4 LINE5` with each line as a separate literal argument.
-Show the strongest two, their scores, the weakest property of each, and a reasoned pick.
+Use `--lang CODE` for language-specific scoring. Show the strongest two, their scores, the weakest property of each, and a reasoned pick.
 Preserve accuracy and natural phrasing even if the score falls. Confirm the title's
 promise early. Show the demonstration, deliver the answer and end with one action.
 Return timed beats with spoken copy and what appears on screen.
 
 ## yt-package · title and thumbnail
 
-Generate ten distinct title / cover-copy pairs, run `package TITLE COPY` per pair,
+Generate ten distinct title / cover-copy pairs, run `package TITLE COPY` per pair with the target `--lang CODE`,
 and return three ranked options. Explain the tradeoff. Give framing, focal subject,
 contrast and at most three cover words for the winner. Avoid repeating title words.
 
@@ -38,7 +38,7 @@ day, working title, promise, reuse rights, effort and the first cut if time runs
 
 ## yt-edit · cut list
 
-Run `edit TRANSCRIPT` on SRT or WebVTT. Check pauses against demonstrations, breaths
+Run `edit TRANSCRIPT --lang CODE` on SRT or WebVTT. Check pauses against demonstrations, breaths
 and B-roll. Return time ranges and reasons. A subtitle gap alone cannot prove silence.
 Do not invent timestamps. The command proposes edits without altering the source.
 
@@ -50,7 +50,7 @@ Use only footage the creator may reuse. A clip list is a proposal until rendered
 
 ## yt-chapters · navigation
 
-Run `chapters TRANSCRIPT`. Retitle the draft headings in 3–5 useful words. Start at
+Run `chapters TRANSCRIPT --lang CODE`. Retitle the draft headings in 3–5 useful words. Start at
 00:00 and keep at least ten seconds per chapter, including the final one. If fewer
 than three valid entries fit, explain why and omit the block.
 

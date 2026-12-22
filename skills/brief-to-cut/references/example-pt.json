@@ -1,0 +1,41 @@
+{
+  "language": "pt",
+  "format": "short",
+  "angle": "Mude de posição para fazer a Lua parecer maior ao lado de um farol.",
+  "title": "Por que a Lua fica pequena nas fotos?",
+  "thumbnail": "Dê alguns passos",
+  "description": "Teste duas posições ao nascer da Lua. Mantenha o farol do mesmo tamanho e compare as fotos.",
+  "tags": [
+    "fotografia lunar",
+    "perspectiva",
+    "câmera"
+  ],
+  "sources": [],
+  "scenes": [
+    {
+      "heading": "Lua minúscula",
+      "narration": "Por que a Lua fica tão pequena nas suas fotos, mesmo quando você usa o zoom?",
+      "visual": "Um farol sob uma lua minúscula."
+    },
+    {
+      "heading": "Tudo aumenta",
+      "narration": "Do mesmo lugar, o zoom também aumenta o farol. A proporção continua igual.",
+      "visual": "Aproxime os dois objetos juntos."
+    },
+    {
+      "heading": "Mude de lugar",
+      "narration": "Afaste-se do farol. Ele fica menor na imagem, enquanto a Lua quase não muda de tamanho.",
+      "visual": "Mostre o farol menor no quadro."
+    },
+    {
+      "heading": "Ajuste o enquadramento",
+      "narration": "Agora use o zoom até o farol voltar ao tamanho da primeira foto.",
+      "visual": "Recupere a altura original da torre."
+    },
+    {
+      "heading": "Compare as fotos",
+      "narration": "Viu como a Lua parece maior perto do farol? Experimente quando a Lua nascer.",
+      "visual": "Mostre a Lua grande atrás do farol."
+    }
+  ]
+}

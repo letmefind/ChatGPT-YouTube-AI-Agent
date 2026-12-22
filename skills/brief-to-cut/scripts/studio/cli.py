@@ -14,14 +14,14 @@ IMAGE_MODEL = "gpt-image-2.5-sunburst"
 
 
 def parser():
-    cli = argparse.ArgumentParser(description="YouTube AI Agent • local production desk")
+    cli = argparse.ArgumentParser(description="Brief to Cut • video production for YouTube")
     commands = cli.add_subparsers(dest="action", required=True)
 
     def command(name, help_text):
         return commands.add_parser(name, help=help_text, description=help_text)
 
     def language(p):
-        p.add_argument("--lang", choices=["en", "fa"], default="en")
+        p.add_argument("--lang", choices=list(editor.LANGUAGES), default="en")
 
     for name in ("demo", "build"):
         p = command(name, "Build a review folder from " + ("the sample" if name == "demo" else "a plan"))
@@ -69,8 +69,10 @@ def parser():
     p.add_argument("--model", default=IMAGE_MODEL)
 
     p = command("hooks", "Score one or more spoken openings")
+    language(p)
     p.add_argument("lines", nargs="+")
     p = command("package", "Check title and cover copy as a pair")
+    language(p)
     p.add_argument("title")
     p.add_argument("thumbnail")
     for name, help_text in (("rank", "Compare independent observations within each channel"),
@@ -79,6 +81,8 @@ def parser():
                             ("retention", "Measure drops between CSV samples")):
         p = command(name, help_text)
         p.add_argument("file", type=Path)
+        if name in ("edit", "chapters"):
+            language(p)
     p.add_argument("--axis", required=True, choices=["percent", "seconds"])
     p.add_argument("--duration", type=float)
     p.add_argument("--transcript", type=Path)
@@ -101,7 +105,7 @@ def produce(a):
         online.secret("ELEVENLABS_VOICE_ID")
         online.secret("ELEVENLABS_API_KEY")
     if a.voice == "say" and a.lang != "en":
-        raise ValueError("Use espeak or elevenlabs for Persian")
+        raise ValueError("The Samantha preset is English only. Choose espeak or elevenlabs.")
     notes = a.notes.read_text(encoding="utf-8") if a.notes else ""
     a.out.mkdir(exist_ok=False, parents=True)
     request = plan.prompt(a.topic, a.lang, a.format, notes)
@@ -131,12 +135,15 @@ def run(a):
         return produce(a)
     if a.action in ("build", "demo"):
         if a.action == "demo":
-            src = editor.REF / ("example-fa.json" if a.lang == "fa" else "example.json")
+            src = editor.example(a.lang)
         else:
             src = a.plan
         if not a.render and (a.voice != "none" or a.assets):
             raise ValueError("Use --render for media")
-        return build(plan.load(src), a.out, a.render, a.voice, a.assets)
+        assets = a.assets
+        if a.action == "demo" and assets is None and a.voice != "files":
+            assets = editor.DEMO_ART
+        return build(plan.load(src), a.out, a.render, a.voice, assets)
     if a.action == "draft":
         if a.out.exists():
             raise ValueError("Choose a new --out file")
@@ -148,7 +155,7 @@ def run(a):
                 raise ValueError("Unexpected storyboard language or format")
             content = json.dumps(result, indent=2, ensure_ascii=False)
         else:
-            content = plan.handoff(request)
+            content = plan.handoff(request, a.lang)
         a.out.parent.mkdir(parents=True, exist_ok=True)
         with a.out.open("x", encoding="utf-8") as file:
             file.write(content + "\n")
@@ -159,15 +166,15 @@ def run(a):
         online.illustrate(plan.validate(plan.load(a.plan)), a.assets, a.model)
         return {"assets": str(a.assets)}
     if a.action == "hooks":
-        return sorted(map(editor.hook, a.lines), key=lambda h: -h["score"])
+        return sorted((editor.hook(line, a.lang) for line in a.lines), key=lambda h: -h["score"])
     if a.action == "package":
-        return editor.pairing(a.title, a.thumbnail)
+        return editor.pairing(a.title, a.thumbnail, a.lang)
     if a.action == "rank":
         return editor.rank(plan.load(a.file))
     if a.action == "edit":
-        return editor.edit(editor.cues(a.file))
+        return editor.edit(editor.cues(a.file), a.lang)
     if a.action == "chapters":
-        return editor.chapters(editor.cues(a.file))
+        return editor.chapters(editor.cues(a.file), lang=a.lang)
     if a.action == "retention":
         return editor.retention(a.file, a.axis, a.duration, editor.cues(a.transcript) if a.transcript else [])
     if a.action == "upload":

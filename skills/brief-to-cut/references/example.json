@@ -1,0 +1,41 @@
+{
+  "language": "en",
+  "format": "short",
+  "angle": "Make the moon look bigger next to a lighthouse by changing where you stand.",
+  "title": "Why does the moon look tiny in photos?",
+  "thumbnail": "Step back",
+  "description": "Try two camera positions at moonrise. Keep the lighthouse the same size in both photos and compare the moon.",
+  "tags": [
+    "moon photography",
+    "perspective",
+    "camera tips"
+  ],
+  "sources": [],
+  "scenes": [
+    {
+      "heading": "The tiny moon",
+      "narration": "Why does the moon look tiny in photos? Watch what happens when we zoom in.",
+      "visual": "Open on a lighthouse with a tiny moon above it."
+    },
+    {
+      "heading": "Zoom changes both",
+      "narration": "Both the moon and the lighthouse get bigger. Their proportions stay the same.",
+      "visual": "Zoom in on both objects together."
+    },
+    {
+      "heading": "Change your position",
+      "narration": "Now walk farther away. The lighthouse shrinks in the frame. The moon barely changes.",
+      "visual": "Pull back and keep the moon in view."
+    },
+    {
+      "heading": "Match the framing",
+      "narration": "Now zoom in again. Make the lighthouse the same size as before.",
+      "visual": "Enlarge the scene until the tower matches the first shot."
+    },
+    {
+      "heading": "Compare the shots",
+      "narration": "Look at the moon beside the lighthouse. See how much bigger it looks? Try it at moonrise.",
+      "visual": "Hold on the larger moon behind the lighthouse."
+    }
+  ]
+}

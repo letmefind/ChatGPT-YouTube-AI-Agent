@@ -1,0 +1,41 @@
+{
+  "language": "fr",
+  "format": "short",
+  "angle": "Changez de point de vue pour agrandir la lune par rapport au phare.",
+  "title": "Pourquoi la lune paraît-elle petite en photo ?",
+  "thumbnail": "Prenez du recul",
+  "description": "Essayez deux positions au lever de la lune. Gardez la même taille de phare et comparez les photos.",
+  "tags": [
+    "photo de lune",
+    "perspective",
+    "cadrage"
+  ],
+  "sources": [],
+  "scenes": [
+    {
+      "heading": "Une lune minuscule",
+      "narration": "Pourquoi la lune paraît-elle si petite sur vos photos, même avec le zoom ?",
+      "visual": "Un phare sous une toute petite lune."
+    },
+    {
+      "heading": "Tout grandit",
+      "narration": "Sans bouger, le zoom agrandit aussi le phare. Les proportions restent les mêmes.",
+      "visual": "Agrandir les deux objets ensemble."
+    },
+    {
+      "heading": "Changez de position",
+      "narration": "Éloignez-vous du phare. Il paraît plus petit, alors que la lune change à peine.",
+      "visual": "Réduire le phare dans le cadre."
+    },
+    {
+      "heading": "Ajustez le cadrage",
+      "narration": "Zoomez maintenant pour redonner au phare sa taille sur la première photo.",
+      "visual": "Retrouver la hauteur initiale de la tour."
+    },
+    {
+      "heading": "Comparez les photos",
+      "narration": "Vous voyez comme la lune paraît grande à côté du phare ? Essayez au prochain lever de lune.",
+      "visual": "Garder la grande lune derrière le phare."
+    }
+  ]
+}

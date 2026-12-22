@@ -1,0 +1,41 @@
+{
+  "language": "es",
+  "format": "short",
+  "angle": "Haz que la luna se vea más grande junto a un faro cambiando de posición.",
+  "title": "¿Por qué la luna sale pequeña en tus fotos?",
+  "thumbnail": "Aléjate un poco",
+  "description": "Prueba dos posiciones al salir la luna. Mantén el faro del mismo tamaño y compara las fotos.",
+  "tags": [
+    "fotografía lunar",
+    "perspectiva",
+    "cámara"
+  ],
+  "sources": [],
+  "scenes": [
+    {
+      "heading": "La luna diminuta",
+      "narration": "¿Por qué la luna se ve tan pequeña en tus fotos incluso cuando usas el zoom?",
+      "visual": "Un faro con una luna diminuta."
+    },
+    {
+      "heading": "Todo se amplía",
+      "narration": "Desde el mismo sitio, el zoom también agranda el faro. La proporción se mantiene.",
+      "visual": "Acerca ambos objetos a la vez."
+    },
+    {
+      "heading": "Cambia de posición",
+      "narration": "Aléjate del faro. Ahora ocupa menos espacio en la foto y la luna casi no cambia.",
+      "visual": "Reduce el tamaño del faro."
+    },
+    {
+      "heading": "Iguala el encuadre",
+      "narration": "Usa el zoom hasta que el faro recupere el tamaño que tenía en la primera foto.",
+      "visual": "Iguala la altura de la torre."
+    },
+    {
+      "heading": "Compara las fotos",
+      "narration": "¿Ves cuánto ha crecido la luna junto al faro? Prueba con un edificio cuando salga la luna.",
+      "visual": "Mantén la luna grande junto al faro."
+    }
+  ]
+}

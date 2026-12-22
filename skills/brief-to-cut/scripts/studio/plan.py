@@ -4,7 +4,7 @@ import re
 from pathlib import Path
 from urllib.parse import urlsplit
 
-from .editor import REF, words
+from .editor import LANGUAGES, example, words
 
 TEXT = {"type": "string"}
 
@@ -18,7 +18,7 @@ def array(item):
 
 
 SCENE = record(heading=TEXT, narration=TEXT, visual=TEXT)
-SCHEMA = record(language={"type": "string", "enum": ["en", "fa"]},
+SCHEMA = record(language={"type": "string", "enum": list(LANGUAGES)},
                 format={"type": "string", "enum": ["short", "wide"]},
                 angle=TEXT, title=TEXT, thumbnail=TEXT, description=TEXT, tags=array(TEXT),
                 sources=array(TEXT), scenes=array(SCENE))
@@ -52,8 +52,8 @@ def clean(s, length=500):
 def validate(plan):
     if not isinstance(plan, dict) or set(plan) != set(SCHEMA["required"]):
         raise ValueError("Check storyboard fields against references/example.json")
-    if plan["format"] not in ("short", "wide") or plan["language"] not in ("en", "fa"):
-        raise ValueError("Choose short/wide and en/fa")
+    if plan["format"] not in ("short", "wide") or plan["language"] not in LANGUAGES:
+        raise ValueError("Choose short/wide and a language from " + ", ".join(LANGUAGES))
     for key, limit in [("title", 100), ("thumbnail", 50), ("angle", 500)]:
         clean(plan[key], limit)
     if not isinstance(plan["description"], str):
@@ -90,11 +90,11 @@ def validate(plan):
 
 
 def prompt(topic, language, layout, notes):
-    brief = dict(topic=topic, language=language, format=layout, creator_notes=notes)
+    brief = dict(topic=topic, language=language, target_language=LANGUAGES[language]["name"], format=layout, creator_notes=notes)
     return DIRECTOR + "\n\nCreator brief\n" + json.dumps(brief, ensure_ascii=False)
 
 
-def handoff(request):
-    example = (REF / "example.json").read_text(encoding="utf-8")
+def handoff(request, language="en"):
+    sample = example(language).read_text(encoding="utf-8")
     return (request + "\n\nReturn only a JSON object with the exact fields below. "
-            "Replace every example value. Save as plan.json.\n\n" + example)
+            "Replace every example value. Save as plan.json.\n\n" + sample)

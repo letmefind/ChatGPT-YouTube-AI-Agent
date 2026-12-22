@@ -1,6 +1,8 @@
 """All tests run without keys. No live uploads or billable calls."""
 import base64
+import hashlib
 import json
+import re
 import os
 from pathlib import Path
 import shutil
@@ -12,9 +14,9 @@ from unittest.mock import patch
 from zipfile import ZipFile
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "skills/youtube-ai-agent/scripts"))
+sys.path.insert(0, str(ROOT / "skills/brief-to-cut/scripts"))
 sys.path.insert(0, str(ROOT))
-from studio import bundle, cli, editor, online, plan
+from studio import bundle, cli, editor, media, online, plan
 from tools.package import package
 
 
@@ -37,7 +39,8 @@ class AgentTest(unittest.TestCase):
         self.assertEqual(editor.hook(line)["score"], editor.hook(line.replace("۳۰", "30"))["score"])
 
     def test_examples(self):
-        for lang in ["en", "fa"]:
+        self.assertEqual(set(editor.LANGUAGES), {"en", "es", "de", "fr", "pt", "sv", "ar", "fa"})
+        for lang, labels in editor.LANGUAGES.items():
             with self.subTest(lang=lang):
                 out = self.root / lang
                 with patch.object(online, "call", side_effect=AssertionError):
@@ -46,9 +49,49 @@ class AgentTest(unittest.TestCase):
                 self.assertGreater(len(captions), 5)
                 self.assertAlmostEqual(captions[-1][1], plan.load(out / "report.json")["duration"], places=2)
                 self.assertEqual(plan.load(out / "plan.json")["language"], lang)
+                page = (out / "index.html").read_text(encoding="utf-8")
+                direction = "rtl" if lang in {"fa", "ar"} else "ltr"
+                self.assertIn(f'<html lang="{lang}" dir="{direction}">', page)
+                self.assertIn(labels["shots"], page)
+                self.assertIn(labels["captions"], page)
+                self.assertEqual(page.count("<article "), 5)
+                for image in re.findall(r'data-image="([^"]+)"', page):
+                    self.assertTrue((out / image).is_file())
+                raw = re.search(r'<script type="text/javascript">(.*?)</script>', page, re.S)[1]
+                digest = base64.b64encode(hashlib.sha256(raw.encode()).digest()).decode()
+                self.assertIn(f"script-src 'sha256-{digest}'", page)
+                story = plan.load(out / "plan.json")
+                expected = " ".join(s["narration"] for s in story["scenes"])
+                self.assertEqual(" ".join(line for a, b, line in captions), expected)
                 self.assertFalse((out / "video.mp4").exists())
                 with self.assertRaises(ValueError):
                     bundle.build(self.sample, out)
+
+    def test_language_handoff(self):
+        self.assertEqual(cli.parser().parse_args(["demo"]).lang, "en")
+        for code, labels in editor.LANGUAGES.items():
+            with self.subTest(code=code):
+                request = plan.prompt("Portraits", code, "short", "")
+                self.assertIn(labels["name"], request)
+                sample = plan.load(editor.example(code))
+                self.assertIn(sample["title"], plan.handoff(request, code))
+                self.assertIn(code, plan.SCHEMA["properties"]["language"]["enum"])
+                self.assertIn(code, editor.LEXICON)
+                self.assertIn(code, editor.FILLERS)
+
+    def test_local_checks(self):
+        self.assertEqual(editor.edit([(0, 1, "ähm")], "de"), [("filler", 0, 1)])
+        self.assertEqual(editor.edit([(0, 1, "ähm")], "en"), [])
+        self.assertEqual(editor.edit([(0, 1, "يعني")], "ar"), [("filler", 0, 1)])
+        self.assertEqual(editor.pairing("Le phare", "Le ciel", "fr")["issues"], [])
+        self.assertEqual(editor.hook("¿Cómo lo ves?", "es")["formula"], "The Question")
+
+    def test_caption_breaks(self):
+        words = "Try this now. Keep the camera still while you zoom.".split()
+        self.assertEqual(list(media.phrases(words)), [(0, 3), (3, 10)])
+        self.assertEqual(media.wrap("Change your position".split(), 16), ["Change your", "position"])
+        words = "Pourquoi la lune paraît petite sur vos photos ?".split()
+        self.assertTrue(all(words[i] != "?" for i, j in media.phrases(words)))
 
     def test_escape_and_invalid_source(self):
         self.sample["angle"] = "<script>unsafe()</script>"
@@ -179,12 +222,22 @@ class AgentTest(unittest.TestCase):
         package(path)
         with ZipFile(path) as archive:
             archive.extractall(self.root)
-        name = plan.load(self.root / "plugin.json")["name"]
+        manifest = plan.load(self.root / "plugin.json")
+        name = manifest["name"]
+        self.assertEqual(name, "brief-to-cut")
+        self.assertIn("ChatGPT skill for YouTube creators", manifest["description"])
+        self.assertIn("chatgpt", manifest["keywords"])
+        interface = manifest["extensions"]["com.openai"]["interface"]
+        self.assertTrue((self.root / interface["logo"]).is_file())
+        self.assertEqual(interface["displayName"], "Brief to Cut")
         skill = self.root / "skills" / name
         self.assertIn("name: " + name, (skill / "SKILL.md").read_text(encoding="utf-8"))
         subprocess.run([sys.executable, "-B", str(skill / "scripts/agent.py"),
                         "demo", "--out", str(self.dest)], capture_output=True, check=True)
         self.assertTrue((self.dest / "index.html").is_file())
+        self.assertTrue((self.dest / "05.jpg").is_file())
+        for lang in editor.LANGUAGES:
+            self.assertTrue((skill / "references" / editor.example(lang).name).is_file())
 
     @unittest.skipUnless(shutil.which("ffmpeg") and shutil.which("ffprobe"), "FFmpeg missing")
     def test_render(self):

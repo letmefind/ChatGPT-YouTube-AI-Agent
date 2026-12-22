@@ -1,11 +1,43 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
-  "name": "youtube-ai-agent",
-  "version": "0.1.0",
-  "description": "Plan, score and render original YouTube videos from a brief, with English and Persian tools and a separate upload review.",
+  "name": "brief-to-cut",
+  "version": "0.2.0",
+  "description": "A ChatGPT skill for YouTube creators. Write original scripts, plan shots and review captioned videos. Also works with Codex.",
   "author": {
     "name": "letmefind"
   },
   "repository": "https://github.com/letmefind/youtube-ai-agent",
-  "license": "MIT"
+  "license": "MIT",
+  "keywords": [
+    "chatgpt",
+    "chatgpt-skill",
+    "codex",
+    "youtube",
+    "shorts",
+    "video-editing",
+    "storyboard",
+    "subtitles",
+    "ffmpeg",
+    "creator-tools"
+  ],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Brief to Cut",
+        "shortDescription": "Plan YouTube videos in ChatGPT",
+        "longDescription": "A ChatGPT skill for YouTube creators. Develop an original angle, compare openings, write a script and review shots in eight languages. Render a captioned MP4 with local Python and FFmpeg where available. Online research, AI images and speech use optional external services. Uploading requires a separate approval.",
+        "developerName": "letmefind",
+        "category": "Productivity",
+        "brandColor": "#D84720",
+        "brandColorDark": "#FF815E",
+        "logo": "./skills/brief-to-cut/assets/mark.svg",
+        "composerIcon": "./skills/brief-to-cut/assets/mark.svg",
+        "defaultPrompt": [
+          "Turn my idea into a 35-second YouTube Short with five shots and two different openings.",
+          "Compare three title and thumbnail pairs for my next video.",
+          "Read my retention export and suggest one edit to test."
+        ]
+      }
+    }
+  }
 }

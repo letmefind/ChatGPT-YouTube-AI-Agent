@@ -1,0 +1,41 @@
+{
+  "language": "de",
+  "format": "short",
+  "angle": "Lass den Mond neben einem Leuchtturm größer wirken, indem du den Standort wechselst.",
+  "title": "Warum wirkt der Mond auf Fotos so klein?",
+  "thumbnail": "Mehr Abstand",
+  "description": "Probiere bei Mondaufgang zwei Standorte aus. Halte den Turm im Bild gleich groß und vergleiche die Fotos.",
+  "tags": [
+    "Mondfotografie",
+    "Perspektive",
+    "Kamera"
+  ],
+  "sources": [],
+  "scenes": [
+    {
+      "heading": "Ein winziger Mond",
+      "narration": "Warum wirkt der Mond auf deinen Fotos so klein, selbst wenn du heranzoomst?",
+      "visual": "Ein Leuchtturm unter einem winzigen Mond."
+    },
+    {
+      "heading": "Beide werden größer",
+      "narration": "Vom selben Standort aus vergrößert der Zoom auch den Leuchtturm. Das Verhältnis bleibt gleich.",
+      "visual": "Beide Motive zusammen vergrößern."
+    },
+    {
+      "heading": "Standort wechseln",
+      "narration": "Geh weiter vom Leuchtturm weg. Er wird im Bild kleiner, der Mond bleibt fast gleich groß.",
+      "visual": "Den Turm kleiner zeigen."
+    },
+    {
+      "heading": "Bildausschnitt anpassen",
+      "narration": "Zoome jetzt so weit heran, bis der Leuchtturm wieder so groß ist wie auf dem ersten Foto.",
+      "visual": "Die ursprüngliche Höhe des Turms wiederherstellen."
+    },
+    {
+      "heading": "Bilder vergleichen",
+      "narration": "Siehst du, wie groß der Mond jetzt neben dem Turm wirkt? Probier es bei Mondaufgang aus.",
+      "visual": "Den großen Mond hinter dem Turm zeigen."
+    }
+  ]
+}

@@ -3,12 +3,16 @@ from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile
 
 ROOT = Path(__file__).resolve().parents[1]
-SKILL = ROOT / "skills/youtube-ai-agent"
+SKILL = ROOT / "skills/brief-to-cut"
 FILES = [ROOT / "plugin.json", ROOT / "LICENSE", SKILL / "SKILL.md",
          SKILL / "scripts/agent.py", *sorted((SKILL / "scripts/studio").glob("*.py"))]
 FILES.extend(SKILL / "references" / name for name in (
-    "playbook.md", "hooks.json", "LICENSE-hooks.txt", "example.json", "example-fa.json"
+    "playbook.md", "hooks.json", "LICENSE-hooks.txt", "languages.json", "example.json"
 ))
+FILES.extend(SKILL / "references" / f"example-{code}.json" for code in ("es", "de", "fr", "pt", "sv", "ar", "fa"))
+FILES.append(SKILL / "agents/openai.yaml")
+FILES.extend(SKILL / "assets" / name for name in ("mark.svg", "review.html", "review.js"))
+FILES.extend(SKILL / "assets" / f"{n:02}.jpg" for n in range(1, 6))
 
 
 def package(path):
@@ -21,6 +25,6 @@ def package(path):
 
 
 if __name__ == "__main__":
-    target = ROOT / "dist/youtube-ai-agent-plugin.zip"
+    target = ROOT / "dist/brief-to-cut.zip"
     package(target)
     print(target)

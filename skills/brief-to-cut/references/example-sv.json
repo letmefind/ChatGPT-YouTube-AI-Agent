@@ -1,0 +1,41 @@
+{
+  "language": "sv",
+  "format": "short",
+  "angle": "Få månen att se större ut bredvid en fyr genom att byta plats.",
+  "title": "Varför blir månen så liten på bild?",
+  "thumbnail": "Backa en bit",
+  "description": "Prova två platser vid månuppgången. Håll fyren lika stor i båda bilderna och jämför månen.",
+  "tags": [
+    "månfoto",
+    "perspektiv",
+    "kameratips"
+  ],
+  "sources": [],
+  "scenes": [
+    {
+      "heading": "En liten måne",
+      "narration": "Varför blir månen så liten på dina bilder, även när du zoomar in?",
+      "visual": "En fyr med en liten måne ovanför."
+    },
+    {
+      "heading": "Båda blir större",
+      "narration": "Från samma plats förstorar zoomen också fyren. Proportionerna är fortfarande desamma.",
+      "visual": "Zooma in på båda samtidigt."
+    },
+    {
+      "heading": "Byt plats",
+      "narration": "Gå längre bort från fyren. Den blir mindre i bilden medan månen knappt ändrar storlek.",
+      "visual": "Visa en mindre fyr."
+    },
+    {
+      "heading": "Samma utsnitt",
+      "narration": "Zooma nu in tills fyren är lika stor som på den första bilden.",
+      "visual": "Återgå till fyrens ursprungliga höjd."
+    },
+    {
+      "heading": "Jämför bilderna",
+      "narration": "Ser du hur mycket större månen ser ut bredvid fyren? Prova vid nästa månuppgång.",
+      "visual": "Visa den stora månen bakom fyren."
+    }
+  ]
+}

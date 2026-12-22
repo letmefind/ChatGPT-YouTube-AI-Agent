@@ -1,0 +1,7 @@
+interface:
+  display_name: "Brief to Cut"
+  short_description: "A ChatGPT skill for YouTube scripts and storyboards"
+  icon_small: "./assets/mark.svg"
+  icon_large: "./assets/mark.svg"
+  brand_color: "#D84720"
+  default_prompt: "Use $brief-to-cut to turn my idea into a 35-second YouTube Short with two openings and a shot list."

@@ -1,11 +1,15 @@
 ---
-name: youtube-ai-agent
-description: Plan, research, script, package, edit or analyze original YouTube videos and Shorts in English or Persian. Use for YouTube channel work, including یو‌تیوب, سناریو and شورت. Skip unrelated social posts.
+name: brief-to-cut
+description: A ChatGPT skill for YouTube creators. Plan original videos and Shorts, write scripts and storyboards, review titles, analyze audience retention and render captioned cuts. Use in ChatGPT or Codex for YouTube production and channel reviews.
 ---
 
-# YouTube AI Agent
+# Brief to Cut
 
-Match the creator's language and requested format. Choose one operation from
+Default to an English-speaking audience. Follow the user's target audience and language when specified.
+Chat in the user's language while writing the actual episode in its target language.
+Offer the offline demo when the user wants a tour. Run the bundled entry point with
+`demo --out NEW_FOLDER` and add `--render` for video if available.
+Choose one operation from
 [the editorial playbook](references/playbook.md) for a narrow request.
 For a full episode, follow the production path below. The creator can work entirely
 in chat for creative tasks. No API key is needed to write a plan in chat.
@@ -24,8 +28,10 @@ in chat for creative tasks. No API key is needed to write a plan in chat.
    available primary sources or the creator's documented results. Keep citations out of
    narration unless useful. Drop unsupported numbers.
 4. Save an editable storyboard following [example.json](references/example.json)
-   or [example-fa.json](references/example-fa.json). Replace the example content.
-   Use language en/fa, format short/wide, 1–40 scenes, unique narration of 1–40 words per
+   or its localized equivalent. Replace the example content. Use en (English), es (Spanish),
+   pt (Brazilian Portuguese), fr (French), de (German), sv (Swedish), ar (Arabic) or fa (Persian).
+   Keep the target language consistent across spoken text, headings and metadata. Adapt phrasing
+   and examples to the audience. Use format short/wide, 1–40 scenes, unique narration of 1–40 words per
    scene, headings up to 55 characters, one specific visual direction per scene and HTTPS
    source links. For Shorts aim for 60–110 words across 4–6 scenes unless directed otherwise.
 5. Where execution is available, run `python3 scripts/agent.py build PLAN --out NEW_FOLDER`
