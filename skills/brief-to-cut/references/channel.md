@@ -1,13 +1,13 @@
 # From an idea to a scheduled YouTube video
 
-[Project home](https://github.com/letmefind/ChatGPT-YouTube-AI-Agent/) · [Download the offline planner](https://github.com/letmefind/ChatGPT-YouTube-AI-Agent/releases/download/v0.7.0/planner.html) · [Connect YouTube](#5-connect-your-youtube-channel) · [Stop or reschedule](#8-stop-reschedule-or-add-ideas)
+[Project home](https://github.com/letmefind/ChatGPT-YouTube-AI-Agent/) · [Download the offline planner](https://github.com/letmefind/ChatGPT-YouTube-AI-Agent/releases/download/v0.8.0/planner.html) · [Connect YouTube](#5-connect-your-youtube-channel) · [Stop or reschedule](#8-stop-reschedule-or-add-ideas)
 
-Start with a **24-second private practice Short**. It uses the included script and artwork. You can render it without a Google account or an OpenAI API key. Then substitute your own ideas and run a series.
+**Automation Mode** runs on your computer. If ChatGPT already produced your videos, go from [setup](#1-install-the-local-tools) to [calendar](#3-choose-dates-and-times) to [import](#use-an-existing-mp4). You can skip the practice render and all AI generation. If you have an idea but no files yet, start with the private practice Short, then [choose a production model](model-guide.md).
 
 | Step | Where it runs | When it happens |
 | --- | --- | --- |
 | Plan | Offline HTML page or local CLI | When you save a schedule |
-| Build | Your computer | At or after each build time, when the inputs are ready |
+| Build or import | Your computer | Render when due or import a finished file immediately |
 | Review | You | Once per finished upload |
 | Upload | Your computer with internet access | At or after each approved upload time |
 | Go public | YouTube | At the accepted release time, subject to processing and channel restrictions |
@@ -17,6 +17,8 @@ The planner saves a file. The **worker** is the terminal command that reads the 
 ## 1. Install the local tools
 
 Use the [source repository](https://github.com/letmefind/ChatGPT-YouTube-AI-Agent/) for the commands below. The plugin ZIP is for importing into ChatGPT. On a computer without Git, use **Code → Download ZIP** on GitHub, extract it, and open a terminal in the folder containing `agent.py`.
+
+**Importing MP4s only?** You need Python, FFmpeg with ffprobe, the project files, time zone data and the optional Google login library from step 5. Skip Node.js, npm and step 2.
 
 1. Install [Python](https://www.python.org/downloads/) (3.12 recommended), [Node.js](https://nodejs.org/en/download) (20 or later, with npm) and [FFmpeg](https://ffmpeg.org/download.html) with `ffprobe`, libass, libx264 and AAC. Put them on your PATH. [Rendering notes](https://github.com/letmefind/ChatGPT-YouTube-AI-Agent/blob/main/docs/guide.md#render-the-sample)
 2. If using [Git](https://git-scm.com/downloads), get the project once.
@@ -40,7 +42,7 @@ py -3.12 -m venv .venv
 .\.venv\Scripts\Activate.ps1
 ~~~
 
-4. In that terminal, run the checks and install the renderer and time zone data. Reopen the project folder and repeat **just the activation line** in each new terminal.
+4. In that terminal, run the checks and install the renderer and time zone data. Skip both lines that start with `node` and `npm` if you only import MP4s. Reopen the project folder and repeat **just the activation line** in each new terminal.
 
 ~~~sh
 python --version
@@ -76,9 +78,9 @@ To try a real private upload of this sample, skip to [Google setup](#5-connect-y
 
 ## 3. Choose dates and times
 
-Download [planner.html](https://github.com/letmefind/ChatGPT-YouTube-AI-Agent/releases/download/v0.7.0/planner.html) and open the saved file in your browser. You can also generate a fresh copy with `python agent.py channel planner --out runs/planner.html`.
+Download [planner.html](https://github.com/letmefind/ChatGPT-YouTube-AI-Agent/releases/download/v0.8.0/planner.html) and open the saved file in your browser. You can also generate a fresh copy with `python agent.py channel planner --out runs/planner.html`.
 
-1. Put one distinct idea on each line. For example, try “Why does my phone make the moon look tiny?” followed by “Why does a spinning wheel look stationary on camera?”
+1. Choose **Use finished MP4s**, **Use my plans and media** or **Generate with API** in the workflow menu. Put one distinct idea on each line. For example, try “Why does my phone make the moon look tiny?” followed by “Why does a spinning wheel look stationary on camera?”
 2. Select your first date, video language and time zone. Use a city such as `Europe/Stockholm` or `America/New_York`. Set **New cycle every** to `3` for one new topic every three days.
 3. Edit each length in seconds. `480` makes eight minutes. Shorts use up to 180 seconds in this tool. Add or remove rows as needed.
 4. Set a day offset and local clock separately for **Build**, **Private upload** and **Public release**. Day `0` is the first date. Day `1` is the next date. Select **Keep private** to omit a public release. For example, start building on day 0 at 22:00, upload on day 1 at 09:00 and go public on day 1 at 18:30. Leave time to watch the edit and for YouTube to process it.
@@ -90,7 +92,7 @@ python agent.py channel prepare runs/channel --from-file schedule.json
 python agent.py channel plan runs/channel
 ~~~
 
-The active file is now **`runs/channel/schedule.json`**. The download is a separate copy. If the time is skipped or occurs twice during a daylight saving change, choose a different time and check again.
+The active file is now **`runs/channel/schedule.json`**. Only the calendar is saved. The model preset shown in the planner is a command option. Select it when you start the worker. The download is a separate copy. If the time is skipped or occurs twice during a daylight saving change, choose a different time and check again.
 
 | Default slot | Length | Build | Private upload | Public release |
 | --- | ---: | --- | --- | --- |
@@ -119,6 +121,26 @@ In the JSON file, `"upload": "1 14:30"` means 14:30 on the second day. A slot wi
 
 Each job has its own folder, for example `runs/channel/001-main/`. The default Shorts each tell a distinct story around the idea. They are separate edits, so a viewer can understand any one without watching the episode.
 
+### Use an existing MP4
+
+You can start with one complete episode and three finished Shorts. No new script, voice generation or rendering is required. Prepare the calendar first. Use the actual durations rounded to whole seconds and choose a future release time or **Keep private**. The build time still needs to precede the upload time but importing the file bypasses the build.
+
+1. Put the files next to `agent.py` or use the actual paths in quotes. Choose **Use finished MP4s** in the planner to see the commands for your first idea. The following example uses four files. Replace the sample titles, descriptions and credits with your own. You can add `--tag "camera"` for each tag.
+2. Run an import command for each selected slot **before** starting any build worker for this queue. For a second idea replace `001` with `002`.
+
+~~~sh
+python agent.py channel import runs/channel 001-main "episode.mp4" --title "The moon in your photos" --description "A comparison of two camera positions."
+python agent.py channel import runs/channel 001-short-1 "short1.mp4" --title "The lighthouse test" --description "Watch the apparent size of the moon."
+python agent.py channel import runs/channel 001-short-2 "short2.mp4" --title "Does zoom change perspective?" --description "Two shots from the same spot."
+python agent.py channel import runs/channel 001-short-3 "short3.mp4" --title "Move before you zoom" --description "A framing experiment you can try."
+python agent.py channel status runs/channel
+~~~
+
+3. Each command copies the original into a fresh `review/video.mp4`, checks decoding, orientation and duration, and stores the title and description in `review/metadata.json`. Open the MP4 directly. Expect `waiting for approval`. No YouTube or OpenAI connection is used here.
+4. Check language, rights, captions, audio and disclosures manually. Continue to [Google setup](#5-connect-your-youtube-channel) and [approval](#6-review-and-approve-one-upload). Only run the upload worker for an import-only queue.
+
+The importer accepts local MP4 files with one H.264 video track and one AAC audio track, landscape for wide and portrait for Shorts or vertical videos. Audio and video durations must agree within half a second. The video must match the scheduled whole seconds within half a second. The Short limit is 180 seconds. Import does not transcode, trim, repair or overwrite a cut. Allow space for a second copy. If the file changes after import, use a fresh slot and review again.
+
 ### Use ChatGPT and your own media
 
 1. Put verified facts, HTTPS source links, pronunciation notes and creative preferences in each job’s `notes.md`. Run `python agent.py channel prepare runs/channel` again to refresh the prompts.
@@ -136,19 +158,21 @@ The worker checks for due jobs. It waits for a missing plan or an empty media fo
 
 Use this route if you want the worker to write missing plans and make **generated still illustrations**. The worker does not source original footage, research claims or verify rights. Supply evidence in `notes.md` and review all generated material. Use actual footage for events, comparisons and experiments.
 
+Choose a [model preset](model-guide.md#automation-mode-on-your-computer) first. `python agent.py models` works offline. `--preset auto` uses GPT-6.3 Astra with high effort for episodes and GPT-6.2 Sol with medium effort for Shorts. If illustrations are enabled, those formats use GPT Image 2.6 Sunburst and Flare respectively. The default without a preset is Economy. A preset alone cannot initiate any API call.
+
 **These flags spend money.** Set `OPENAI_API_KEY` privately in your local environment. The draft request sends the brief and notes to OpenAI. Each missing media illustration sends its visual prompt. A default four-video cycle can require seven writing calls plus one image call per missing media scene. There is no built-in spending cap. Start with one due Short and an empty assets folder.
 
 ~~~sh
-python agent.py channel tick runs/channel --build --job 001-short-1 --paid-draft --paid-images --profile runs/listen/voice.json
+python agent.py channel tick runs/channel --build --job 001-short-1 --preset balanced --paid-draft --paid-images --profile runs/listen/voice.json
 ~~~
 
 To apply those choices to every remaining job, run the following **instead of** the local build worker.
 
 ~~~sh
-python agent.py channel watch runs/channel --build --paid-draft --paid-images --profile runs/listen/voice.json
+python agent.py channel watch runs/channel --build --preset auto --paid-draft --paid-images --profile runs/listen/voice.json
 ~~~
 
-Use `--model` and `--image-model` for compatible models available to your API project. Omit `--paid-images` to use your own media. With only `--paid-draft`, the worker saves the new plan and waits for the first asset if the media folder is empty. Omit `--paid-draft` to supply your own plans. Cloud narration profiles are disabled in this queue. A missed length target or missing asset can still require editing. See [recovery](#9-troubleshoot-a-job).
+Use `--model` and `--image-model` for compatible models available to your API project. Omit `--paid-images` to use your own media. With only `--paid-draft`, the worker saves the new plan and waits for the first asset if the media folder is empty. Omit `--paid-draft` to supply your own plans. For [optional paid narration](model-guide.md#try-one-job-before-scaling), select `--paid-voice openai` and an OpenAI profile in the target language. A profile alone cannot enable cloud speech. You can also import the finished MP4 with its existing audio. A missed length target or missing asset can still require editing. See [recovery](#9-troubleshoot-a-job).
 
 ## 5. Connect your YouTube channel
 
@@ -207,7 +231,7 @@ python agent.py channel tick runs/practice --upload
 
 Confirm **Private** in [Studio → Content](https://studio.youtube.com/). Find the link in `runs/practice/001-short-1/receipt.json`. You can delete the test video there in Studio.
 
-**For your own series**, use the same preview and approval process with your queue and job ID. A scheduled submission contains `privacyStatus: private` and a future `publishAt` in UTC. The job summary also shows local times with offsets.
+**For your own series**, including imported MP4s, use the same preview and approval process with your queue and job ID. A scheduled submission contains `privacyStatus: private` and a future `publishAt` in UTC. The job summary also shows local times with offsets.
 
 ~~~sh
 python agent.py channel review runs/channel 001-main --kids no --synthetic yes

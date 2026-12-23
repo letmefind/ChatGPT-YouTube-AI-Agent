@@ -7,7 +7,7 @@ SKILL = ROOT / "skills/brief-to-cut"
 FILES = [ROOT / "plugin.json", ROOT / "LICENSE", SKILL / "SKILL.md",
          SKILL / "scripts/agent.py", *sorted((SKILL / "scripts/studio").glob("*.py"))]
 FILES.extend(SKILL / "references" / name for name in (
-    "channel.md", "direction.md", "experiments.md", "reference.json", "playbook.md", "voice.md", "hooks.json", "LICENSE-hooks.txt", "languages.json", "example.json"
+    "channel.md", "model-guide.md", "direction.md", "experiments.md", "reference.json", "playbook.md", "voice.md", "hooks.json", "LICENSE-hooks.txt", "languages.json", "example.json"
 ))
 FILES.extend(SKILL / "references" / f"example-{code}.json" for code in ("es", "de", "fr", "pt", "sv", "ar", "fa"))
 FILES.extend(SKILL / "scripts/studio" / name for name in ("motion.cjs", "prepare.cjs", "jigsaw.cjs", "cut.cjs"))

@@ -1,8 +1,8 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "brief-to-cut",
-  "version": "0.7.0",
-  "description": "A ChatGPT skill for YouTube creators. Plan episodes and Shorts, render narrated videos and schedule reviewed YouTube uploads. Also works with Codex.",
+  "version": "0.8.0",
+  "description": "A ChatGPT skill for YouTube creators. Create episodes and Shorts in Simple Mode. Choose models or schedule reviewed MP4s in Automation Mode. Also works with Codex.",
   "author": {
     "name": "letmefind"
   },
@@ -30,7 +30,7 @@
       "interface": {
         "displayName": "Brief to Cut",
         "shortDescription": "Plan YouTube videos in ChatGPT",
-        "longDescription": "Choose a creative brief or use automatic direction. Plan original stories, combine approved footage and animated evidence, then review the narrated video. Set build, upload and public release times for each episode or Short. Local rendering requires setup. YouTube uploads require approval for each video.",
+        "longDescription": "Use Simple Mode for a video in chat when rendering is available. Use Automation Mode to schedule existing MP4s or produce a series with your chosen models and media. A running computer is required for local work. Approve each YouTube upload separately.",
         "developerName": "letmefind",
         "category": "Productivity",
         "brandColor": "#D84720",
@@ -38,9 +38,9 @@
         "logo": "./skills/brief-to-cut/assets/mark.svg",
         "composerIcon": "./skills/brief-to-cut/assets/mark.svg",
         "defaultPrompt": [
-          "Inspect my reference clip. Preserve the viewer challenge, choose a distinct test and show me the actual result.",
+          "Simple Mode. Turn my idea into a 30-second test. Open on the evidence, check motion and captions, and export an MP4 if possible.",
           "Preview two English narrators for my Short, one American and one British, with soft music. Use local voices.",
-          "Plan one 8-minute episode and three distinct Shorts every three days. Let me choose production, upload and release times."
+          "Automation Mode. Recommend models for one 8-minute episode and three Shorts every three days. Preview the calendar and costs before any paid work."
         ]
       }
     }

@@ -10,6 +10,7 @@ from datetime import datetime, timedelta, timezone
 from html import unescape
 from urllib.parse import urlencode, urlsplit
 
+from .presets import FLARE, SUNBURST, TTS_MODEL
 from .plan import SCHEMA, SHOT_RULES, api_schema, convert_api, validate
 
 
@@ -67,11 +68,14 @@ def openai(path, payload):
     return call("https://api.openai.com/v1/" + path, {"Authorization": f"Bearer {token}"}, payload)[0]
 
 
-def generate(request, model, directed=False):
+def generate(request, model, directed=False, *, effort=None):
     if directed:
         request += SHOT_RULES
     spec = dict(type="json_schema", name="storyboard", strict=True, schema=api_schema() if directed else SCHEMA)
-    data = openai("responses", dict(model=model, input=request, store=False, text={"format": spec}))
+    payload = dict(model=model, input=request, store=False, text={"format": spec})
+    if effort:
+        payload["reasoning"] = {"effort": effort}
+    data = openai("responses", payload)
     for item in data.get("output", []):
         for chunk in item.get("content", []):
             if chunk.get("type") == "output_text":
@@ -85,7 +89,7 @@ def generate(request, model, directed=False):
 
 
 def speech(text, speaker, speed, instructions, path):
-    payload = dict(model="gpt-4o-mini-tts", input=text, voice=speaker,
+    payload = dict(model=TTS_MODEL, input=text, voice=speaker,
                    instructions=instructions, speed=speed, response_format="wav")
     audio, _ = call("https://api.openai.com/v1/audio/speech",
                     {"Authorization": "Bearer " + secret("OPENAI_API_KEY")}, payload, binary=True)
@@ -122,8 +126,10 @@ def speak(text, language, path, speaker, speed):
     return data.get("alignment")
 
 
-def illustrate(plan, folder, model):
+def illustrate(plan, folder, model, *, quality=None):
     size = "1024x1536" if plan["format"] != "wide" else "1536x1024"
+    if model in (FLARE, SUNBURST):
+        size = "1536x864" if plan["format"] == "wide" else "864x1536"
     folder.mkdir(parents=True, exist_ok=True)
     for i, scene in enumerate(plan["scenes"], 1):
         shot = scene.get("shot", {})
@@ -136,7 +142,10 @@ def illustrate(plan, folder, model):
         look = plan.get("direction", {}).get("look")
         prompt = (ART.get(look, ART["cinematic"]) + " "
                   "Keep subject centered and lower third clear. No typography or logos. " + scene["visual"])
-        data = openai("images/generations", dict(prompt=prompt, model=model, size=size, n=1))
+        payload = dict(prompt=prompt, model=model, size=size, n=1)
+        if quality:
+            payload["quality"] = quality
+        data = openai("images/generations", payload)
         image = base64.b64decode(data["data"][0]["b64_json"], validate=True)
         if not image.startswith(b"\x89PNG\r\n\x1a\n"):
             raise ValueError("Expected a PNG image")
@@ -156,12 +165,17 @@ def _inspect_upload(folder, settings):
         raise ValueError("Split videos over 12 hours before uploading to YouTube")
     body = {"snippet": metadata, "status": settings}
     digest = hashlib.sha256(json.dumps(body, sort_keys=True).encode())
+    imported = hashlib.sha256() if report.get("visuals") == "imported MP4" else None
     with (folder / "video.mp4").open("rb") as file:
         original = os.fstat(file.fileno())
         if original.st_size > 256 * 1024**3:
             raise ValueError("Split or compress files over 256 GiB before uploading to YouTube")
         for chunk in iter(lambda: file.read(1024 * 1024), b""):
             digest.update(chunk)
+            if imported:
+                imported.update(chunk)
+    if imported and imported.hexdigest() != report.get("sha256"):
+        raise ValueError("The imported MP4 changed. Verify it again in a fresh slot.")
     return body, digest.hexdigest()[:16], original
 
 

@@ -2,6 +2,8 @@
 
 [Brief to Cut](../README.md) · [Creator playbook](../skills/brief-to-cut/references/playbook.md) · [Language examples](languages.md)
 
+[Choose a model](../skills/brief-to-cut/references/model-guide.md) or [import an existing MP4](../skills/brief-to-cut/references/channel.md#use-an-existing-mp4) without generating it again.
+
 [Run a series and automate YouTube uploads](../skills/brief-to-cut/references/channel.md) with a private practice Short, independent build times and channel verification.
 
 [Voice Studio](voice.md) covers the offline picker, cloud providers, reusable profiles, audio timing and music.
@@ -35,7 +37,7 @@ The sample includes five original illustrations. Open `index.html` in the output
 
 ## ChatGPT and Codex
 
-Use the [published plugin ZIP](https://github.com/letmefind/ChatGPT-YouTube-AI-Agent/releases/download/v0.7.0/brief-to-cut.zip), or build it with `python3 tools/package.py`. In ChatGPT on the web, choose **Plugins → Add ZIP file** if available and select `brief-to-cut.zip`. Account and runtime support vary. See [OpenAI's plugin guide](https://help.openai.com/en/articles/20001256-plugins-in-chatgpt).
+Use the [published plugin ZIP](https://github.com/letmefind/ChatGPT-YouTube-AI-Agent/releases/download/v0.8.0/brief-to-cut.zip), or build it with `python3 tools/package.py`. In ChatGPT on the web, choose **Plugins → Add ZIP file** if available and select `brief-to-cut.zip`. Account and runtime support vary. See [OpenAI's plugin guide](https://help.openai.com/en/articles/20001256-plugins-in-chatgpt).
 
 In Codex, copy the folder `skills/brief-to-cut` into `.agents/skills/` in your project and mention `$brief-to-cut`. The skill includes its own Python entry point and references. When working directly inside that folder use `python3 scripts/agent.py` in place of `python3 agent.py`.
 
@@ -75,6 +77,8 @@ Set a [runtime](../skills/brief-to-cut/references/direction.md#requested-runtime
 | `setup-vision` | Optional local setup | Requests classifier weights, class names and the example photograph from GitHub and Wikimedia |
 | `setup-kokoro` | Optional local setup | Requests two model files from GitHub without sending narration |
 | `channel tick` or `watch` with `--paid-draft` or `--paid-images` | `OPENAI_API_KEY` | Brief and notes for missing plans or visual prompts for missing illustrations to OpenAI |
+| `channel tick` or `watch` with `--paid-voice openai` and matching profile | `OPENAI_API_KEY` | Scene narration and performance directions to OpenAI |
+| `channel import` | Local FFmpeg and ffprobe | No network request. The copied MP4 waits for review. |
 | `channel connect` and approved `--upload` | Desktop OAuth client and local refresh token | Consent, channel lookup and token refresh with Google. Approved MP4, metadata and schedule to YouTube |
 | Confirmed one-off `upload` | `YOUTUBE_OAUTH_TOKEN` | Reviewed MP4, metadata and audience settings to YouTube |
 
@@ -85,7 +89,7 @@ python3 agent.py produce "home Wi-Fi" --research --region US --images --voice el
 
 Open `runs/pilot/review/index.html`. The second command finds recent titles, asks for a distinct angle, validates the storyboard, rejects exact normalized title matches, generates stills and narration, and renders an MP4. It has no upload step. Review for originality, rights, accuracy, voice pronunciation and visual fit. Title comparison cannot detect all copying. Search results are ordered by views within a date window, without measuring growth velocity.
 
-Omit `--research` to work from your own topic. Use `--assets runs/media` for approved numbered media. Without files or generated illustrations the production command preserves the plan and identifies the need for media. Omit `--voice` for silence. Use `--model` and `--image-model` to select compatible models available to your API project. The render combines typography with motion graphics or still images.
+Omit `--research` to work from your own topic. Use `--assets runs/media` for approved numbered media. Without files or generated illustrations the production command preserves the plan and identifies the need for media. Omit `--voice` for silence. Use `--preset auto`, `--preset quality`, `--preset balanced` or `--preset economy` (default) on `produce`. Override a choice with `--model` or `--image-model`. Run `python3 agent.py models` for the offline list. The render combines typography with motion graphics or still images.
 
 ### Control costs and edit individual shots
 

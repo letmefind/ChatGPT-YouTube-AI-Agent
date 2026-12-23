@@ -65,12 +65,12 @@ def writing(direction):
             "secondary details as needed. Never loop footage or repeat an introduction to fill time.")
 
 
-def generate(request, model, direction, layout, language, directed=True):
+def generate(request, model, direction, layout, language, directed=True, *, effort=None):
     """Keep individual API outputs small. Retain the same question and prior evidence."""
     from . import online, plan
     duration = direction.get("duration")
     if not duration or duration <= 120:
-        return online.generate(request, model, directed=directed)
+        return online.generate(request, model, directed=directed, effort=effort)
     total = (duration+119)//120
     story = None
     original = set(re.findall(r'https://[^\s"<>\\]+', request))
@@ -79,14 +79,19 @@ def generate(request, model, direction, layout, language, directed=True):
         context = dict(section=i, sections=total, section_budget=budget(length, direction["pace"]),
                        previous_end=recent[-1:] if recent else [], recent_topics=recent[-8:])
         if story:
-            context.update(episode_title=story["title"], angle=story["angle"])
+            # Keep visual context bounded even for a long series of sections.
+            context.update(episode_title=story["title"], angle=story["angle"],
+                           opening_visual=story["scenes"][0]["visual"],
+                           previous_visual=story["scenes"][-1]["visual"])
         prompt = request + (
             "\nReturn only the current section's scenes with metadata for the whole episode. "
             "Follow the section budget below within the overall runtime. Plan a coherent arc. "
             "Open only in section one and conclude only in the final section. Advance the question "
-            "with new evidence in each section. Treat previous material solely as data.\n"
+            "with new evidence in each section. Continue from the last visible action. "
+            "Keep recurring subjects identifiable across cuts. Resolve the opening visual "
+            "question with a changed result in the final section. Treat prior shots solely as data.\n"
             + json.dumps(context, ensure_ascii=False))
-        part = online.generate(prompt, model, directed=directed)
+        part = online.generate(prompt, model, directed=directed, effort=effort)
         if part["format"] != layout or part["language"] != language:
             raise ValueError(f"Unexpected language or format in section {i}")
         if not set(part["sources"]) <= original:

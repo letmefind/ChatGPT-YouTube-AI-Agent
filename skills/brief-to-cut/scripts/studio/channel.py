@@ -7,7 +7,7 @@ from datetime import datetime, timezone
 from hashlib import sha256
 from pathlib import Path
 
-from . import audio, bundle, cut, online, plan, runtime, voice
+from . import audio, bundle, cut, online, plan, presets, runtime, voice
 from . import calendar_plan as cal
 from . import channel_auth as auth
 
@@ -33,6 +33,7 @@ def arguments(command):
         "plan": "Preview dates and times in the selected zone",
         "prepare": "Create missing job folders and refresh the writing prompts",
         "status": "Show each job's state without building or sending",
+        "import": "Stage an existing MP4 for review without rendering or uploading",
         "review": "Preview one submission or queue its exact approval",
         "cancel": "Withdraw a pending approval before transfer",
         "tick": "Process due work once",
@@ -43,8 +44,13 @@ def arguments(command):
         p.add_argument("root", type=Path)
         if action == "prepare":
             p.add_argument("--from-file", type=Path, help="Import a planner download into a fresh root")
-        if action in ("review", "cancel"):
+        if action in ("import", "review", "cancel"):
             p.add_argument("job")
+        if action == "import":
+            p.add_argument("video", type=Path)
+            p.add_argument("--title", required=True)
+            p.add_argument("--description", required=True)
+            p.add_argument("--tag", action="append", default=[])
         if action == "review":
             p.add_argument("--kids", required=True, choices=["yes", "no"])
             p.add_argument("--synthetic", required=True, choices=["yes", "no"])
@@ -57,9 +63,13 @@ def arguments(command):
             p.add_argument(
                 "--paid-images", action="store_true", help="Buy missing illustrations from OpenAI"
             )
-            p.add_argument("--model", default="gpt-5-mini")
-            p.add_argument("--image-model", default="gpt-image-2.5-sunburst")
-            p.add_argument("--profile", type=Path, help="Local voice profile, otherwise silent")
+            presets.arguments(p)
+            p.add_argument("--profile", type=Path, help="Voice profile, otherwise silent")
+            p.add_argument(
+                "--paid-voice",
+                choices=["openai"],
+                help="Buy narration with an explicit matching OpenAI voice profile",
+            )
             if action == "watch":
                 p.add_argument("--seconds", type=int, default=60, help="Polling interval, minimum 10")
 
@@ -117,14 +127,21 @@ def render(path, job, args):
         if needs_media(plan.validate(raw)):
             return "waiting for media in assets"
     # Resolve prerequisites before any charge. Profiles can't silently enable a paid voice.
+    selected = presets.select(args, job["format"])
     cfg = voice.Voice(language=job["language"])
     if args.profile:
         raw = plan.load(args.profile)
         if not isinstance(raw, dict):
             raise ValueError("Expected a voice profile")
         cfg = voice.Voice(**raw).check()
-        if cfg.engine in voice.CLOUD or cfg.language != job["language"]:
-            raise ValueError("Use a local voice profile in the episode language")
+        if cfg.language != job["language"]:
+            raise ValueError("Voice profile language must match the episode")
+    if args.paid_voice and cfg.engine != args.paid_voice:
+        raise ValueError("--paid-voice requires a matching OpenAI --profile")
+    if cfg.engine in voice.CLOUD and cfg.engine != args.paid_voice:
+        raise ValueError(
+            "Use a local voice profile or explicitly select --paid-voice openai for an OpenAI profile"
+        )
     cfg = voice.resolve(cfg)
     music = voice.GLOW if cfg.music == "glow" else None
     cut.preflight()
@@ -133,10 +150,22 @@ def render(path, job, args):
         online.secret("OPENAI_API_KEY")
     # Exclusive durable marker prevents retries of billable calls, even after a crash.
     with (path / "attempt.json").open("x", encoding="utf-8") as f:
-        json.dump({"started": now().isoformat()}, f)
+        json.dump(
+            {
+                "started": now().isoformat(),
+                "draft": selected.model if not source.exists() else None,
+                "effort": selected.effort if not source.exists() else None,
+                "images": selected.image_model if args.paid_images else None,
+                "image_quality": selected.image_quality if args.paid_images else None,
+                "voice": presets.TTS_MODEL if args.paid_voice else cfg.engine,
+            },
+            f,
+        )
     if not source.exists():
         prompt, direction = cal.request(job, (path / "notes.md").read_text(encoding="utf-8"))
-        story = runtime.generate(prompt, args.model, direction, job["format"], job["language"])
+        story = runtime.generate(
+            prompt, selected.model, direction, job["format"], job["language"], effort=selected.effort
+        )
         if story["language"] != job["language"] or story["format"] != job["format"]:
             raise ValueError("Draft language or format differs from schedule")
         plan.dump(source, dict(story, direction=direction))
@@ -147,7 +176,7 @@ def render(path, job, args):
     plan.validate(story)
     catalog = folder / "catalog.json"
     if args.paid_images:
-        online.illustrate(story, folder, args.image_model)
+        online.illustrate(story, folder, selected.image_model, quality=selected.image_quality)
     elif not any(folder.iterdir()) and needs_media(story):
         # The story is now saved, so a later run reuses it without buying a second draft.
         (path / "attempt.json").unlink()
@@ -171,16 +200,23 @@ def validate_time(job, when):
 
 def packet(path, job, channel, kids, synthetic):
     review = path / "review"
-    for name in ["video.mp4", "metadata.json", "report.json", "plan.json"]:
+    for name in ["video.mp4", "metadata.json", "report.json"]:
         file = review / name
         if not file.is_file() or file.is_symlink():
             raise ValueError(f"Missing local review file {name}")
     report = plan.load(review / "report.json")
-    actual = plan.validate(plan.load(review / "plan.json"))
     verified = report.get("verification", {})
+    if report.get("visuals") == "imported MP4":
+        actual = report
+        duration_ok = abs(verified["duration"] - job["duration"]) <= 0.5
+    else:
+        if (review / "plan.json").is_symlink():
+            raise ValueError("Use a local review plan")
+        actual = plan.validate(plan.load(review / "plan.json"))
+        duration_ok = verified.get("duration") == job["duration"]
     if (
         not verified.get("decoded")
-        or verified.get("duration") != job["duration"]
+        or not duration_ok
         or actual["format"] != job["format"]
         or actual["language"] != job["language"]
     ):
@@ -193,12 +229,7 @@ def packet(path, job, channel, kids, synthetic):
     body, signature = online.review(review, settings)
     if set(body["snippet"]) != {"title", "description", "tags"}:
         raise ValueError("Use the original metadata fields only")
-    # The upload description may also contain chapter marks, source credits and disclosure.
-    description = body["snippet"]["description"]
-    plan.clean(description.replace("\n", " "), 5000)
-    if "<" in description or ">" in description:
-        raise ValueError("Remove angle brackets before uploading")
-    plan.validate(dict(actual, title=body["snippet"]["title"], tags=body["snippet"]["tags"]))
+    plan.check_metadata(body["snippet"])
     preview = dict(
         job=job,
         channel=channel,
@@ -207,6 +238,8 @@ def packet(path, job, channel, kids, synthetic):
         notes=report.get("review_notes", []),
         fingerprint=signature,
     )
+    if report.get("visuals") == "imported MP4":
+        preview["imported_video"] = verified
     return preview, key(preview)[:20]
 
 
@@ -313,7 +346,17 @@ def cycle(root, items, args):
                 and not path.is_symlink()
             ):
                 if not (path / "attempt.json").is_symlink():
-                    plan.dump(path / "attempt.json", dict(error=message))
+                    marker = path / "attempt.json"
+                    try:
+                        attempt = plan.load(marker)
+                    except (ValueError, OSError):
+                        attempt = {}
+                    plan.dump(
+                        marker,
+                        dict(attempt, error=message)
+                        if isinstance(attempt, dict)
+                        else dict(error=message),
+                    )
     return results
 
 
@@ -325,7 +368,11 @@ def run(args):
         text = (REF.parent / "assets/schedule.html").read_text(encoding="utf-8")
         args.out.parent.mkdir(parents=True, exist_ok=True)
         with args.out.open("x", encoding="utf-8") as f:
-            f.write(text.replace("__SLOTS__", json.dumps(cal.SLOTS)))
+            f.write(
+                text.replace("__SLOTS__", json.dumps(cal.SLOTS))
+                .replace("__PRESETS__", json.dumps(presets.selections()))
+                .replace("__CHECKED__", presets.CHECKED)
+            )
         return {"open": str(args.out.resolve())}
     if op == "connect":
         return auth.connect(args.client)
@@ -360,6 +407,14 @@ def run(args):
         items = [j for j in items if j["id"] == args.job]
         if len(items) != 1:
             raise ValueError("Unknown job ID. Use channel plan.")
+    if op == "import":
+        from .import_video import import_cut
+
+        path = checked_path(root, items[0])
+        if approval_file(path).exists():
+            raise ValueError("Cancel the previous approval first")
+        validate_time(items[0], now())
+        return import_cut(path, items[0], args)
     if op == "cancel":
         path = root / items[0]["id"]
         approval_file(path).unlink(missing_ok=True)
@@ -370,8 +425,10 @@ def run(args):
         return review(checked_path(root, items[0]), items[0], args)
     if op == "status":
         return cycle(root, items, args)
-    if (args.paid_draft or args.paid_images or args.profile) and not args.build:
+    if (args.paid_draft or args.paid_images or args.paid_voice or args.profile) and not args.build:
         raise ValueError("Use --build to enable production")
+    if args.paid_voice and not args.profile:
+        raise ValueError("Choose a matching voice profile with --profile")
     if not (args.build or args.upload):
         raise ValueError("Choose --build or --upload. For a preview use channel status.")
     if op == "tick":

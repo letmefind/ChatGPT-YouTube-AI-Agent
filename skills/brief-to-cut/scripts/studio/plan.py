@@ -83,6 +83,9 @@ Pick the one the first image can prove. For forecasts give the dated, conditiona
 in the first two shots. Then explain what would invalidate it. For experiments preserve the reveal.
 Build a causal sequence. Show an object moving, interrupt the expectation, and return to it
 with a new meaning. Each shot must add evidence or change what the viewer expects.
+For a mechanism, track one concrete example before, during and after the change.
+Keep its identifying features consistent in each visual description. Replace decorative
+loops and title slides with the action, its visible effect or a useful comparison.
 Give a test or demonstration, an explanation
 and a useful closing action. Keep one idea per shot. Use distinct 2-5 word headings.
 Write natural spoken narration, normally 4-22 words per shot. Very short cuts may use 1-3 words. No stage directions or line breaks.
@@ -115,29 +118,41 @@ def check_source(url):
         raise ValueError("Sources must be HTTPS URLs without credentials")
 
 
+def check_metadata(metadata, *, writing=False):
+    """The upload description can also contain chapter marks, credits and disclosure."""
+    clean(metadata["title"], 100)
+    description = metadata["description"]
+    if not isinstance(description, str):
+        raise ValueError("Description must be text")
+    clean(description.replace("\n", " "), 3500 if writing else 5000)
+    if not writing and len(description.encode()) > 5000:
+        raise ValueError("Shorten the upload description to 5,000 bytes")
+    if any(c in metadata["title"] + description for c in "<>"):
+        raise ValueError("Remove angle brackets before uploading")
+    tags = metadata["tags"]
+    if not isinstance(tags, list):
+        raise ValueError("tags must be an array")
+    if len(tags) > 15:
+        raise ValueError("Use up to 15 tags")
+    for tag in tags:
+        clean(tag, 30)
+    if sum(len(tag) + (2 if " " in tag else 0) + 1 for tag in tags) > 500:
+        raise ValueError("Shorten the tag list")
+
+
 def validate(plan):
     if not isinstance(plan, dict) or set(plan) - {"direction"} != set(SCHEMA["required"]):
         raise ValueError("Check storyboard fields against references/example.json")
     if plan["format"] not in runtime.FORMATS or plan["language"] not in LANGUAGES:
         raise ValueError("Choose short/vertical/wide and a language from " + ", ".join(LANGUAGES))
-    for key, limit in [("title", 100), ("thumbnail", 50), ("angle", 500)]:
+    check_metadata(plan, writing=True)
+    for key, limit in [("thumbnail", 50), ("angle", 500)]:
         clean(plan[key], limit)
-    if not isinstance(plan["description"], str):
-        raise ValueError("Description must be text")
-    clean(plan["description"].replace("\n", " "), 3500)
-    if any(c in plan["title"] + plan["description"] for c in "<>"):
-        raise ValueError("Remove angle brackets before uploading")
-    for key in ("sources", "scenes", "tags"):
+    for key in ("sources", "scenes"):
         if not isinstance(plan[key], list):
             raise ValueError(f"{key} must be an array")
-    if len(plan["tags"]) > 15:
-        raise ValueError("Use up to 15 tags")
     for url in plan["sources"]:
         check_source(url)
-    for tag in plan["tags"]:
-        clean(tag, 30)
-    if sum(len(tag) + (2 if " " in tag else 0) + 1 for tag in plan["tags"]) > 500:
-        raise ValueError("Shorten the tag list")
     if not plan["scenes"]:
         raise ValueError("No scenes")
     if "direction" in plan:

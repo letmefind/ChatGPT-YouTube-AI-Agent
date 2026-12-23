@@ -31,11 +31,19 @@ td,th{text-align:left;padding:9px 14px 9px 0;border-bottom:1px solid #396158}th{
 details{border-top:1px solid #d5d9d2;padding-top:16px}summary{cursor:pointer;font-weight:650}code{overflow-wrap:anywhere}
 @media(max-width:940px){fieldset{grid-template-columns:repeat(3,1fr)}fieldset>div:first-of-type{grid-column:span 2}.grid{grid-template-columns:1fr}}
 @media(max-width:570px){fieldset{grid-template-columns:1fr 1fr;gap:10px}fieldset>div:first-of-type{grid-column:span 1}.event{grid-column:span 2}.settings{gap:10px}#summary{padding:16px}}
+#choices{border:1px solid #c8d2ca;border-radius:14px;padding:20px;background:#fff;margin:16px 0 24px}
+#choices .grid{margin:0 0 14px}#choices h2{margin-top:0}
+#choices select{font-size:16px}#choices code{display:block;font-size:13px;color:#234c40}
+#choiceList{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:10px}
+#choiceList article{background:#edf4ee;padding:14px 16px;border-radius:8px;line-height:1.75}
+#choices p{margin:12px 0 0;font-size:14px}
+#command{background:#132f29;color:#edfff8;overflow-wrap:anywhere;white-space:pre-wrap;padding:14px;border-radius:8px}
+#choices [hidden]{display:none}
 </style></head>
 <body><main>
 <header><strong><b>◩</b> Brief to Cut</strong><small>Channel planner · Offline</small></header>
 <h1>When should each video go live?</h1>
-<p>Plan production, upload and public release separately. A saved plan stays on your device. The local worker runs it after setup.</p>
+<p>Plan production, upload and public release separately. A saved plan stays on your device. Choose a ChatGPT brief or prepare a calendar for a local worker.</p>
 <form id="planner">
 <div class="grid">
 <label>One original idea per cycle, one per line<textarea id="ideas" required rows="5" placeholder="Why does the moon look tiny in photos?&#10;What makes a sunset turn red?"></textarea></label>
@@ -45,6 +53,27 @@ details{border-top:1px solid #d5d9d2;padding-top:16px}summary{cursor:pointer;fon
 <label>New cycle every (days)<input id="every" type="number" min="1" max="3650" value="3" required></label>
 <label>Video language<select id="lang"><option value="en">English</option><option value="es">Español</option><option value="fr">Français</option><option value="pt">Português</option><option value="de">Deutsch</option><option value="sv">Svenska</option><option value="ar">العربية</option><option value="fa">فارسی</option></select></label>
 </div></div>
+<section id="choices" aria-labelledby="modelHeading">
+<div class="row"><h2 id="modelHeading">How will you make the videos?</h2><small>Model guide · __CHECKED__</small></div>
+<div class="grid">
+<label>Workflow<select id="workflow">
+<option value="chat">Simple Mode · Create in ChatGPT</option>
+<option value="import">Automation Mode · Use finished MP4s</option>
+<option value="local">Automation Mode · Use my plans and media</option>
+<option value="api">Automation Mode · Generate with API</option>
+</select></label>
+<label id="presetBox" hidden>API preset<select id="preset">
+<option value="auto">Auto · Different models by format</option>
+<option value="quality">Quality · Detailed production</option>
+<option value="balanced">Balanced · Regular series</option>
+<option value="economy">Economy · First drafts</option>
+</select></label></div>
+<div id="choiceList" aria-live="polite"></div>
+<p id="choiceInfo"></p>
+<p id="calls"></p>
+<pre id="command" hidden></pre>
+<p id="workflowNote"></p>
+</section>
 <div class="row"><h2>Production schedule</h2><button type="button" id="add">+ Add a Short</button></div>
 <p>Day 0 starts the cycle. Day 1 is the following day. Set the day and time for each step. Leave repeat blank to follow the cycle. Allow time for review and processing.</p>
 <div id="slots"></div>
@@ -53,17 +82,72 @@ details{border-top:1px solid #d5d9d2;padding-top:16px}summary{cursor:pointer;fon
 <p id="error" role="alert"></p>
 <div class="actions"><button type="submit" class="primary" id="save">Save schedule.json</button><button type="button" id="copy">Copy ChatGPT brief</button><span id="feedback" role="status"></span></div>
 <details><summary>What happens next?</summary>
-<ol><li>Save <code>schedule.json</code> beside <code>agent.py</code> in your checkout.</li>
+<ol><li>For Simple Mode, copy the brief into ChatGPT. For Automation Mode, save <code>schedule.json</code> beside <code>agent.py</code> in your checkout.</li>
 <li>Run <code>python3 agent.py channel prepare runs/channel --from-file schedule.json</code> to generate prompts in a new folder.</li>
 <li>Run <code>python3 agent.py channel plan runs/channel</code> to verify local times and clock changes. Follow the <a href="https://github.com/letmefind/ChatGPT-YouTube-AI-Agent/blob/main/skills/brief-to-cut/references/channel.md" target="_blank" rel="noopener noreferrer">channel guide</a> for media, review and Google sign-in.</li></ol>
 <p>Only approved cuts can be sent. A private upload stays private if you leave public release off. Closing this page does not affect a running worker.</p>
-<label>ChatGPT brief<textarea id="brief" rows="7" readonly></textarea></label></details>
+<label><span id="briefLabel">ChatGPT brief</span><textarea id="brief" rows="7" readonly></textarea></label></details>
 </form>
 </main>
 <script>
 'use strict';
 const by=id=>document.getElementById(id);
 const defaults=__SLOTS__;
+const apiPresets=__PRESETS__;
+function workflow(c){
+ const mode=by('workflow').value, key=by('preset').value;
+ const list=by('choiceList'), info=by('choiceInfo'), note=by('workflowNote'), calls=by('calls');
+ const cmd=by('command');
+ list.replaceChildren();cmd.hidden=true;cmd.textContent=info.textContent=calls.textContent=note.textContent='';
+ by('presetBox').hidden=mode!=='api';
+ by('copy').textContent=mode==='import'?'Copy import commands':'Copy ChatGPT brief';
+ by('briefLabel').textContent=mode==='import'?'Import commands':'ChatGPT brief';
+ function card(title,lines){
+  const box=document.createElement('article');
+  const label=document.createElement('strong');label.textContent=title;box.append(label);
+  for(const line of lines){const part=document.createElement('code');part.textContent=line;box.append(part)}
+  list.append(box)
+ }
+ if(mode==='chat'){
+  card('Full episode',['GPT-6.3 Astra · Medium','Try a 30-second opening first']);
+  card('Alternate take',['GPT-6.2 Sol · High','Compare the same script and footage']);
+  info.textContent='Select the available model in ChatGPT, then use Copy ChatGPT brief. This page cannot change your chat model.';
+  note.textContent='If your chat can render video, ask for a reviewed MP4. Otherwise save each plan and the required media list.';
+  return;
+ }
+ if(mode==='import'){
+  card('Finished files',['Use your own MP4s · H.264 + AAC','Local checks · No generation calls']);
+  info.textContent='Match each slot to the actual duration in whole seconds. Import each file once after preparing your calendar. Build times are unused for imported files.';
+  note.textContent='Import copies the video and checks it. Watch the copy and approve each upload separately.';
+  return;
+ }
+ if(mode==='local'){
+  card('Local production',['Your plan.json + footage','Local voice profile or recorded speech']);
+  info.textContent='No paid generation. Supply plans and assets before the build time. Use the channel guide to start your build worker.';
+  return;
+ }
+ const selected=format=>apiPresets[key==='auto'?(format==='short'?'balanced':'quality'):key];
+ for(const kind of ['wide','short']){
+  if(!c.slots.some(s=>s.format===kind))continue;
+  const p=selected(kind);
+  card(kind==='wide'?'Episode':'Shorts',[p.model+' · '+p.effort,p.image_model+' · '+p.image_quality])
+ }
+ info.textContent='Paid generation is optional. The schedule contains no API permissions. Use the preset flag in the terminal after checking your budget.';
+ note.textContent='Your voice profile is separate. AI images are still illustrations. The worker does not fetch documentary footage or verify claims.';
+}
+function commands(c){
+ const cmd=by('command'), mode=by('workflow').value;
+ if(mode==='api'){
+  const total=c.ideas.length*c.slots.reduce((sum,s)=>sum+Math.ceil(s.duration/120),0);
+  by('calls').textContent='If all plans are missing, expect '+total+' writing request'+(total===1?'':'s')+' across this queue. Images and cloud voice can add a request per scene. No built-in spending cap.';
+  cmd.textContent='--preset '+by('preset').value;
+  cmd.hidden=false;
+ }else if(mode==='import'){
+  cmd.textContent=c.slots.map(s=>'python agent.py channel import runs/channel 001-'+s.id+' "001-'+s.id+'.mp4" --title "Your title" --description "Your description and credits"').join('\n');
+  cmd.hidden=false;
+  by('calls').textContent='First idea only · Replace the file paths, titles and descriptions below. Use 002 for your second idea.';
+ }
+}
 const names=['Episode','Short 1','Short 2','Short 3'];
 let serial=3;
 const pad=n=>String(n).padStart(2,'0');
@@ -122,6 +206,7 @@ function display(cfg,i,value){
 function refresh(){
  const c=data(),rows=by('rows');rows.replaceChildren();by('error').textContent='';by('feedback').textContent='';
  by('info').textContent='';by('brief').value='';by('save').disabled=by('copy').disabled=true;
+ workflow(c);
  const n=c.ideas.length*c.slots.length;
  by('count').textContent=n+' planned '+(n===1?'video':'videos');by('tz').textContent=c.timezone;
  if(!c.ideas.length){by('info').textContent='Add an idea to preview your first cycle.';return}
@@ -142,7 +227,10 @@ function refresh(){
    }rows.append(tr)
   }
   by('info').textContent=repeated?'Some releases share a time. Check the rows before saving.':'The worker runs each idea once. Check time zone changes with channel plan.';
-  by('brief').value='Use Brief to Cut with this schedule. Write a separate plan.json per job, in its requested language and format. Match each duration, verify sources, and give every Short a distinct opening and payoff. Use real evidence for factual claims. Flag missing clips. Stop at review without paid calls or uploads.\n'+JSON.stringify(c,null,2);
+  commands(c);
+  const target=by('workflow').value==='chat'?'Deliver each reviewed MP4 if your tools support rendering. Otherwise supply the plan and list missing assets. ':'Write one plan.json per job. ';
+  by('brief').value=by('workflow').value==='import'?by('command').textContent:
+    'Use Brief to Cut. '+target+'Match each language, format and duration. Verify sources. Open with a visible comparison. Give every Short a distinct opening and payoff. Use permitted footage and visuals that demonstrate the claim. Check the first 30 seconds for repeated stills, narration and caption timing. Stop at review without paid calls or uploads.\n'+JSON.stringify(c,null,2);
   by('save').disabled=by('copy').disabled=false
  }catch(e){rows.replaceChildren();by('error').textContent=e.message}
 }
@@ -151,6 +239,15 @@ by('planner').onsubmit=e=>{
  e.preventDefault();refresh();if(by('save').disabled)return;
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data(),null,2)],{type:'application/json'}));a.download='schedule.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
 };
-by('copy').onclick=async()=>{try{await navigator.clipboard.writeText(by('brief').value);by('feedback').textContent='Copied. Paste into ChatGPT.'}catch{document.querySelector('details').open=true;by('brief').select();by('feedback').textContent='Press Ctrl+C or ⌘C to copy.'}};
+by('copy').onclick=async()=>{
+ const importing=by('workflow').value==='import';
+ try{
+  await navigator.clipboard.writeText(by('brief').value);
+  by('feedback').textContent=importing?'Copied. Edit paths and metadata before running.':'Copied. Paste into ChatGPT.';
+ }catch{
+  document.querySelector('details').open=true;by('brief').select();
+  by('feedback').textContent='Press Ctrl+C or ⌘C to copy.'
+ }
+};
 refresh()
 </script></html>

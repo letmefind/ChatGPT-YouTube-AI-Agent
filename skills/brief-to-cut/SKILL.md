@@ -1,6 +1,6 @@
 ---
 name: brief-to-cut
-description: A ChatGPT skill for YouTube creators. Inspect reference clips, run visual experiments, plan original videos and Shorts, write scripts and storyboards, review titles, analyze audience retention, render captioned cuts, and schedule approved YouTube uploads. Use Voice Studio for synthetic narration, voice previews, accent selection, music and mixing. Use in ChatGPT or Codex for YouTube production and channel reviews.
+description: A ChatGPT skill for YouTube creators. Inspect reference clips, run visual experiments, plan original videos and Shorts, write scripts and storyboards, review titles, analyze audience retention, render captioned cuts, choose models and schedule approved YouTube uploads in Automation Mode. Use Voice Studio for synthetic narration, voice previews, accent selection, music and mixing. Use in ChatGPT or Codex for YouTube production and channel reviews.
 ---
 
 # Brief to Cut
@@ -13,6 +13,23 @@ Choose one operation from
 [the editorial playbook](references/playbook.md) for a narrow request.
 For a full episode, follow the production path below. The creator can work entirely
 in chat for creative tasks. No API key is needed to write a plan in chat.
+
+## Simple Mode or Automation Mode
+
+Use Simple Mode for a single request, including an episode with Shorts. Work in the
+current chat through the reviewed MP4 when the tools support rendering. If the user
+already has a playable video, skip local setup unless they want it. If rendering or
+footage is unavailable, state the gap and provide the usable plans and asset list.
+For recurring production or approved YouTube scheduling, use Automation Mode.
+If videos already exist, offer `channel import` and skip paid generation for those jobs.
+
+Use the [model guide](references/model-guide.md) for choices and limitations.
+The user selects a ChatGPT model. Never claim to change their picker or infer their
+model from a video. When asked for the latest choices, check the dated recommendations
+against current provider documentation. For a quality comparison, hold the sources,
+script brief, voice and footage constant. Compare 30 seconds before a full run.
+For either mode, replace decorative motion with a change that explains the claim.
+Inspect opening frames, visual continuity, speech and captions before calling a cut final.
 
 ## Direction
 
@@ -127,8 +144,9 @@ and install the renderer with `npm ci --prefix scripts`.
 Use one idea per cycle. Give each Short a distinct question, visible result and ending.
 Confirm the time zone, build time, private upload time and optional public release for
 each slot. Show the expanded calendar before activating any worker. Use local plans and
-licensed assets by default. The optional `--paid-draft` and `--paid-images` flags need
-explicit spending authorization. A calendar file cannot start a background process.
+licensed assets by default. The `--preset auto` flag chooses the Quality models for episodes
+and Balanced models for Shorts. Get separate spending authorization for `--paid-draft`,
+`--paid-images` and `--paid-voice openai`. A saved profile cannot enable cloud speech. A calendar file cannot start a background process.
 The user connects their own Google account in a browser. Never collect client files or
 tokens in chat. For scheduled uploads include the exact channel ID, time zone and public
 release time or permanent private choice in each review. Apply the approval rule below.

@@ -5,10 +5,8 @@ import subprocess
 import sys
 from pathlib import Path
 
-from . import audio, director, editor, models, online, plan, reference, runtime, sampler, voice
+from . import audio, director, editor, models, online, plan, presets, reference, runtime, sampler, voice
 from .bundle import build
-
-IMAGE_MODEL = "gpt-image-2.5-sunburst"
 
 
 def parser():
@@ -44,6 +42,7 @@ def parser():
 
     from . import channel
     channel.arguments(command)
+    command("models", "List ChatGPT recommendations and API model presets offline")
 
     p = command("source", "Search Wikimedia Commons for public domain or CC0 video")
     p.add_argument("terms", nargs="*")
@@ -114,12 +113,11 @@ def parser():
     p.add_argument("--format", choices=runtime.FORMATS)
     p.add_argument("--notes", type=Path)
     p.add_argument("--out", type=Path, required=True)
-    p.add_argument("--model", default="gpt-5-mini")
     p.add_argument("--research", action="store_true", help="Send recent public YouTube titles to OpenAI")
     p.add_argument("--region", default="US")
     p.add_argument("--assets", type=Path, help="Local numbered clips or approved stills")
     p.add_argument("--images", action="store_true", help="Generate one paid illustration per shot")
-    p.add_argument("--image-model", default=IMAGE_MODEL)
+    presets.arguments(p)
 
     p = command("draft", "Write a ChatGPT prompt or request a storyboard from OpenAI")
     p.add_argument("topic")
@@ -129,7 +127,7 @@ def parser():
     p.add_argument("--notes", type=Path, help="Your approved facts, URLs and voice profile")
     p.add_argument("--reference", type=Path, help="Derive the creative constraint from an inspected brief")
     p.add_argument("--ai", action="store_true", help="Send topic and notes to the paid OpenAI API")
-    p.add_argument("--model", default="gpt-5-mini")
+    presets.arguments(p, images=False)
     p.add_argument("--out", type=Path, required=True)
 
     p = command("discover", "Search recent YouTube videos by view count")
@@ -142,7 +140,7 @@ def parser():
     p = command("illustrate", "Generate missing scene PNGs using the paid OpenAI image API")
     p.add_argument("plan", type=Path)
     p.add_argument("--assets", required=True, type=Path)
-    p.add_argument("--model", default=IMAGE_MODEL)
+    presets.arguments(p, writing=False)
 
     p = command("hooks", "Score one or more spoken openings")
     language(p)
@@ -209,7 +207,8 @@ def produce(a):
                     "These titles are leads. No video has been inspected. Never claim a clip was viewed "
                     "or a test was run. Do not invent a model response or an experimental result.\n"
                     + json.dumps(titles))
-    result = runtime.generate(request, a.model, direction, a.format, a.lang)
+    selected = presets.select(a, a.format)
+    result = runtime.generate(request, selected.model, direction, a.format, a.lang, effort=selected.effort)
     if result["language"] != a.lang or result["format"] != a.format:
         raise ValueError("Unexpected storyboard language or format")
     if editor.words(result["title"]) in [editor.words(t) for t in titles]:
@@ -221,12 +220,14 @@ def produce(a):
         return dict(plan=str(a.out / "plan.json"), rendered=False,
                     next_step="Supply approved media with build --assets. Speech was not requested from a provider.")
     if a.images:
-        online.illustrate(result, assets, a.image_model)
+        online.illustrate(result, assets, selected.image_model, quality=selected.image_quality)
     return build(result, a.out / "review", True, assets=assets, cfg=cfg, music=music,
                  catalog=a.catalog, freeze=a.freeze)
 
 
 def run(a):
+    if a.action == "models":
+        return presets.catalog()
     if a.action == "channel":
         from . import channel
         return channel.run(a)
@@ -303,7 +304,9 @@ def run(a):
         elif reference.looks_like_link(a.topic):
             raise ValueError("Inspect the video and supply --reference before drafting from a link")
         if a.ai:
-            result = runtime.generate(request, a.model, direction, a.format, a.lang, directed=not a.reference)
+            selected = presets.select(a, a.format)
+            result = runtime.generate(request, selected.model, direction, a.format, a.lang,
+                                      directed=not a.reference, effort=selected.effort)
             if result["language"] != a.lang or result["format"] != a.format:
                 raise ValueError("Unexpected storyboard language or format")
             if not a.reference or direction.get("duration"):
@@ -318,7 +321,9 @@ def run(a):
     if a.action == "discover":
         return online.discover(a.query, a.days, a.region.upper(), a.lang, a.limit)
     if a.action == "illustrate":
-        online.illustrate(plan.validate(plan.load(a.plan)), a.assets, a.model)
+        story = plan.validate(plan.load(a.plan))
+        selected = presets.select(a, story["format"])
+        online.illustrate(story, a.assets, selected.image_model, quality=selected.image_quality)
         return {"assets": str(a.assets)}
     if a.action == "hooks":
         return sorted((editor.hook(line, a.lang) for line in a.lines), key=lambda h: -h["score"])

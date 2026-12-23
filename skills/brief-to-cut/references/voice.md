@@ -28,4 +28,6 @@ For custom text use `preview --text "..." --lang en` or `preview --plan FILE`. P
 | `--speed 0.9` | Synthesis rate from 0.7 to 1.2. |
 | `--music glow` | Original music with automatic ducking. Accepts a local MP3, WAV or `off`. Use `--music-db -17` to set the backing level. |
 
+The [channel worker](model-guide.md#try-one-job-before-scaling) requires `--paid-voice openai` and a matching OpenAI profile to generate cloud narration. Use local narration or your own files for an offline queue.
+
 Each paid preview sends a short excerpt. A paid render sends one request per scene. Repeat the engine flag explicitly with a cloud profile. Keep the synthetic voice disclosure in the description. Only use voices and tracks cleared for the intended distribution.

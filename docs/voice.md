@@ -1,6 +1,6 @@
 # Voice Studio
 
-[Brief to Cut](../README.md) · [Download the voice picker](https://github.com/letmefind/ChatGPT-YouTube-AI-Agent/releases/download/v0.7.0/voice-studio.html) · [American English demo](https://github.com/letmefind/ChatGPT-YouTube-AI-Agent/releases/download/v0.3.0/brief-to-cut-demo.mp4) · [British English demo](https://github.com/letmefind/ChatGPT-YouTube-AI-Agent/releases/download/v0.3.0/brief-to-cut-uk.mp4) · [Spanish demo](https://github.com/letmefind/ChatGPT-YouTube-AI-Agent/releases/download/v0.3.0/brief-to-cut-es.mp4)
+[Brief to Cut](../README.md) · [Download the voice picker](https://github.com/letmefind/ChatGPT-YouTube-AI-Agent/releases/download/v0.8.0/voice-studio.html) · [American English demo](https://github.com/letmefind/ChatGPT-YouTube-AI-Agent/releases/download/v0.3.0/brief-to-cut-demo.mp4) · [British English demo](https://github.com/letmefind/ChatGPT-YouTube-AI-Agent/releases/download/v0.3.0/brief-to-cut-uk.mp4) · [Spanish demo](https://github.com/letmefind/ChatGPT-YouTube-AI-Agent/releases/download/v0.3.0/brief-to-cut-es.mp4)
 
 Start with the same line in several voices. Listen to the pauses and the pronunciation of the key words. Then try the first two shots of your own script before committing to a full video.
 
@@ -83,7 +83,7 @@ python3 agent.py demo --voice elevenlabs --profile runs/eleven/voice.json --rend
 
 Filters select the first matching account voice. A specified speaker must match the filters. An unfiltered request uses the explicit speaker or the environment ID. The private preview profile pins the chosen ID. The shareable review omits it. Keep private profiles out of Git. [Speech with timestamps](https://elevenlabs.io/docs/api-reference/text-to-speech/convert-with-timestamps) transmits narration, language, speed and the voice ID and can incur charges.
 
-For either cloud engine, the CLI requires the matching explicit `--voice` flag even when a profile is supplied. Every new cloud preview or render can be billed. No key belongs in a profile, script, chat or issue.
+For individual renders, each cloud engine requires the matching explicit `--voice` flag even with a profile. In the [scheduled queue](../skills/brief-to-cut/references/model-guide.md#try-one-job-before-scaling), cloud narration requires `--paid-voice openai` and a matching OpenAI profile. ElevenLabs is available for individual renders. Every new cloud preview or render can be billed. No key belongs in a profile, script, chat or issue.
 
 ## Music and timing
 

@@ -4,9 +4,27 @@
 
 با یک موضوع شروع کن و سناریو، متن روی تصویر، طرح هر صحنه، عنوان، توضیحات، زیرنویس و نسخهٔ قابل بازبینی ویدئو را بگیر. خروجی عمودی یا افقی است. زبان پیش‌فرض انگلیسی است. [نمونه‌های هر هشت زبان](docs/languages.md) را ببین.
 
+## کدام مسیر را انتخاب کنم؟
+
+- **Simple Mode** برای ساخت داخل ChatGPT است. اگر ویدیوی اصلی و شورت‌ها را به شکل فایل MP4 گرفته‌ای، همان‌ها را بازبینی و ذخیره کن. لازم نیست برای ساخت دوبارهٔ آن‌ها پایتون نصب کنی.
+- **Automation Mode** برای ساخت منظم و آپلود زمان‌بندی‌شده است. می‌توانی [فایل‌های آماده را مستقیم وارد صف کنی](skills/brief-to-cut/references/channel.md#use-an-existing-mp4) یا تولید قسمت‌های بعدی را به برنامه بسپاری. هنگام اجرا باید یک کامپیوتر یا سرور روشن باشد.
+
+### مدل‌های پیشنهادی برای شروع
+
+در ChatGPT برای سناریو و طراحی پلان‌ها **GPT-6.3 Astra با سطح Medium** را امتحان کن. سطح Light برای ایده‌پردازی سریع مناسب است. برای مقایسه، همان ۳۰ ثانیهٔ اول را با همان منابع و فایل‌ها به **GPT-6.2 Sol با سطح High** بده. مدل را از بین گزینه‌های موجود در حساب خودت انتخاب کن.
+
+| تنظیم تولید با API | سناریو | تصویرسازی |
+| --- | --- | --- |
+| Auto | برای ویدیوی اصلی Quality و برای شورت Balanced | متناسب با همان انتخاب |
+| Quality | GPT-6.3 Astra · High | GPT Image 2.6 Sunburst · High |
+| Balanced | GPT-6.2 Sol · Medium | GPT Image 2.6 Flare · Medium |
+| Economy | GPT-6.1 Terra · Medium | GPT Image 2.6 Flare · Low |
+
+این‌ها پیشنهادهای شروع‌اند. برای ویدیوی فارسی قبل از تولید کامل، تلفظ و هماهنگی زیرنویس را روی یک نمونهٔ کوتاه بسنج. در حالت پرداختی می‌توانی صدای `marin` و `cedar` را مقایسه کنی. [راهنمای مدل‌ها و هزینه‌ها](skills/brief-to-cut/references/model-guide.md) را بخوان. هزینهٔ API جدا از اشتراک ChatGPT است و مدل پیش‌فرض خط فرمان Economy است.
+
 ## از ایده تا آپلود خودکار یوتیوب
 
-[دانلود برنامه‌ریز آفلاین](https://github.com/letmefind/ChatGPT-YouTube-AI-Agent/releases/download/v0.7.0/planner.html) · [راهنمای کامل انگلیسی](skills/brief-to-cut/references/channel.md) · [اتصال حساب گوگل](skills/brief-to-cut/references/channel.md#5-connect-your-youtube-channel)
+[دانلود برنامه‌ریز آفلاین](https://github.com/letmefind/ChatGPT-YouTube-AI-Agent/releases/download/v0.8.0/planner.html) · [راهنمای کامل انگلیسی](skills/brief-to-cut/references/channel.md) · [اتصال حساب گوگل](skills/brief-to-cut/references/channel.md#5-connect-your-youtube-channel)
 
 ۱. فایل برنامه‌ریز را در مرورگر باز کن. هر ایده را در یک خط بنویس. منطقهٔ زمانی، تاریخ شروع و فاصلهٔ تکرار را انتخاب کن. با فاصلهٔ سه‌روزه، روز چهارم نوبت ایدهٔ دوم است. وقتی ایده‌ها تمام شوند، برنامه متوقف می‌شود.
 
@@ -19,7 +37,7 @@ python agent.py channel prepare runs/channel --from-file schedule.json
 python agent.py channel plan runs/channel
 ~~~
 
-۴. در هر پوشه، متن `prompt.md` را به ChatGPT بده. خروجی سناریو را با نام `plan.json` ذخیره کن و تصاویر یا ویدیوهای مجاز را در `assets` بگذار. سپس [ساخت زمان‌بندی‌شده](skills/brief-to-cut/references/channel.md#4-build-the-videos) را اجرا کن. تولید خودکار متن و تصویر با API اختیاری و هزینه‌دار است.
+۴. اگر MP4 آماده داری، در برنامه‌ریز گزینهٔ **Use finished MP4s** را بزن و دستور ورود فایل‌ها را با نام و عنوان خودت اجرا کن. برای ساخت ویدیوی جدید، در هر پوشه متن `prompt.md` را به ChatGPT بده. خروجی سناریو را با نام `plan.json` ذخیره کن و تصاویر یا ویدیوهای مجاز را در `assets` بگذار. سپس [ساخت زمان‌بندی‌شده](skills/brief-to-cut/references/channel.md#4-build-the-videos) را اجرا کن. تولید خودکار متن و تصویر با API اختیاری و هزینه‌دار است.
 
 ۵. برای اولین بار می‌توانی [نمونهٔ خصوصی ۲۴ ثانیه‌ای](skills/brief-to-cut/references/channel.md#2-try-a-private-practice-short) را اجرا کنی. برای ارسال، در مرورگر وارد حساب گوگل شو، نام و شناسهٔ کانال را بررسی کن و [هر ویدیو را جداگانه تأیید کن](skills/brief-to-cut/references/channel.md#6-review-and-approve-one-upload). در پنجرهٔ جداگانه از همان پوشه و محیط فعال، دستور زیر را اجرا کن.
 
@@ -37,19 +55,19 @@ python agent.py channel watch runs/channel --upload
 
 ## انتخاب سبک و کارگردانی
 
-[انتخاب‌گر آفلاین](https://github.com/letmefind/ChatGPT-YouTube-AI-Agent/releases/download/v0.7.0/director.html) را دانلود و در مرورگر باز کن. در حالت Auto تنظیمات باقی‌مانده را برنامه انتخاب می‌کند. در حالت Ask me از تو دربارهٔ انتخاب‌های باز می‌پرسد. متن را در چت کپی کن یا تنظیمات، نسبت تصویر و مدت را در فایل direction.json ذخیره کن.
+[انتخاب‌گر آفلاین](https://github.com/letmefind/ChatGPT-YouTube-AI-Agent/releases/download/v0.8.0/director.html) را دانلود و در مرورگر باز کن. در حالت Auto تنظیمات باقی‌مانده را برنامه انتخاب می‌کند. در حالت Ask me از تو دربارهٔ انتخاب‌های باز می‌پرسد. متن را در چت کپی کن یا تنظیمات، نسبت تصویر و مدت را در فایل direction.json ذخیره کن.
 
 [راهنمای اجرای نسخهٔ جدید](skills/brief-to-cut/references/direction.md) شامل کلیپ واقعی، نقشهٔ متحرک، نمایش سند و نمودار است. برای رندر این موارد به Node.js، نصب وابستگی‌ها با npm ci در پوشهٔ skills/brief-to-cut/scripts و FFmpeg نیاز داری. رسانهٔ مجاز هر پلان را باید آماده کرد.
 
 ## آزمایش بازسازی تصویر
 
-[ویدئوی ۳۶ ثانیه‌ای](https://github.com/letmefind/ChatGPT-YouTube-AI-Agent/releases/download/v0.4.0/visual-experiment.mp4) · [نسخهٔ جدید افزونه](https://github.com/letmefind/ChatGPT-YouTube-AI-Agent/releases/download/v0.7.0/brief-to-cut.zip) · [اجرای آزمایش روی عکس دلخواه](docs/experiment.md)
+[ویدئوی ۳۶ ثانیه‌ای](https://github.com/letmefind/ChatGPT-YouTube-AI-Agent/releases/download/v0.4.0/visual-experiment.mp4) · [نسخهٔ جدید افزونه](https://github.com/letmefind/ChatGPT-YouTube-AI-Agent/releases/download/v0.8.0/brief-to-cut.zip) · [اجرای آزمایش روی عکس دلخواه](docs/experiment.md)
 
 برنامه فقط از روی لبه‌ها، ۷۸۴ تکهٔ یک عکس را کنار هم می‌چیند. مدل MobileNet V2 تصویر را قبل و بعد از بازسازی تشخیص می‌دهد. ویدئو نتیجهٔ واقعی را با انیمیشن نمایش می‌دهد و جای قطعات اشتباه را با عکس اصلی مقایسه می‌کند. این آزمایش فعلاً روایت انگلیسی دارد.
 
 ## صداگذاری خودکار
 
-[انتخاب‌گر صدا](https://github.com/letmefind/ChatGPT-YouTube-AI-Agent/releases/download/v0.7.0/voice-studio.html) را دانلود کن و در مرورگر باز کن. می‌توانی به ۹ نمونهٔ صدای مصنوعی گوش بدهی، لهجه، سرعت و موسیقی را انتخاب کنی و فایل `voice.json` را ذخیره کنی. نمونه‌ها به انگلیسی، اسپانیایی، فرانسوی و پرتغالی برزیل هستند.
+[انتخاب‌گر صدا](https://github.com/letmefind/ChatGPT-YouTube-AI-Agent/releases/download/v0.8.0/voice-studio.html) را دانلود کن و در مرورگر باز کن. می‌توانی به ۹ نمونهٔ صدای مصنوعی گوش بدهی، لهجه، سرعت و موسیقی را انتخاب کنی و فایل `voice.json` را ذخیره کنی. نمونه‌ها به انگلیسی، اسپانیایی، فرانسوی و پرتغالی برزیل هستند.
 
 [نمونهٔ آمریکایی](https://github.com/letmefind/ChatGPT-YouTube-AI-Agent/releases/download/v0.3.0/brief-to-cut-demo.mp4) · [نمونهٔ بریتانیایی](https://github.com/letmefind/ChatGPT-YouTube-AI-Agent/releases/download/v0.3.0/brief-to-cut-uk.mp4) · [راهنمای نصب و صداگذاری](docs/voice.md)
 
@@ -77,7 +95,7 @@ python3 agent.py demo --lang fa --render --out runs/first
 
 ## استفاده با ChatGPT
 
-[بستهٔ آمادهٔ افزونه](https://github.com/letmefind/ChatGPT-YouTube-AI-Agent/releases/download/v0.7.0/brief-to-cut.zip) را بگیر یا آن را خودت بساز. با اجرای `python3 tools/package.py` بستهٔ افزونه در `dist/brief-to-cut.zip` ساخته می‌شود. در نسخهٔ وب اگر گزینهٔ **Plugins → Add ZIP file** را داری، همین بسته را وارد کن. برای Codex می‌توانی پوشهٔ `skills/brief-to-cut` را به `.agents/skills/` در پروژه‌ات کپی کنی.
+[بستهٔ آمادهٔ افزونه](https://github.com/letmefind/ChatGPT-YouTube-AI-Agent/releases/download/v0.8.0/brief-to-cut.zip) را بگیر یا آن را خودت بساز. با اجرای `python3 tools/package.py` بستهٔ افزونه در `dist/brief-to-cut.zip` ساخته می‌شود. در نسخهٔ وب اگر گزینهٔ **Plugins → Add ZIP file** را داری، همین بسته را وارد کن. برای Codex می‌توانی پوشهٔ `skills/brief-to-cut` را به `.agents/skills/` در پروژه‌ات کپی کنی.
 
 نمونهٔ درخواست برای دستیار
 
