@@ -9,7 +9,8 @@ from .editor import LANGUAGES, DEMO_ART, chapters, hook, pairing, stamp
 from .plan import dump, validate
 
 
-def build(plan, output, render=False, voice="none", assets=None, *, cfg=None, music=None):
+def build(plan, output, render=False, voice="none", assets=None, *, cfg=None, music=None,
+          experiment=None, decision=None):
     validate(plan)
     cfg = cfg or speech.resolve(speech.Voice(engine=voice, language=plan["language"]))
     voice = cfg.engine
@@ -40,6 +41,16 @@ def build(plan, output, render=False, voice="none", assets=None, *, cfg=None, mu
                       caption_timing=methods, music="custom" if music and music != speech.GLOW else cfg.music,
                       hook=hook(scenes[0]["narration"], lang),
                       packaging=pairing(plan["title"], plan["thumbnail"], lang))
+        if decision:
+            dump(stage / "selection.json", decision)
+            report["selection"] = decision["selected"]["id"]
+        if experiment:
+            from .plan import load
+            trial = load(experiment / "trial.json")
+            report["experiment"] = dict(guesses=trial["guesses"], correct=trial["correct"],
+                                        total=trial["side"]**2, evidence="trial.json")
+        if render and not experiment:
+            report["visuals"] = "illustrated" if assets else "layout preview only"
         description = "\n\n".join(x for x in (plan["description"], "\n".join(marks),
                                                "\n".join(plan["sources"])) if x)
         if voice != "none":
@@ -64,7 +75,14 @@ def build(plan, output, render=False, voice="none", assets=None, *, cfg=None, mu
         for name, content in {"captions.srt": srt, "script.txt": script, "description.txt": description,
                               "index.html": dashboard(plan, report, render, description, illustrated)}.items():
             (stage / name).write_text(content, encoding="utf-8")
-        if render:
+        if experiment:
+            from .experiment import render as render_experiment
+            render_experiment(experiment, stage, data, lines, cfg, music)
+        elif render:
             media.render(plan, stage, data, lines, assets, work, cfg, music)
+        if render:
+            report["verification"] = media.verify(stage / "video.mp4", data[-1][1], lines,
+                                                  (1080, 1920) if experiment else media.dimensions(plan))
+            dump(stage / "report.json", report)
         stage.rename(folder)
     return dict(review=str(folder / "index.html"), duration=report["duration"], rendered=render, voice=voice)

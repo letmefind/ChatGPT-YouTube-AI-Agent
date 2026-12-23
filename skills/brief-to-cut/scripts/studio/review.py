@@ -43,13 +43,24 @@ def dashboard(plan, report, video, text, illustrated=False):
         player += f'<div class="legend" aria-live="polite">{escape(first["heading"])}</div>'
     if report["voice"] != "none":
         files.extend([("narration.wav", "narration"), ("voice.json", "profile")])
-    downloads = "".join(f'<a href="{name}" download>{t[key]}</a>' for name, key in files)
+    if "experiment" in report:
+        files += [("trial.json", "experiment"), ("scrambled.png", "input_frame"),
+                  ("recovered.png", "output_frame"), ("original.png", "control")]
+    if "selection" in report:
+        files += [("selection.json", "selection")]
+    downloads = "".join(f'<a href="{name}" download>{t.get(key,key.title().replace("_", " "))}</a>' for name, key in files)
     voice = t["silent"] if report["voice"] == "none" else escape(report["voice"])
     if report["music"] != "off":
         voice = (voice + " + " if report["voice"] != "none" else "") + t["music"]
     if report["voice"] not in ("none", "files"):
         voice += " · " + t["disclosure"]
     sources = "".join(f'<a href="{escape(u)}" rel="noreferrer">{escape(u)}</a>' for u in plan["sources"])
+    detail = ""
+    if "experiment" in report:
+        e = report["experiment"]
+        detail = f'{e["correct"]} / {e["total"]} tiles in the correct position'
+    elif report.get("visuals") == "layout preview only":
+        detail = "Layout preview · No scene images supplied"
     return TEMPLATE.substitute(
         lang=lang, direction="rtl" if lang in RTL else "ltr", status=t["review"],
         title=escape(plan["title"]), angle=escape(plan["angle"]), layout=plan["format"],
@@ -57,6 +68,6 @@ def dashboard(plan, report, video, text, illustrated=False):
         player=player, rows="".join(rows), downloads=downloads, download=t["download"],
         description=t["description"], body=escape(text), tags=escape("  ·  ".join(plan["tags"])),
         sources=sources, opening=t["opening"], pairing=t["pairing"],
-        first_score=report["hook"]["score"], pair_score=report["packaging"]["score"],
+        detail=detail,
         script=SCRIPT, digest=SCRIPT_HASH,
     )

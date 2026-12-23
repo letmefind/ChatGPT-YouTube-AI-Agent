@@ -8,7 +8,7 @@ Where Python is unavailable, give qualitative feedback and label scores unavaila
 
 Use `discover TOPIC --lang CODE --days 7 --region US --limit 10` when the user has configured
 the YouTube Data API. This returns recent search results ordered by views.
-Show up to five examples with source links, dates and one repeatable structure.
+Use the [experiment procedure](experiments.md) for reference-driven work. Show up to five examples with source links, dates and one repeatable structure.
 Offer three new ideas, each with a different example, audience or test.
 Do not infer causation or trend velocity from a single snapshot.
 For separately sourced comparable observations use `rank FILE`. Group similar age
@@ -19,7 +19,7 @@ and format first. Report channel median, multiple and sample gaps.
 Read [hooks.json](hooks.json) for the 21 opening structures. Its examples are
 illustrative, including any numbers. Write five openings using distinct structures.
 Run `hooks LINE1 LINE2 LINE3 LINE4 LINE5` with each line as a separate literal argument.
-Use `--lang CODE` for language-specific scoring. Show the strongest two, their scores, the weakest property of each, and a reasoned pick.
+Use `--lang CODE` for language-specific scoring. Show the strongest two, a weakness of each, and a reasoned pick. Keep word-count heuristics separate from creative assessment.
 Preserve accuracy and natural phrasing even if the score falls. Confirm the title's
 promise early. Show the demonstration, deliver the answer and end with one action.
 Return timed beats with spoken copy and what appears on screen.
@@ -27,7 +27,7 @@ Return timed beats with spoken copy and what appears on screen.
 ## yt-package · title and thumbnail
 
 Generate ten distinct title / cover-copy pairs, run `package TITLE COPY` per pair with the target `--lang CODE`,
-and return three ranked options. Explain the tradeoff. Give framing, focal subject,
+and return three options ranked by editorial judgment. The command checks wording only. Explain the tradeoff. Give framing, focal subject,
 contrast and at most three cover words for the winner. Avoid repeating title words.
 
 ## yt-plan · capacity

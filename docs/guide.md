@@ -4,6 +4,8 @@
 
 [Voice Studio](voice.md) covers the offline picker, cloud providers, reusable profiles, audio timing and music.
 
+To work from an existing clip, [inspect it and run a visual experiment](experiment.md). The optional photo experiment needs extra packages.
+
 ## Local setup
 
 Run these commands in the repository with Python 3.10 or later. No Python dependencies are required. On Windows, substitute `py -3` for `python3`.
@@ -29,7 +31,7 @@ The sample includes five original illustrations. Open `index.html` in the output
 
 ## ChatGPT and Codex
 
-Use the [published plugin ZIP](https://github.com/letmefind/youtube-ai-agent/releases/download/v0.3.0/brief-to-cut.zip), or build it with `python3 tools/package.py`. In ChatGPT on the web, choose **Plugins → Add ZIP file** if available and select `brief-to-cut.zip`. Account and runtime support vary. See [OpenAI's plugin guide](https://help.openai.com/en/articles/20001256-plugins-in-chatgpt).
+Use the [published plugin ZIP](https://github.com/letmefind/youtube-ai-agent/releases/download/v0.4.0/brief-to-cut.zip), or build it with `python3 tools/package.py`. In ChatGPT on the web, choose **Plugins → Add ZIP file** if available and select `brief-to-cut.zip`. Account and runtime support vary. See [OpenAI's plugin guide](https://help.openai.com/en/articles/20001256-plugins-in-chatgpt).
 
 In Codex, copy the folder `skills/brief-to-cut` into `.agents/skills/` in your project and mention `$brief-to-cut`. The skill includes its own Python entry point and references. When working directly inside that folder use `python3 scripts/agent.py` in place of `python3 agent.py`.
 
@@ -58,10 +60,11 @@ Omit `--render` to review the plan with Python alone. Add `--lang fr` or `--form
 | Operation | Configuration | Data sent |
 | --- | --- | --- |
 | `discover` or `produce --research` | `YOUTUBE_API_KEY` | Search query, region, language and time window to YouTube Data API v3 |
-| `draft --ai` or `produce` | `OPENAI_API_KEY` | Topic, notes and optionally recent public titles to the Responses API |
+| `draft --ai` or `produce` | `OPENAI_API_KEY` | Topic, notes, any selected reference and observations, and optionally recent public titles to the Responses API |
 | `illustrate` or `produce --images` | `OPENAI_API_KEY` | One visual prompt per scene to the image API |
 | `--voice openai` | `OPENAI_API_KEY` | Preview text or scene narration, speaker, speed and directions to OpenAI |
 | `--voice elevenlabs` | `ELEVENLABS_API_KEY` plus voice ID or filters | Filters for account voice queries, narration, speed, language and speaker for synthesis |
+| `setup-vision` | Optional local setup | Requests classifier weights, class names and the example photograph from GitHub and Wikimedia |
 | `setup-kokoro` | Optional local setup | Requests two model files from GitHub without sending narration |
 | Confirmed `upload` only | `YOUTUBE_OAUTH_TOKEN` | Reviewed MP4, metadata and audience settings to YouTube |
 
@@ -101,7 +104,7 @@ python3 agent.py retention runs/retention.csv --axis seconds --transcript runs/d
 python3 agent.py rank runs/observations.json
 ~~~
 
-- Scores are heuristics, without validation as performance predictors. Keyword checks use the selected language. The 21 opening patterns are primarily English with additional Persian rules. Other languages only classify explicit questions. Score labels, diagnostics and CLI help are in English. The [playbook](../skills/brief-to-cut/references/playbook.md) covers all eleven editorial workflows.
+- Hook scores describe writing patterns. Title checks flag possible edits. Neither predicts performance. Keyword checks use the selected language. The 21 opening patterns are primarily English with additional Persian rules. Other languages only classify explicit questions. Score labels, diagnostics and CLI help are in English. The [playbook](../skills/brief-to-cut/references/playbook.md) covers all eleven editorial workflows.
 - `edit` lists potential gaps, filler and retakes. Inspect the footage before cutting. `chapters` returns an empty list when three ten-second chapters cannot fit.
 - Retention input is a two-column CSV such as `seconds,retained_percent` followed by `0,100` and `15,82` on separate lines. For percentage positions use `--axis percent --duration 600` with the actual duration. Express 82 percent as 82. The report shows observed drops in percentage points.
 - `rank` accepts independent observations you have rights to analyze, as a JSON array of `{"channel":"A","title":"Test","views":1200}` objects. Use at least four comparable videos per channel. Match age and format. Keep this separate from YouTube API data. Zero medians and undersized groups are skipped.
@@ -120,7 +123,7 @@ Only the video and metadata are sent. Set a custom thumbnail or separate caption
 
 ## Privacy and development
 
-This independent project uses YouTube API Services only for requested online actions. Review the [YouTube Terms](https://www.youtube.com/t/terms), [Google privacy policy](https://policies.google.com/privacy) and [API policies](https://developers.google.com/youtube/terms/developer-policies). Public discovery results go to standard output. Research mode forwards only titles from the results to OpenAI. Local builds stay in the selected folders. Cloud operations send the data shown in the table above. Delete local outputs to remove them. Revoke Google authorization at [Google account permissions](https://myaccount.google.com/permissions). No project analytics or tracking.
+This independent project uses YouTube API Services only for requested online actions. Review the [YouTube Terms](https://www.youtube.com/t/terms), [Google privacy policy](https://policies.google.com/privacy) and [API policies](https://developers.google.com/youtube/terms/developer-policies). Public discovery results go to standard output. Research mode saves the discovery records to discovery.json and forwards only the titles from those results to OpenAI. These are leads. Inspect footage separately before describing any demonstration. Local builds stay in the selected folders. Cloud operations send the data shown in the table above. Delete local outputs to remove them. Revoke Google authorization at [Google account permissions](https://myaccount.google.com/permissions). No project analytics or tracking.
 
 ~~~sh
 python3 -m unittest discover -s tests -v

@@ -32,7 +32,7 @@ def timing(plan, cfg, assets, work):
     return data, timings
 
 
-def phrases(tokens):
+def phrases(tokens, language=None):
     """Keep short clauses intact when splitting narration into subtitle cues."""
     start = 0
     ends = ".?!؟。"
@@ -47,7 +47,11 @@ def phrases(tokens):
         elif stop < len(tokens):
             target = start + (len(tokens)-start) / math.ceil((len(tokens)-start) / 8)
             pauses = [i for i in breaks if start + 3 <= i <= len(tokens)-3 and tokens[i-1][-1] in ",،:"]
-            stop = min(pauses or breaks or [stop], key=lambda i: abs(i-target))
+            # Keep short English subordinate clauses together before looking for pauses in the audio.
+            clauses = [i for i in breaks if language == "en" and start + 3 <= i <= len(tokens)-3
+                       and abs(i-target) <= 2 and tokens[i].casefold() in
+                       {"before", "after", "as", "when", "while", "because", "unless", "until"}]
+            stop = min(pauses or clauses or breaks or [stop], key=lambda i: abs(i-target))
         yield start, stop
         start = stop
 
@@ -57,7 +61,7 @@ def captions(plan, data, timings=()):
     for n, (scene, (a, b, _)) in enumerate(zip(plan["scenes"], data)):
         text = scene["narration"]
         tokens = text.split()
-        spans = list(phrases(tokens))
+        spans = list(phrases(tokens, plan.get("language")))
         if timings:
             points, method = audio.boundaries(text, spans, timings[n])
             methods.append(method)
@@ -221,3 +225,29 @@ def render(plan, folder, data, lines, assets, work, cfg, music):
        "-map", "0:v:0", "-map", "1:a:0", "-c:v", "copy", "-c:a", "aac",
        "-b:a", "192k", "-movflags", "+faststart", folder / "video.mp4")
     frames(work, plan, 1, 1, [], assets, folder / "thumbnail.jpg", cover=True)
+
+
+def verify(path, expected, cues, resolution):
+    """Reject truncated video, A/V drift and captions past the final frame before delivery."""
+    import json
+    result = audio.execute(["ffprobe", "-v", "error", "-show_streams", "-of", "json", str(path)],
+                           path.parent)
+    streams = {s["codec_type"]: s for s in json.loads(result.stdout)["streams"]}
+    v, a = streams.get("video", {}), streams.get("audio", {})
+    if (v.get("width"), v.get("height")) != resolution or v.get("codec_name") != "h264":
+        raise ValueError("Missing video or unexpected resolution/codec")
+    if a.get("codec_name") != "aac" or abs(float(a.get("duration", -1))-expected) > .09:
+        raise ValueError("Missing audio or unexpected duration")
+    if abs(float(v.get("duration", -1))-expected) > .042:
+        raise ValueError("Video duration differs from storyboard")
+    last = 0
+    for start, end, text in cues:
+        if start < last-.001 or start >= end or not text.strip():
+            raise ValueError("Invalid or overlapping captions")
+        last = end
+    if not cues or abs(last-expected) > .042:
+        raise ValueError("Captions do not reach the final frame")
+    audio.execute(["ffmpeg", "-nostdin", "-v", "error", "-xerror", "-i", str(path),
+                   "-map", "0:v", "-map", "0:a", "-f", "null", "-"], path.parent)
+    return dict(width=v["width"], height=v["height"], duration=float(v["duration"]),
+                captions=len(cues), decoded=True)

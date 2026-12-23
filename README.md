@@ -2,7 +2,15 @@
 
 **Brief to Cut is a ChatGPT skill for YouTube creators.** Turn a viewer’s question into an original script, a shot list and a narrated, captioned video you can review before publishing. Works with Codex, too.
 
-**[Download the plugin](https://github.com/letmefind/youtube-ai-agent/releases/download/v0.3.0/brief-to-cut.zip)** &nbsp; · &nbsp; [Download Voice Studio](https://github.com/letmefind/youtube-ai-agent/releases/download/v0.3.0/voice-studio.html) &nbsp; · &nbsp; [Hear the 25-second demo](https://github.com/letmefind/youtube-ai-agent/releases/download/v0.3.0/brief-to-cut-demo.mp4)
+**[Download the plugin](https://github.com/letmefind/youtube-ai-agent/releases/download/v0.4.0/brief-to-cut.zip)** &nbsp; · &nbsp; [Download Voice Studio](https://github.com/letmefind/youtube-ai-agent/releases/download/v0.3.0/voice-studio.html) &nbsp; · &nbsp; [Hear the 25-second demo](https://github.com/letmefind/youtube-ai-agent/releases/download/v0.3.0/brief-to-cut-demo.mp4)
+
+## Can you spot the animal in 784 shuffled tiles?
+
+[Watch the 36-second experiment](https://github.com/letmefind/youtube-ai-agent/releases/download/v0.4.0/visual-experiment.mp4) · [Run it with your own photo](docs/experiment.md) · [Compare the original pitches](skills/brief-to-cut/references/reference.json)
+
+Race an image classifier. A small program rebuilds a photo using only the edges of its pieces. MobileNet V2 guesses twice, before and after the rebuild. The animated replay shows where the program went wrong. The review folder includes the actual input, output and answer key.
+
+> Inspect this reference Short. What question makes the reveal worth waiting for? Design a different test of the same ability. Run it if possible, show the mistakes and give me a narrated cut with the evidence.
 
 ## Start with one question
 
@@ -26,7 +34,7 @@ Generate new lines with local Kokoro or an optional paid voice provider. The mix
 
 ## Use it in ChatGPT
 
-1. Download [brief-to-cut.zip](https://github.com/letmefind/youtube-ai-agent/releases/download/v0.3.0/brief-to-cut.zip). Keep it zipped.
+1. Download [brief-to-cut.zip](https://github.com/letmefind/youtube-ai-agent/releases/download/v0.4.0/brief-to-cut.zip). Keep it zipped.
 2. On ChatGPT web, open **Plugins → Add ZIP file** if your account has that option. Choose the file and enable **Brief to Cut**.
 3. Try the question above or bring your own topic. Specify your audience, language and target length.
 

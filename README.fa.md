@@ -4,6 +4,12 @@
 
 با یک موضوع شروع کن و سناریو، متن روی تصویر، طرح هر صحنه، عنوان، توضیحات، زیرنویس و نسخهٔ قابل بازبینی ویدئو را بگیر. خروجی عمودی یا افقی است. زبان پیش‌فرض انگلیسی است. [نمونه‌های هر هشت زبان](docs/languages.md) را ببین.
 
+## آزمایش بازسازی تصویر
+
+[ویدئوی ۳۶ ثانیه‌ای](https://github.com/letmefind/youtube-ai-agent/releases/download/v0.4.0/visual-experiment.mp4) · [نسخهٔ جدید افزونه](https://github.com/letmefind/youtube-ai-agent/releases/download/v0.4.0/brief-to-cut.zip) · [اجرای آزمایش روی عکس دلخواه](docs/experiment.md)
+
+برنامه فقط از روی لبه‌ها، ۷۸۴ تکهٔ یک عکس را کنار هم می‌چیند. مدل MobileNet V2 تصویر را قبل و بعد از بازسازی تشخیص می‌دهد. ویدئو نتیجهٔ واقعی را با انیمیشن نمایش می‌دهد و جای قطعات اشتباه را با عکس اصلی مقایسه می‌کند. این آزمایش فعلاً روایت انگلیسی دارد.
+
 ## صداگذاری خودکار
 
 [انتخاب‌گر صدا](https://github.com/letmefind/youtube-ai-agent/releases/download/v0.3.0/voice-studio.html) را دانلود کن و در مرورگر باز کن. می‌توانی به ۹ نمونهٔ صدای مصنوعی گوش بدهی، لهجه، سرعت و موسیقی را انتخاب کنی و فایل `voice.json` را ذخیره کنی. نمونه‌ها به انگلیسی، اسپانیایی، فرانسوی و پرتغالی برزیل هستند.
@@ -34,7 +40,7 @@ python3 agent.py demo --lang fa --render --out runs/first
 
 ## استفاده با ChatGPT
 
-[بستهٔ آمادهٔ افزونه](https://github.com/letmefind/youtube-ai-agent/releases/download/v0.3.0/brief-to-cut.zip) را بگیر یا آن را خودت بساز. با اجرای `python3 tools/package.py` بستهٔ افزونه در `dist/brief-to-cut.zip` ساخته می‌شود. در نسخهٔ وب اگر گزینهٔ **Plugins → Add ZIP file** را داری، همین بسته را وارد کن. برای Codex می‌توانی پوشهٔ `skills/brief-to-cut` را به `.agents/skills/` در پروژه‌ات کپی کنی.
+[بستهٔ آمادهٔ افزونه](https://github.com/letmefind/youtube-ai-agent/releases/download/v0.4.0/brief-to-cut.zip) را بگیر یا آن را خودت بساز. با اجرای `python3 tools/package.py` بستهٔ افزونه در `dist/brief-to-cut.zip` ساخته می‌شود. در نسخهٔ وب اگر گزینهٔ **Plugins → Add ZIP file** را داری، همین بسته را وارد کن. برای Codex می‌توانی پوشهٔ `skills/brief-to-cut` را به `.agents/skills/` در پروژه‌ات کپی کنی.
 
 نمونهٔ درخواست برای دستیار
 

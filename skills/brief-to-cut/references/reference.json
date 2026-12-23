@@ -1,0 +1,56 @@
+{
+  "reference": {
+    "url": "https://www.youtube.com/shorts/qL8W2cHw7Gw",
+    "title": "Can ChatGPT reconstruct a shredder picture??",
+    "mechanism": "visual-reconstruction",
+    "observations": [
+      {
+        "second": 5,
+        "seen": "The host tears up a printed portrait."
+      },
+      {
+        "second": 15,
+        "seen": "Fragments lie scattered on a table."
+      },
+      {
+        "second": 25,
+        "seen": "The phone shows a partial reconstruction that can be compared with the face."
+      }
+    ],
+    "viewer_question": "How much of a destroyed image can a machine recover?",
+    "model_required": null
+  },
+  "candidates": [
+    {
+      "id": "missing-prices",
+      "title": "Can AI find the missing prices on a grocery receipt?",
+      "mechanism": "arithmetic",
+      "opening": "Hide the costs of two food items.",
+      "test": "Subtract known items from the total.",
+      "reveal": "The unknown prices can add to the same total.",
+      "original_change": "Change the image into a numerical puzzle.",
+      "proof": "illustration",
+      "model": "none",
+      "depends_on_test": false,
+      "viewer_can_check": false
+    },
+    {
+      "id": "tile-recovery",
+      "title": "Can You Spot the Animal in 784 Shuffled Tiles?",
+      "mechanism": "visual-reconstruction",
+      "opening": "Show a scrambled wildlife photograph and invite a guess.",
+      "test": "Compare a classifier before and after a blind program matches the tile edges.",
+      "reveal": "Display the actual labels and mark any misplaced tiles against the withheld original.",
+      "original_change": "Use wildlife, a shuffled grid and a position-by-position check instead of a printed portrait.",
+      "proof": "local-jigsaw",
+      "model": "MobileNet V2",
+      "depends_on_test": true,
+      "viewer_can_check": true,
+      "run": {
+        "grid": 28,
+        "seed": 42,
+        "photo": "sample"
+      }
+    }
+  ]
+}

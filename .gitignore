@@ -24,3 +24,5 @@ voice.json
 models/
 *.onnx
 *.bin
+
+node_modules/

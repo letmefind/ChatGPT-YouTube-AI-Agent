@@ -1,8 +1,8 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "brief-to-cut",
-  "version": "0.3.0",
-  "description": "A ChatGPT skill for YouTube creators. Script, narrate and review captioned videos with Voice Studio. Also works with Codex.",
+  "version": "0.4.0",
+  "description": "A ChatGPT skill for YouTube creators. Inspect reference clips, design original experiments, narrate and verify video cuts. Also works with Codex.",
   "author": {
     "name": "letmefind"
   },
@@ -28,7 +28,7 @@
       "interface": {
         "displayName": "Brief to Cut",
         "shortDescription": "Plan YouTube videos in ChatGPT",
-        "longDescription": "A ChatGPT skill for YouTube creators. Plan original scripts, compare AI narrators, mix background music and review captioned videos. Local rendering requires Python and FFmpeg. Voice engines vary by language. Online research, images and cloud speech are optional. Upload requires separate approval.",
+        "longDescription": "Plan original YouTube videos from observed examples. Review evidence, try a local photo reconstruction experiment and export a narrated cut. Local rendering requires setup. Online services are optional. Upload requires separate approval.",
         "developerName": "letmefind",
         "category": "Productivity",
         "brandColor": "#D84720",
@@ -36,7 +36,7 @@
         "logo": "./skills/brief-to-cut/assets/mark.svg",
         "composerIcon": "./skills/brief-to-cut/assets/mark.svg",
         "defaultPrompt": [
-          "Turn my idea into a 35-second YouTube Short with five shots and two different openings.",
+          "Inspect my reference clip. Preserve the viewer challenge, choose a distinct test and show me the actual result.",
           "Preview two English narrators for my Short, one American and one British, with soft music. Use local voices.",
           "Read my retention export and suggest one edit to test."
         ]

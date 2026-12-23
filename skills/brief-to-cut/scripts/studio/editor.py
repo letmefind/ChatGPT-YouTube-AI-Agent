@@ -99,7 +99,7 @@ def pairing(title, thumb, lang=None):
         issues.append("repeated: " + ", ".join(sorted(shared)))
     if not words(title) or not words(thumb):
         issues.append("missing title or thumbnail text")
-    return dict(score=100 - 20 * len(issues), issues=issues, mobile_preview=title[:40])
+    return dict(scope="copy checks only", issues=issues, mobile_preview=title[:40])
 
 
 def rank(rows):
