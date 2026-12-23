@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const {spawn} = require('node:child_process');
 const {once} = require('node:events');
 const {createCanvas, loadImage} = require('@napi-rs/canvas');
-const {width:W, height:H, shots, frames, lines, direction:D, cover, lang} =
+const {width:W, height:H, shots, frames, lines, direction:D, cover, lang, finalPart=true} =
   JSON.parse(fs.readFileSync('cut.json', 'utf8'));
 const vertical = H > W, S = Math.min(W,H), X = W/2, Y = H/2;
 const canvas = createCanvas(W,H), c = canvas.getContext('2d');
@@ -337,7 +337,7 @@ async function run(){
       else if(s.kind==='stock')stock(s,t,u,shots[i-1]?.kind==='stock');
       else {field(u);reveal({...s,align:s.align||'center'},t,false);credit(s,false)}
       if(!i&&s.kind!=='media'&&j===Math.floor(n*.82))thumbnail();
-      transition(s,t,u,i===shots.length-1);
+      transition(s,t,u,finalPart&&i===shots.length-1);
       while(cue<lines.length && lines[cue][1]<=absolute/24)cue++;
       if(D.captions==='burn'&&cue<lines.length&&lines[cue][0]<=absolute/24)subtitles(lines[cue][2]);
       c.restore();

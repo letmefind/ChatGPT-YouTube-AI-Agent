@@ -29,6 +29,9 @@ video{aspect-ratio:9/16}.wide video{aspect-ratio:16/9}
 .legend{padding:18px 22px;font-size:20px;font-weight:700}
 .stats,small,footer,nav{font-size:14px;color:var(--muted)}
 .stats{flex-wrap:wrap;gap:5px 16px;padding:14px 0}
+dl{display:grid;grid-template-columns:1fr auto;gap:6px 12px;font-size:14px;margin:0 0 16px}
+dd{margin:0;font:600 14px/1.6 ui-monospace,monospace}
+.checklist li{margin-block:8px;font-size:14px}
 summary{display:list-item;cursor:pointer;font-weight:650;border-top:1px solid var(--line);padding:16px 0}
 nav{flex-wrap:wrap;gap:10px 18px}
 a{color:var(--rust);text-underline-offset:4px;text-decoration-thickness:1px}
@@ -62,6 +65,7 @@ footer a{display:block;margin:10px 0}
 <div class="stats"><bdi dir="ltr">$duration</bdi><span>$audio</span></div>
 <details open><summary>$download</summary><nav aria-label="$download">$downloads</nav></details>
 <div class="stats">$detail</div>
+$diagnostics
 </aside>
 <div><h2>$shots <b dir="ltr">$count</b></h2>$rows
 <footer><h2>$description</h2><pre>$body</pre><p>$tags</p>$sources</footer>

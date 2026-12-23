@@ -1,6 +1,6 @@
 # Narration commands
 
-Run these commands from the skill folder. In a repository checkout replace `python3 scripts/agent.py` with `python3 agent.py` at its root. The [full guide](https://github.com/letmefind/youtube-ai-agent/blob/main/docs/voice.md) includes setup, data flows and limitations.
+Run these commands from the skill folder. In a repository checkout replace `python3 scripts/agent.py` with `python3 agent.py` at its root. The [full guide](https://github.com/letmefind/ChatGPT-YouTube-AI-Agent/blob/main/docs/voice.md) includes setup, data flows and limitations.
 
 ## Pick and preview
 

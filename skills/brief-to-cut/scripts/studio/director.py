@@ -4,6 +4,7 @@ import re
 from pathlib import Path
 
 from .editor import REF
+from . import runtime
 
 OPTIONS = {
     "content": ["documentary", "explainer", "tutorial", "experiment", "news"],
@@ -34,6 +35,7 @@ ART = {
 
 def arguments(p, writing=True):
     g = p.add_argument_group("Creative direction")
+    g.add_argument("--duration", help="Target seconds, 12:30, 1:15:00 or 1h15m. Paid writing uses one request per started 120s.")
     g.add_argument("--mode", choices=["auto", "ask"], help="Auto by default. Ask uses interactive numbered choices")
     g.add_argument("--direction", type=Path, help="Local creative settings JSON, independent of voice.json")
     for key, values in OPTIONS.items():
@@ -42,9 +44,18 @@ def arguments(p, writing=True):
 
 
 def check(obj):
-    if not isinstance(obj, dict) or set(obj) - OPTIONS.keys():
+    if not isinstance(obj, dict) or set(obj) - OPTIONS.keys() - {"duration", "format"}:
         raise ValueError("Choose known direction fields only")
     for key, value in obj.items():
+        if key == "duration":
+            if type(value) is not int:
+                raise ValueError("Save duration as whole seconds")
+            runtime.parse(value)
+            continue
+        if key == "format":
+            if value not in runtime.FORMATS:
+                raise ValueError("Choose short, vertical or wide")
+            continue
         if value not in ["auto", *OPTIONS[key]]:
             raise ValueError(f"Unknown {key}. Choose auto or " + ", ".join(OPTIONS[key]))
     return obj
@@ -81,6 +92,20 @@ def settings(args, topic, layout, existing=None):
     for k in OPTIONS:
         if getattr(args, k, None):
             data[k] = getattr(args, k)
+    if args.duration is not None:
+        if args.duration == "auto":
+            data.pop("duration", None)
+        else:
+            data["duration"] = runtime.parse(args.duration)
+    seconds = data.get("duration", 0)
+    saved = data.pop("format", None)
+    if seconds > 120 and (args.action == "produce" or getattr(args, "ai", False)) and not args.duration:
+        raise ValueError(f"Saved runtime needs {(seconds+119)//120} paid writing calls. "
+                         f"Set --duration {seconds} to request them explicitly.")
+    if layout is None:
+        layout = saved or ("wide" if seconds > 180 else "short")
+        args.format = layout
+    runtime.check_format(layout, seconds)
     chosen = {k: v for k, v in data.items() if v != "auto"}
     if args.mode == "ask":
         for key, values in OPTIONS.items():
@@ -96,19 +121,23 @@ def settings(args, topic, layout, existing=None):
                 reply = values[int(reply)-1]
             if reply not in ("", "auto"):
                 chosen[key] = check({key: reply})[key]
-    return defaults(topic, layout, chosen)
+    profile = defaults(topic, layout, chosen)
+    if seconds or saved:
+        profile["format"] = layout
+    return profile
 
 
 def instructions(d):
     count = {"measured": "5–8", "balanced": "4–6", "brisk": "2–4"}[d["pace"]]
     return ("Creative direction\n" + json.dumps(d) + "\n" + STRUCTURES[d["story"]] +
             "\n" + ART[d["look"]] + f"\nTarget {count} seconds per shot. "
-            "Think through two different openings, choose the one that can be shown. "
+            "Consider three different openings, choose the one that can be shown. "
             "Name a concrete object, location or person in the first line. Establish stakes early. "
             "Make each shot answer the last question and motivate the next. "
             "Write the visual as a filmable action with framing, a change on screen and a reason to cut. "
             "Alternate wide shots, details and visual evidence. State the source and uncertainty of a forecast. "
-            "End with a consequence or test the viewer can use. Avoid recaps of the same numbers.")
+            "End with a consequence or test the viewer can use. Avoid recaps of the same numbers."
+            + runtime.writing(d))
 
 
 def studio(path):

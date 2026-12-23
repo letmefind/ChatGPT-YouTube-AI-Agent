@@ -1,12 +1,12 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "brief-to-cut",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "description": "A ChatGPT skill for YouTube creators. Direct documentary and animated cuts, test experiments and edit scripts, motion, footage, music and narration. Also works with Codex.",
   "author": {
     "name": "letmefind"
   },
-  "repository": "https://github.com/letmefind/youtube-ai-agent",
+  "repository": "https://github.com/letmefind/ChatGPT-YouTube-AI-Agent",
   "license": "MIT",
   "keywords": [
     "chatgpt",

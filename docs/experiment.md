@@ -1,6 +1,6 @@
 # Can you recognize a photo from its pieces?
 
-[Watch the cut](https://github.com/letmefind/youtube-ai-agent/releases/download/v0.4.0/visual-experiment.mp4) · [Brief to Cut](../README.md) · [Reference procedure](../skills/brief-to-cut/references/experiments.md)
+[Watch the cut](https://github.com/letmefind/ChatGPT-YouTube-AI-Agent/releases/download/v0.4.0/visual-experiment.mp4) · [Brief to Cut](../README.md) · [Reference procedure](../skills/brief-to-cut/references/experiments.md)
 
 The [reference Short](https://www.youtube.com/shorts/qL8W2cHw7Gw) asks whether a machine can reconstruct a torn picture. A grocery puzzle loses the visual challenge, the uncertainty about the machine's result and the chance to see its mistakes. Our new episode gives the viewer a head start on a classifier, rebuilds a shuffled photograph and checks every position against the hidden original.
 

@@ -28,6 +28,23 @@ typed shot plan with motion, sources and specific files. Rewatch rendered sample
 before delivery. Never present layout previews as finished work. If the media cannot be
 obtained, describe the exact gaps and keep the usable plan.
 
+For a new script, compare a direct answer, a visible contradiction and a test. Use the most
+credible opening for this audience. For forecasts, show a sourced, dated estimate early,
+then follow a change in assumptions to an observable consequence. Mark the function of
+each scene with a beat and specify what visibly changes. Keep experiment results intact.
+
+Use [footage search and review](references/direction.md#choose-the-opening-and-the-footage)
+when a directed cut needs clips. Give unassigned media shots concrete public search terms.
+When public research is appropriate, use `source --plan PLAN --out NEW_DIR` to discover
+candidates, then `source --page-id ID --take 1 --out NEW_DIR` for a selected clip.
+Keep private terms local. Inspect clips before using `--assets DIR --catalog FILE`.
+Read the review notes, check the selected media against the spoken claims, and replace
+weak shots before delivery. Report gaps and distinguish measured checks from audience predictions.
+
+When the user needs a repeatable edit, [freeze and replay](references/direction.md#replay-a-saved-edit)
+the approved inputs. Preserve the master. For a new creative comparison keep the brief,
+evidence and constraints fixed, log the model if known and save each draft separately.
+
 ## Reference videos and experiments
 
 For a reference experiment, a trend-based test or a request to test an AI capability,
@@ -56,9 +73,14 @@ Use the local photo experiment only when its subject and method fit the request.
    or its localized equivalent. Replace the example content. Use en (English), es (Spanish),
    pt (Brazilian Portuguese), fr (French), de (German), sv (Swedish), ar (Arabic) or fa (Persian).
    Keep the target language consistent across spoken text, headings and metadata. Adapt phrasing
-   and examples to the audience. Use format short/wide, 1–40 scenes, unique narration of 1–40 words per
+   and examples to the audience. Use format short, vertical or wide, unique narration of 1–40 words per
    scene, headings up to 55 characters, one specific visual direction per scene and HTTPS
    source links. For Shorts aim for 65–105 words across 6–10 shots unless directed otherwise.
+   When the creator specifies a runtime, store whole seconds in direction.duration. Use vertical
+   for 9:16 beyond three minutes. Outline long episodes, assign each chapter a question and time
+   budget, then write and join the sections. Check the real spoken runtime, revise an underfilled
+   or overlong script and recheck the final file. Preserve the target when editing. See
+   [runtime controls](references/direction.md#requested-runtime) for the CLI and limits.
 5. Where execution is available, run `python3 scripts/agent.py build PLAN --out NEW_FOLDER`
    using the script path relative to this skill and absolute paths for user files.
    Add `--render` when the creator wants a video and FFmpeg with libass is installed.

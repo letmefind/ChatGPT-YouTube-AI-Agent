@@ -50,6 +50,8 @@ def dashboard(plan, report, video, text, illustrated=False):
         files += [("direction.json", "direction")]
     if "selection" in report:
         files += [("selection.json", "selection")]
+    if report.get("footage_log"):
+        files.append(("footage.json", "footage"))
     downloads = "".join(f'<a href="{name}" download>{t.get(key,key.title().replace("_", " "))}</a>' for name, key in files)
     voice = t["silent"] if report["voice"] == "none" else escape(report["voice"])
     if report["music"] != "off":
@@ -62,9 +64,23 @@ def dashboard(plan, report, video, text, illustrated=False):
         e = report["experiment"]
         detail = f'{e["correct"]} / {e["total"]} tiles in the correct position'
     elif "direction" in report:
-        detail = " · ".join(escape(v.title()) for v in report["direction"].values())
+        detail = " · ".join(stamp(v) if k == "duration" else escape(v.title())
+                            for k, v in report["direction"].items())
     elif report.get("visuals") == "layout preview only":
         detail = "Layout preview · No scene images supplied"
+    diagnostics = ""
+    if "video_seconds" in report:
+        lo, hi = report["longest_without_clip"]
+        metrics = [("footage", report["video_seconds"]), ("gap", hi-lo)]
+        answer = report["editorial"]["first_answer_seconds"]
+        if answer is not None:
+            metrics.append(("answer", answer))
+        diagnostics = "<dl>" + "".join(
+            f'<dt>{t[key]}</dt><dd dir="ltr">{val:.1f} s</dd>' for key, val in metrics) + "</dl>"
+    if report.get("review_notes"):
+        items = "".join(f"<li>{escape(note)}</li>" for note in report["review_notes"])
+        diagnostics += (f'<details class="checklist"><summary>{t["notes"]} '
+                        f'({len(report["review_notes"])})</summary><ul dir="ltr" lang="en">{items}</ul></details>')
     return TEMPLATE.substitute(
         lang=lang, direction="rtl" if lang in RTL else "ltr", status=t["review"],
         title=escape(plan["title"]), angle=escape(plan["angle"]), layout=plan["format"],
@@ -72,6 +88,6 @@ def dashboard(plan, report, video, text, illustrated=False):
         player=player, rows="".join(rows), downloads=downloads, download=t["download"],
         description=t["description"], body=escape(text), tags=escape("  ·  ".join(plan["tags"])),
         sources=sources, opening=t["opening"], pairing=t["pairing"],
-        detail=detail,
+        detail=detail, diagnostics=diagnostics,
         script=SCRIPT, digest=SCRIPT_HASH,
     )

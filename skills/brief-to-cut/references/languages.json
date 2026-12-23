@@ -20,7 +20,11 @@
     "play": "Play from",
     "narration": "Narration",
     "profile": "Voice profile",
-    "music": "Music"
+    "music": "Music",
+    "footage": "Footage",
+    "answer": "First answer",
+    "gap": "Longest gap without a clip",
+    "notes": "Review notes"
   },
   "es": {
     "name": "Spanish",
@@ -43,7 +47,11 @@
     "play": "Reproducir desde",
     "narration": "Narración",
     "profile": "Perfil de voz",
-    "music": "Música"
+    "music": "Música",
+    "footage": "Metraje",
+    "answer": "Primera respuesta",
+    "gap": "Mayor intervalo sin vídeo",
+    "notes": "Notas de revisión"
   },
   "fr": {
     "name": "French",
@@ -66,7 +74,11 @@
     "play": "Lire à partir de",
     "narration": "Voix off",
     "profile": "Profil vocal",
-    "music": "Musique"
+    "music": "Musique",
+    "footage": "Séquences filmées",
+    "answer": "Première réponse",
+    "gap": "Plus long intervalle sans vidéo",
+    "notes": "Notes de relecture"
   },
   "de": {
     "name": "German",
@@ -89,7 +101,11 @@
     "play": "Abspielen ab",
     "narration": "Sprechspur",
     "profile": "Stimmprofil",
-    "music": "Musik"
+    "music": "Musik",
+    "footage": "Filmmaterial",
+    "answer": "Erste Antwort",
+    "gap": "Längste Pause ohne Videoclip",
+    "notes": "Prüfhinweise"
   },
   "pt": {
     "name": "Brazilian Portuguese",
@@ -112,7 +128,11 @@
     "play": "Reproduzir a partir de",
     "narration": "Narração",
     "profile": "Perfil de voz",
-    "music": "Música"
+    "music": "Música",
+    "footage": "Filmagem",
+    "answer": "Primeira resposta",
+    "gap": "Maior intervalo sem vídeo",
+    "notes": "Notas de revisão"
   },
   "sv": {
     "name": "Swedish",
@@ -135,7 +155,11 @@
     "play": "Spela från",
     "narration": "Berättarröst",
     "profile": "Röstprofil",
-    "music": "Musik"
+    "music": "Musik",
+    "footage": "Filmmaterial",
+    "answer": "Första svaret",
+    "gap": "Längsta tid utan videoklipp",
+    "notes": "Granskningsanteckningar"
   },
   "ar": {
     "name": "Arabic",
@@ -158,7 +182,11 @@
     "play": "تشغيل من",
     "narration": "التعليق الصوتي",
     "profile": "إعدادات الصوت",
-    "music": "موسيقى"
+    "music": "موسيقى",
+    "footage": "لقطات الفيديو",
+    "answer": "أول إجابة",
+    "gap": "أطول فترة دون مقطع فيديو",
+    "notes": "ملاحظات المراجعة"
   },
   "fa": {
     "name": "Persian",
@@ -181,6 +209,10 @@
     "play": "پخش از",
     "narration": "صدای گوینده",
     "profile": "تنظیمات صدا",
-    "music": "موسیقی"
+    "music": "موسیقی",
+    "footage": "فیلم",
+    "answer": "اولین پاسخ",
+    "gap": "طولانی‌ترین فاصلهٔ بدون فیلم",
+    "notes": "نکات بازبینی"
   }
 }

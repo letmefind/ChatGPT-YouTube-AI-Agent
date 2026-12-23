@@ -4,23 +4,29 @@
 
 با یک موضوع شروع کن و سناریو، متن روی تصویر، طرح هر صحنه، عنوان، توضیحات، زیرنویس و نسخهٔ قابل بازبینی ویدئو را بگیر. خروجی عمودی یا افقی است. زبان پیش‌فرض انگلیسی است. [نمونه‌های هر هشت زبان](docs/languages.md) را ببین.
 
+## تکرار یک تدوین با مدل‌های مختلف
+
+مدل‌های مختلف می‌توانند با همان درخواست، متن، ترتیب پلان‌ها و تصاویر متفاوتی انتخاب کنند. برای حفظ سبک، تنظیمات کارگردانی و صدا را ذخیره کن. برای تکرار یک تدوین مشخص، هنگام رندر از `--freeze` و برای بازسازی آفلاین از `replay` استفاده کن. تغییر فونت یا نسخهٔ ابزارها ممکن است فایل نهایی را تغییر بدهد. نسخهٔ اصلی ویدیو را نگه دار.
+
+[انتخاب مدت دلخواه](skills/brief-to-cut/references/direction.md#requested-runtime) · [جست‌وجو و بررسی فیلم](skills/brief-to-cut/references/direction.md#choose-the-opening-and-the-footage) · [بازسازی تدوین](skills/brief-to-cut/references/direction.md#replay-a-saved-edit)
+
 ## انتخاب سبک و کارگردانی
 
-[انتخاب‌گر آفلاین](https://github.com/letmefind/youtube-ai-agent/releases/download/v0.5.0/director.html) را دانلود و در مرورگر باز کن. در حالت Auto تنظیمات باقی‌مانده را برنامه انتخاب می‌کند. در حالت Ask me از تو دربارهٔ انتخاب‌های باز می‌پرسد. متن را در چت کپی کن یا شش تنظیم را در فایل direction.json ذخیره کن.
+[انتخاب‌گر آفلاین](https://github.com/letmefind/ChatGPT-YouTube-AI-Agent/releases/download/v0.6.0/director.html) را دانلود و در مرورگر باز کن. در حالت Auto تنظیمات باقی‌مانده را برنامه انتخاب می‌کند. در حالت Ask me از تو دربارهٔ انتخاب‌های باز می‌پرسد. متن را در چت کپی کن یا تنظیمات، نسبت تصویر و مدت را در فایل direction.json ذخیره کن.
 
 [راهنمای اجرای نسخهٔ جدید](skills/brief-to-cut/references/direction.md) شامل کلیپ واقعی، نقشهٔ متحرک، نمایش سند و نمودار است. برای رندر این موارد به Node.js، نصب وابستگی‌ها با npm ci در پوشهٔ skills/brief-to-cut/scripts و FFmpeg نیاز داری. رسانهٔ مجاز هر پلان را باید آماده کرد.
 
 ## آزمایش بازسازی تصویر
 
-[ویدئوی ۳۶ ثانیه‌ای](https://github.com/letmefind/youtube-ai-agent/releases/download/v0.4.0/visual-experiment.mp4) · [نسخهٔ جدید افزونه](https://github.com/letmefind/youtube-ai-agent/releases/download/v0.5.0/brief-to-cut.zip) · [اجرای آزمایش روی عکس دلخواه](docs/experiment.md)
+[ویدئوی ۳۶ ثانیه‌ای](https://github.com/letmefind/ChatGPT-YouTube-AI-Agent/releases/download/v0.4.0/visual-experiment.mp4) · [نسخهٔ جدید افزونه](https://github.com/letmefind/ChatGPT-YouTube-AI-Agent/releases/download/v0.6.0/brief-to-cut.zip) · [اجرای آزمایش روی عکس دلخواه](docs/experiment.md)
 
 برنامه فقط از روی لبه‌ها، ۷۸۴ تکهٔ یک عکس را کنار هم می‌چیند. مدل MobileNet V2 تصویر را قبل و بعد از بازسازی تشخیص می‌دهد. ویدئو نتیجهٔ واقعی را با انیمیشن نمایش می‌دهد و جای قطعات اشتباه را با عکس اصلی مقایسه می‌کند. این آزمایش فعلاً روایت انگلیسی دارد.
 
 ## صداگذاری خودکار
 
-[انتخاب‌گر صدا](https://github.com/letmefind/youtube-ai-agent/releases/download/v0.3.0/voice-studio.html) را دانلود کن و در مرورگر باز کن. می‌توانی به ۹ نمونهٔ صدای مصنوعی گوش بدهی، لهجه، سرعت و موسیقی را انتخاب کنی و فایل `voice.json` را ذخیره کنی. نمونه‌ها به انگلیسی، اسپانیایی، فرانسوی و پرتغالی برزیل هستند.
+[انتخاب‌گر صدا](https://github.com/letmefind/ChatGPT-YouTube-AI-Agent/releases/download/v0.6.0/voice-studio.html) را دانلود کن و در مرورگر باز کن. می‌توانی به ۹ نمونهٔ صدای مصنوعی گوش بدهی، لهجه، سرعت و موسیقی را انتخاب کنی و فایل `voice.json` را ذخیره کنی. نمونه‌ها به انگلیسی، اسپانیایی، فرانسوی و پرتغالی برزیل هستند.
 
-[نمونهٔ آمریکایی](https://github.com/letmefind/youtube-ai-agent/releases/download/v0.3.0/brief-to-cut-demo.mp4) · [نمونهٔ بریتانیایی](https://github.com/letmefind/youtube-ai-agent/releases/download/v0.3.0/brief-to-cut-uk.mp4) · [راهنمای نصب و صداگذاری](docs/voice.md)
+[نمونهٔ آمریکایی](https://github.com/letmefind/ChatGPT-YouTube-AI-Agent/releases/download/v0.3.0/brief-to-cut-demo.mp4) · [نمونهٔ بریتانیایی](https://github.com/letmefind/ChatGPT-YouTube-AI-Agent/releases/download/v0.3.0/brief-to-cut-uk.mp4) · [راهنمای نصب و صداگذاری](docs/voice.md)
 
 بعد از نصب Kokoro، برای ساخت پیش‌نمایش و ویدئوی انگلیسی این دستورها را اجرا کن.
 
@@ -36,8 +42,8 @@ python3 agent.py demo --profile runs/listen/voice.json --render --out runs/narra
 پایتون نسخهٔ ۳٫۱۰ به بالا کافی است. برای ساخت ویدئو به FFmpeg و FFprobe با پشتیبانی از libass و libx264 و فونت فارسی نیاز داری.
 
 ~~~sh
-git clone https://github.com/letmefind/youtube-ai-agent.git
-cd youtube-ai-agent
+git clone https://github.com/letmefind/ChatGPT-YouTube-AI-Agent.git
+cd ChatGPT-YouTube-AI-Agent
 python3 agent.py demo --lang fa
 python3 agent.py demo --lang fa --render --out runs/first
 ~~~
@@ -46,7 +52,7 @@ python3 agent.py demo --lang fa --render --out runs/first
 
 ## استفاده با ChatGPT
 
-[بستهٔ آمادهٔ افزونه](https://github.com/letmefind/youtube-ai-agent/releases/download/v0.5.0/brief-to-cut.zip) را بگیر یا آن را خودت بساز. با اجرای `python3 tools/package.py` بستهٔ افزونه در `dist/brief-to-cut.zip` ساخته می‌شود. در نسخهٔ وب اگر گزینهٔ **Plugins → Add ZIP file** را داری، همین بسته را وارد کن. برای Codex می‌توانی پوشهٔ `skills/brief-to-cut` را به `.agents/skills/` در پروژه‌ات کپی کنی.
+[بستهٔ آمادهٔ افزونه](https://github.com/letmefind/ChatGPT-YouTube-AI-Agent/releases/download/v0.6.0/brief-to-cut.zip) را بگیر یا آن را خودت بساز. با اجرای `python3 tools/package.py` بستهٔ افزونه در `dist/brief-to-cut.zip` ساخته می‌شود. در نسخهٔ وب اگر گزینهٔ **Plugins → Add ZIP file** را داری، همین بسته را وارد کن. برای Codex می‌توانی پوشهٔ `skills/brief-to-cut` را به `.agents/skills/` در پروژه‌ات کپی کنی.
 
 نمونهٔ درخواست برای دستیار
 

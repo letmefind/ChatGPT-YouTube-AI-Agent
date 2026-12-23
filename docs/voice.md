@@ -1,6 +1,6 @@
 # Voice Studio
 
-[Brief to Cut](../README.md) · [Download the voice picker](https://github.com/letmefind/youtube-ai-agent/releases/download/v0.3.0/voice-studio.html) · [American English demo](https://github.com/letmefind/youtube-ai-agent/releases/download/v0.3.0/brief-to-cut-demo.mp4) · [British English demo](https://github.com/letmefind/youtube-ai-agent/releases/download/v0.3.0/brief-to-cut-uk.mp4) · [Spanish demo](https://github.com/letmefind/youtube-ai-agent/releases/download/v0.3.0/brief-to-cut-es.mp4)
+[Brief to Cut](../README.md) · [Download the voice picker](https://github.com/letmefind/ChatGPT-YouTube-AI-Agent/releases/download/v0.6.0/voice-studio.html) · [American English demo](https://github.com/letmefind/ChatGPT-YouTube-AI-Agent/releases/download/v0.3.0/brief-to-cut-demo.mp4) · [British English demo](https://github.com/letmefind/ChatGPT-YouTube-AI-Agent/releases/download/v0.3.0/brief-to-cut-uk.mp4) · [Spanish demo](https://github.com/letmefind/ChatGPT-YouTube-AI-Agent/releases/download/v0.3.0/brief-to-cut-es.mp4)
 
 Start with the same line in several voices. Listen to the pauses and the pronunciation of the key words. Then try the first two shots of your own script before committing to a full video.
 

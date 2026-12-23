@@ -123,7 +123,7 @@ def speak(text, language, path, speaker, speed):
 
 
 def illustrate(plan, folder, model):
-    size = "1024x1536" if plan["format"] == "short" else "1536x1024"
+    size = "1024x1536" if plan["format"] != "wide" else "1536x1024"
     folder.mkdir(parents=True, exist_ok=True)
     for i, scene in enumerate(plan["scenes"], 1):
         shot = scene.get("shot", {})
@@ -146,9 +146,16 @@ def illustrate(plan, folder, model):
 
 def review(folder, settings):
     from .plan import load
-    if (folder / "report.json").is_file() and load(folder / "report.json").get("visuals") == "layout preview only":
+    report = load(folder / "report.json") if (folder / "report.json").is_file() else {}
+    if report.get("visuals") == "layout preview only":
         raise ValueError("A layout preview has missing media. Supply the shots and render again.")
     metadata = load(folder / "metadata.json")
+    if len(metadata["description"].encode()) > 5000:
+        raise ValueError("Shorten the upload description to 5,000 bytes. Keep all required credits.")
+    if report.get("duration", 0) > 43200:
+        raise ValueError("Split videos over 12 hours before uploading to YouTube")
+    if (folder / "video.mp4").stat().st_size > 256 * 1024**3:
+        raise ValueError("Split or compress files over 256 GB before uploading to YouTube")
     body = {"snippet": metadata, "status": settings}
     digest = hashlib.sha256(json.dumps(body, sort_keys=True).encode())
     with (folder / "video.mp4").open("rb") as file:

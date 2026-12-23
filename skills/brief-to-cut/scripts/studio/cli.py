@@ -5,7 +5,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from . import audio, director, editor, models, online, plan, reference, sampler, voice
+from . import audio, director, editor, models, online, plan, reference, runtime, sampler, voice
 from .bundle import build
 
 IMAGE_MODEL = "gpt-image-2.5-sunburst"
@@ -37,6 +37,21 @@ def parser():
         group.add_argument("--speed", type=float, help="Speech rate, 0.7–1.2")
         group.add_argument("--music", help="score (directed cuts), glow, off or a local MP3/WAV path")
         group.add_argument("--music-db", type=float, help="Music trim from -32 to -8 dB, default -17")
+
+    def production(p):
+        p.add_argument("--catalog", type=Path, help="Match unassigned media queries to local catalog clips")
+        p.add_argument("--freeze", action="store_true", help="Copy every used input for offline replay")
+
+    p = command("source", "Search Wikimedia Commons for public domain or CC0 video")
+    p.add_argument("terms", nargs="*")
+    p.add_argument("--plan", type=Path, help="Send unassigned shot search terms to Commons")
+    p.add_argument("--page-id", action="append", type=int, default=[])
+    p.add_argument("--take", type=int, default=0, help="Download up to N eligible clips. Default is metadata only")
+    p.add_argument("--out", type=Path, required=True)
+
+    p = command("replay", "Rebuild a frozen edit locally without a chat or speech model")
+    p.add_argument("folder", type=Path)
+    p.add_argument("--out", required=True, type=Path)
 
     p = command("direct", "Create the offline creative direction picker")
     p.add_argument("--out", type=Path, default=Path("runs/director.html"))
@@ -79,6 +94,8 @@ def parser():
         p = command(name, "Build a review folder from " + ("the sample" if name == "demo" else "a plan"))
         if name == "build":
             p.add_argument("plan", type=Path)
+            production(p)
+            p.add_argument("--openings", type=Path, help="JSON array of alternatives for the first shot")
             director.arguments(p, writing=False)
             p.add_argument("--reference", type=Path, help="Require a recorded experiment and scene evidence")
         p.add_argument("--out", type=Path, default=Path("runs") / name)
@@ -89,8 +106,9 @@ def parser():
     p = command("produce", "Create a paid API storyboard and render a review copy without uploading")
     p.add_argument("topic")
     director.arguments(p)
+    production(p)
     studio(p)
-    p.add_argument("--format", choices=["short", "wide"], default="short")
+    p.add_argument("--format", choices=runtime.FORMATS)
     p.add_argument("--notes", type=Path)
     p.add_argument("--out", type=Path, required=True)
     p.add_argument("--model", default="gpt-5-mini")
@@ -104,7 +122,7 @@ def parser():
     p.add_argument("topic")
     director.arguments(p)
     language(p)
-    p.add_argument("--format", choices=["short", "wide"], default="short")
+    p.add_argument("--format", choices=runtime.FORMATS)
     p.add_argument("--notes", type=Path, help="Your approved facts, URLs and voice profile")
     p.add_argument("--reference", type=Path, help="Derive the creative constraint from an inspected brief")
     p.add_argument("--ai", action="store_true", help="Send topic and notes to the paid OpenAI API")
@@ -154,6 +172,10 @@ def parser():
 def produce(a):
     if reference.looks_like_link(a.topic):
         raise ValueError("Inspect the clip first. Use pitch and the selected experiment or recorded build.")
+    if a.catalog and not a.assets:
+        raise ValueError("Use --catalog with --assets")
+    if a.freeze and not (a.assets or a.images):
+        raise ValueError("Freezing a production requires assets or images")
     if a.assets and a.images:
         raise ValueError("Choose local --assets or generated --images")
     cfg, music = voice.options(a)
@@ -184,7 +206,7 @@ def produce(a):
                     "These titles are leads. No video has been inspected. Never claim a clip was viewed "
                     "or a test was run. Do not invent a model response or an experimental result.\n"
                     + json.dumps(titles))
-    result = online.generate(request, a.model, directed=True)
+    result = runtime.generate(request, a.model, direction, a.format, a.lang)
     if result["language"] != a.lang or result["format"] != a.format:
         raise ValueError("Unexpected storyboard language or format")
     if editor.words(result["title"]) in [editor.words(t) for t in titles]:
@@ -197,10 +219,18 @@ def produce(a):
                     next_step="Supply approved media with build --assets. Speech was not requested from a provider.")
     if a.images:
         online.illustrate(result, assets, a.image_model)
-    return build(result, a.out / "review", True, assets=assets, cfg=cfg, music=music)
+    return build(result, a.out / "review", True, assets=assets, cfg=cfg, music=music,
+                 catalog=a.catalog, freeze=a.freeze)
 
 
 def run(a):
+    if a.action == "source":
+        from .stock import queries, source
+        terms = a.terms + (queries(plan.validate(plan.load(a.plan))) if a.plan else [])
+        return source(list(dict.fromkeys(terms)), a.page_id, a.take, a.out)
+    if a.action == "replay":
+        from .replay import run as rebuild
+        return rebuild(a.folder, a.out)
     if a.action == "direct":
         return director.studio(a.out)
     if a.action == "pitch":
@@ -239,16 +269,20 @@ def run(a):
         if getattr(a, "reference", None):
             decision = reference.select(a.reference, "recorded")
             reference.check_recording(decision, data, assets)
+            if a.duration or a.direction:
+                data["direction"] = director.settings(a, data["title"], data["format"], data.get("direction"))
         if a.action == "build" and not decision:
             from .cut import CLIPS, STILLS
             has_visuals = assets and any(f.suffix.lower() in CLIPS + STILLS
-                                         for f in assets.glob("[0-9][0-9].*"))
-            if (a.mode or a.direction or any(getattr(a, k, None) for k in director.OPTIONS)
+                                         for f in assets.iterdir() if f.stem.isdecimal())
+            if (a.catalog or a.freeze or a.mode or a.direction or a.duration or any(getattr(a, k, None) for k in director.OPTIONS)
                     or "direction" in data or any("shot" in s for s in data["scenes"]) or has_visuals):
                 data["direction"] = director.settings(a, data["title"], data["format"], data.get("direction"))
         if a.action == "demo" and assets is None and cfg.engine != "files":
             assets = editor.DEMO_ART
-        return build(data, a.out, a.render, assets=assets, cfg=cfg, music=music, decision=decision)
+        return build(data, a.out, a.render, assets=assets, cfg=cfg, music=music, decision=decision,
+                     catalog=getattr(a, "catalog", None), freeze=getattr(a, "freeze", False),
+                     openings=getattr(a, "openings", None))
     if a.action == "draft":
         if a.out.exists():
             raise ValueError("Choose a new --out file")
@@ -263,14 +297,14 @@ def run(a):
         elif reference.looks_like_link(a.topic):
             raise ValueError("Inspect the video and supply --reference before drafting from a link")
         if a.ai:
-            result = online.generate(request, a.model, directed=not a.reference)
+            result = runtime.generate(request, a.model, direction, a.format, a.lang, directed=not a.reference)
             if result["language"] != a.lang or result["format"] != a.format:
                 raise ValueError("Unexpected storyboard language or format")
-            if not a.reference:
+            if not a.reference or direction.get("duration"):
                 result["direction"] = direction
             content = json.dumps(result, indent=2, ensure_ascii=False)
         else:
-            content = plan.handoff(request, a.lang, None if a.reference else direction)
+            content = plan.handoff(request, a.lang, None if a.reference and not direction.get("duration") else direction, a.format)
         a.out.parent.mkdir(parents=True, exist_ok=True)
         with a.out.open("x", encoding="utf-8") as file:
             file.write(content + "\n")

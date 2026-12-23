@@ -12,7 +12,7 @@ CLIPS = (".mp4", ".mov", ".webm")
 KINDS = {"media", "map", "chart", "document", "stock", "type"}
 COMMON = {"kind", "label", "title", "detail", "credit", "source", "transition", "align"}
 SPECIFIC = {
-    "media": {"file", "camera", "start", "pin", "zoom", "delay"},
+    "media": {"file", "camera", "start", "pin", "zoom", "delay", "query", "framing"},
     "map": {"file", "camera", "bounds", "route", "places", "via"},
     "document": {"file", "camera", "highlight"},
     "chart": {"points", "prefix", "suffix", "range"},
@@ -50,6 +50,10 @@ def validate(s, sources):
             raise ValueError("Use simple local media filenames")
         if Path(s["file"]).suffix.lower() not in STILLS + (CLIPS if kind == "media" else ()):
             raise ValueError("Unsupported shot file")
+    if "query" in s:
+        plan.clean(s["query"], 100)
+    if "framing" in s and s["framing"] not in ("wide", "detail", "pullback"):
+        raise ValueError("Use wide, detail or pullback framing")
     if "camera" in s:
         cam = vector(s["camera"], 6, 0, 10)
         for i in [0, 3]:
@@ -121,6 +125,8 @@ def resolve(story, assets):
                 raise ValueError("Media must stay in the approved folder")
             shot["path"] = str(path)
             shot["video"] = path.suffix.lower() in CLIPS
+            if "framing" in shot and (shot["video"] or "camera" in shot):
+                raise ValueError("Use framing only on stills without a manual camera")
             if shot["video"] and ("camera" in shot or "pin" in shot):
                 raise ValueError("Use camera and pin on still images only")
             if not shot["video"] and ("start" in shot or "zoom" in shot):
@@ -140,22 +146,37 @@ def preflight():
         raise ValueError("Run npm ci in skills/brief-to-cut/scripts for directed cuts")
 
 
-def report(shots, data):
+def report(shots, data, content=None):
     kinds = ["video" if s.get("video") else s["kind"] for s in shots]
     issues = []
     if len(set(kinds)) < 2:
         issues.append("One shot type throughout. Check for visual repetition.")
+    video_seconds = 0
+    last_clip_end = 0
+    longest = (0, 0)
     for i, (s, (a, b, _)) in enumerate(zip(shots, data), 1):
+        if s.get("video"):
+            video_seconds += b-a
+            last_clip_end = b
+        elif b-last_clip_end > longest[1]-longest[0]:
+            longest = (last_clip_end, b)
         if b-a > 9:
             issues.append(f"Shot {i} exceeds 9 seconds. Check pacing.")
         if "path" in s and not s.get("credit"):
             issues.append(f"Shot {i} requires a media credit or rights check.")
-    return dict(shot_types=kinds, review_notes=issues,
+    if content == "documentary" and longest[1]-longest[0] >= 30:
+        issues.append(f"{longest[0]:.1f}–{longest[1]:.1f}s without a video clip. Check whether the graphics "
+                      "advance the story or a location shot would help.")
+    return dict(shot_types=kinds, review_notes=issues, video_seconds=round(video_seconds, 3),
+                longest_without_clip=[round(t, 3) for t in longest],
                 sources_by_shot={str(i): s["source"] for i, s in enumerate(shots, 1) if "source" in s})
 
 
 def dimensions(story):
-    return (1080, 1920) if story["format"] == "short" else (1920, 1080)
+    return (1080, 1920) if story["format"] != "wide" else (1920, 1080)
+
+
+PART_SECONDS = 120
 
 
 def render(stage, work, story, shots, data, lines, cfg, music):
@@ -163,37 +184,83 @@ def render(stage, work, story, shots, data, lines, cfg, music):
     frames = [round((b-a)*24) for a, b, _ in data]
     if any(s.get("delay", 0) >= n/24 for s, n in zip(shots, frames)):
         raise ValueError("Text delay exceeds shot duration")
-    plan.dump(work / "cut.json", dict(width=width, height=height, shots=shots, frames=frames,
-              lines=lines, direction=story["direction"], cover=story["thumbnail"], lang=story["language"]))
-    dry = stage / "narration.wav" if cfg.engine != "none" else work / "silence.wav"
-    track = work / "stereo.wav"
-    audio.stem(data, dry)
-    if cfg.music == "score":
-        from .score import compose
-        music = work / "score.wav"
-        compose(music, data, shots, story["direction"]["pace"])
-    if cfg.engine != "none" or music:
-        audio.mix(work, dry, data[-1][1], cfg, music, track)
-    else:
+    # Keep PCM until the final encode so AAC padding cannot shift chapter boundaries.
+    ends = []
+    last = 0
+    for i, (_, end, _) in enumerate(data, 1):
+        if end - last >= PART_SECONDS or i == len(data):
+            ends.append(i)
+            last = end
+    videos, tracks, dry_files = [], [], []
+    start = cue = 0
+    for part, stop in enumerate(ends):
+        folder = work / f"part-{part}"
+        folder.mkdir()
+        offset, end = data[start][0], data[stop-1][1]
+        local_data = [(a-offset, b-offset, path) for a, b, path in data[start:stop]]
+        first = cue
+        while cue < len(lines) and lines[cue][0] < end-.0001:
+            cue += 1
+        local_lines = [(a-offset, b-offset, t) for a, b, t in lines[first:cue]]
+        plan.dump(folder / "cut.json", dict(width=width, height=height, shots=shots[start:stop],
+                  frames=frames[start:stop], lines=local_lines, direction=story["direction"],
+                  finalPart=stop == len(data), cover=story["thumbnail"], lang=story["language"]))
+        encode_part(folder, width, height, sum(frames[start:stop]))
+        if part == 0:
+            shutil.copyfile(folder / "thumbnail.jpg", stage / "thumbnail.jpg")
+        dry = folder / "voice.wav"
+        audio.stem(local_data, dry)
+        dry_files.append(dry)
+        bed = music
+        if cfg.music == "score":
+            from .score import compose
+            bed = folder / "score.wav"
+            compose(bed, local_data, shots[start:stop], story["direction"]["pace"])
         track = dry
-    encoder = ["ffmpeg", "-nostdin", "-v", "error", "-f", "rawvideo", "-pix_fmt", "rgba",
-               "-video_size", f"{width}x{height}", "-r", "24", "-i", "pipe:0", "-i", str(track),
-               "-c:v", "libx264", "-threads", "5", "-preset", "veryfast", "-crf", "17",
-               "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart",
-               str(stage / "video.mp4")]
+        if cfg.engine != "none" or bed:
+            track = folder / "stereo.wav"
+            audio.mix(folder, dry, end-offset, cfg, bed, track, offset=offset if music else 0)
+            (folder / "mix.wav").unlink()
+            if cfg.music == "score":
+                bed.unlink()
+        videos.append(folder / "picture.mp4")
+        tracks.append(track)
+        start = stop
+
+    def playlist(name, paths):
+        manifest = work / (name + ".txt")
+        manifest.write_text("".join(f"file '{p.relative_to(work).as_posix()}'\n" for p in paths),
+                            encoding="utf-8")
+        return ["-f", "concat", "-safe", "1", "-i", str(manifest)]
+
+    timeout = max(600, data[-1][1]*2)
+    if cfg.engine != "none":
+        if len(dry_files) == 1:
+            shutil.copyfile(dry_files[0], stage / "narration.wav")
+        else:
+            audio.ff(work, *playlist("dry", dry_files), "-c:a", "copy", "-rf64", "auto",
+                     stage / "narration.wav", timeout=timeout)
+    inputs = playlist("video", videos) + playlist("audio", tracks)
+    mapping = ["-map", "0:v", "-map", "1:a"]
     if story["direction"]["captions"] == "sidecar":
         language = dict(en="eng",de="deu",fr="fra",pt="por",es="spa",ar="ara",fa="fas",sv="swe")
-        index = encoder.index("-c:v")
-        encoder[index:index] = ["-f", "srt", "-i", str(stage / "captions.srt"),
-                                "-map", "0:v", "-map", "1:a", "-map", "2:s", "-c:s", "mov_text",
-                                "-metadata:s:s:0", "language=" + language[story["language"]],
-                                "-disposition:s:0", "0"]
+        inputs += ["-f", "srt", "-i", str(stage / "captions.srt")]
+        mapping += ["-map", "2:s", "-c:s", "mov_text", "-metadata:s:s:0",
+                    "language=" + language[story["language"]], "-disposition:s:0", "0"]
+    audio.ff(work, *inputs, *mapping, "-c:v", "copy", "-c:a", "aac", "-b:a", "192k",
+             "-movflags", "+faststart", stage / "video.mp4", timeout=timeout)
+
+
+def encode_part(work, width, height, count):
+    encoder = ["ffmpeg", "-nostdin", "-v", "error", "-f", "rawvideo", "-pix_fmt", "rgba",
+               "-video_size", f"{width}x{height}", "-r", "24", "-i", "pipe:0",
+               "-c:v", "libx264", "-threads", "5", "-preset", "veryfast", "-crf", "17",
+               "-pix_fmt", "yuv420p", str(work / "picture.mp4")]
     with subprocess.Popen(["node", str(HERE / "cut.cjs")], cwd=work, stdout=subprocess.PIPE) as pipe:
         try:
-            run = subprocess.run(encoder, stdin=pipe.stdout, timeout=max(180, sum(frames)//2))
+            run = subprocess.run(encoder, stdin=pipe.stdout, timeout=max(180, count//2))
             if pipe.wait(timeout=20) or run.returncode:
                 raise ValueError("Directed render failed. Check source lengths and shot media.")
         finally:
             if pipe.poll() is None:
                 pipe.kill()
-    shutil.copyfile(work / "thumbnail.jpg", stage / "thumbnail.jpg")

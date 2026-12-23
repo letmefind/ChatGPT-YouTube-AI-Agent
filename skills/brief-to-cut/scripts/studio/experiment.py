@@ -38,7 +38,7 @@ def setup():
                 target = Path(tmp) / name
                 try:
                     req = Request(url, headers={
-                        "User-Agent": "BriefToCut/0.4 (+https://github.com/letmefind/youtube-ai-agent)"
+                        "User-Agent": "BriefToCut/0.4 (+https://github.com/letmefind/ChatGPT-YouTube-AI-Agent)"
                     })
                     with urlopen(req, timeout=90) as response:
                         target.write_bytes(response.read(18_000_000))

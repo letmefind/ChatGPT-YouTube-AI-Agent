@@ -13,8 +13,8 @@ To work from an existing clip, [inspect it and run a visual experiment](experime
 Run these commands in the repository with Python 3.10 or later. No Python dependencies are required. On Windows, substitute `py -3` for `python3`.
 
 ~~~sh
-git clone https://github.com/letmefind/youtube-ai-agent.git
-cd youtube-ai-agent
+git clone https://github.com/letmefind/ChatGPT-YouTube-AI-Agent.git
+cd ChatGPT-YouTube-AI-Agent
 python3 agent.py demo
 ~~~
 
@@ -33,7 +33,7 @@ The sample includes five original illustrations. Open `index.html` in the output
 
 ## ChatGPT and Codex
 
-Use the [published plugin ZIP](https://github.com/letmefind/youtube-ai-agent/releases/download/v0.5.0/brief-to-cut.zip), or build it with `python3 tools/package.py`. In ChatGPT on the web, choose **Plugins → Add ZIP file** if available and select `brief-to-cut.zip`. Account and runtime support vary. See [OpenAI's plugin guide](https://help.openai.com/en/articles/20001256-plugins-in-chatgpt).
+Use the [published plugin ZIP](https://github.com/letmefind/ChatGPT-YouTube-AI-Agent/releases/download/v0.6.0/brief-to-cut.zip), or build it with `python3 tools/package.py`. In ChatGPT on the web, choose **Plugins → Add ZIP file** if available and select `brief-to-cut.zip`. Account and runtime support vary. See [OpenAI's plugin guide](https://help.openai.com/en/articles/20001256-plugins-in-chatgpt).
 
 In Codex, copy the folder `skills/brief-to-cut` into `.agents/skills/` in your project and mention `$brief-to-cut`. The skill includes its own Python entry point and references. When working directly inside that folder use `python3 scripts/agent.py` in place of `python3 agent.py`.
 
@@ -54,6 +54,10 @@ python3 agent.py build runs/plan.json --assets runs/media --render --out runs/cu
 ~~~
 
 Omit `--render` to review the plan with Python alone. Add `--lang fr` or `--format wide` to `draft` for French or landscape output. Use `--notes voice.local.md` for audience, phrasing, facts, sources and topics to avoid. Only include material you can share with your chosen model.
+
+## Directed production
+
+Set a [runtime](../skills/brief-to-cut/references/direction.md#requested-runtime), [match footage to the script](../skills/brief-to-cut/references/direction.md#choose-the-opening-and-the-footage) and [save an offline replay](../skills/brief-to-cut/references/direction.md#replay-a-saved-edit). The independent `source` command sends public search terms or page IDs to Wikimedia Commons. Downloading video requires `--take`. Review usage rights before use. Local catalog matching and replay have no online dependency.
 
 ## From brief to review in one command
 

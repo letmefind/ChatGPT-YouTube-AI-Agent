@@ -15,7 +15,7 @@ Ask about the intended viewer, length, language, accent and supplied assets only
 
 ## Direct the story before rendering
 
-1. Name the real viewer question. Compare two different openings internally and pick the one you can film or demonstrate. Put an action, contradiction or visible result in the opening seconds. Explain what is at stake early.
+1. Name the real viewer question. Compare three different openings and pick the one you can film or demonstrate. Put an action, contradiction or visible result in the opening seconds. Explain what is at stake early.
 2. Build the middle around evidence. A journey follows one object. A comparison holds conditions constant. A mystery tests an explanation. In a documentary, show the source and what could change the conclusion. In a tutorial, show the outcome and a failure check. In news, separate verified developments from analysis. For experiments use the evidence workflow.
 3. Give each scene a distinct job. Write the actual change in framing, subject and timing in visual. Then encode it in shot. A prose instruction alone cannot move anything. Contrast close details, context, location and data. Avoid repeating a layout, stock shot or phrase for filler.
 4. Use available research and media tools to gather relevant, permitted originals or public material. Inspect frames and source terms. Record author, date, location, URLs and any reuse requirements in the description or credits. Label illustrations and archive footage. Never substitute simulated images for evidence. Avoid defaulting to a slide deck when assets are missing. Return a precise missing-shot list.
@@ -33,7 +33,7 @@ python3 agent.py draft "Why did freight costs change?" --mode auto --story journ
 python3 agent.py build runs/plan.json --assets runs/media --render --direction runs/direction.json --out runs/review
 ~~~
 
-In the plugin folder use `python3 scripts/agent.py` and `npm ci --prefix scripts`. Use `--voice kokoro --speaker am_michael --speed 0.96 --music score` after setup. A silent CLI render is the default. CLI prompts are in English. Chat can ask in the user's language. Omit the direction file to use the plan. CLI flags override the direction file, then the saved plan. A saved story changes a new draft. Building an existing plan preserves its words and shot order. The CLI uses simple topic and format defaults. Chat can reason over the full brief.
+In the plugin folder use `python3 scripts/agent.py` and `npm ci --prefix scripts`. Use `--voice kokoro --speaker am_michael --speed 0.96 --music score` after setup. A silent CLI render is the default. CLI prompts are in English. Chat can ask in the user's language. Omit the direction file to use the plan. CLI flags override the direction file, then the saved plan. A saved story changes a new draft. Building an existing plan preserves its words and shot order unless you explicitly compare opening lines. The CLI uses simple topic and format defaults. Chat can reason over the full brief.
 
 **Try a local render with the included five illustrations** after npm setup.
 
@@ -41,11 +41,76 @@ In the plugin folder use `python3 scripts/agent.py` and `npm ci --prefix scripts
 python3 agent.py build skills/brief-to-cut/references/example.json --assets skills/brief-to-cut/assets --mode auto --look print --animation kinetic --render --out runs/first-cut
 ~~~
 
-The offline picker creates a copyable ChatGPT brief. Its downloadable JSON saves the six creative controls. To change only the visuals of a finished plan, edit the four render settings. Example settings follow.
+The offline picker creates a copyable ChatGPT brief. Its downloadable JSON saves the format, optional runtime and six creative controls. To change only the visuals of a finished plan, edit the four render settings. Example settings follow.
 
 ~~~json
 {"content":"documentary","story":"journey","look":"cinematic","animation":"smooth","pace":"balanced","captions":"sidecar"}
 ~~~
+
+## Requested runtime
+
+Generate this version of the picker with `python3 agent.py direct --out runs/runtime.html`. Use the Auto shortcut for an open length, or enter whole seconds, `12:30`, `1:15:00` or `1h15m`. The time estimates guide the first draft. Actual delivery depends on the voice, language, pauses and edit.
+
+~~~sh
+python3 agent.py draft "How did container ships change ports?" --format wide --duration 12:30 --out runs/ports.md
+python3 agent.py draft "How a crane works" --format vertical --duration 5m --out runs/cranes.md
+python3 agent.py build runs/ports.json --duration 12:30 --assets runs/footage --render --voice files --out runs/ports
+~~~
+
+Use your own reviewed plan and permitted media for the build. Include numbered voice recordings for `--voice files`. A writing prompt is not a storyboard. In chat, save the storyboard JSON before building. The exported profile can supply the format for a new draft. The plan controls the format of an existing edit. Explicit timing overrides a saved target. Use `--duration auto` to remove it. In a plan use an integer such as `"duration": 750` inside `direction`.
+
+- With no format, a new draft over 180 seconds defaults to wide. Short is 9:16 with a 180-second ceiling. Vertical keeps 9:16 for longer cuts. YouTube can classify shorter vertical videos as Shorts.
+- Optional paid writing splits the requested runtime into sections of at most 120 seconds. A 12:30 draft uses seven model calls. Supply the duration explicitly for multiple paid writing calls. Cloud voice and images can incur additional per-shot charges. Source links must be provided in the original notes.
+- Time the voice before final export. The renderer adjusts pauses on a 24 fps clock. When a target requires cutting speech or padding the video, it reports how much to add or remove. Rewrite the affected material, update caption phrases and clips, then rebuild. A silent preview uses estimated reading time.
+- The directed renderer processes parts at shot boundaries and joins them with one audio encode. Keep adequate free disk space for parts and the master. The score starts a new phrase per part. Interrupted renders currently restart. The dedicated photo experiment has its own fixed sequence.
+- Review the report for the requested duration, frame error, video clip time and longest stretch without a video clip. A 30-second documentary warning is an editorial prompt. Intentional animation can be the best explanation.
+- Keep all required credits. When the upload description exceeds the byte limit, the local review retains the full text. Shorten the upload metadata before sending. [YouTube upload limits](https://support.google.com/youtube/answer/71673?hl=en) apply separately from local production.
+
+## Choose the opening and the footage
+
+Give each scene an optional `beat`. Choose among `hook`, `answer`, `setup`, `evidence`, `turn`, `consequence` and `payoff`. For a forecast, put a dated central estimate in the first two shots. Follow the key assumption to an observable test. For a mystery, leave the reveal where it earns its place. The first-answer clock uses the start of the shot marked `answer`.
+
+In chat, draft three openings and choose the one that best fits your evidence. To compare alternatives for **the same first shot**, save one to five approved lines as a JSON array in `openings.json`. Add `--openings openings.json` to `build`. The current line wins ties. The local heuristic rewards topic words, brevity, a question or digits and penalizes common English greetings. Read the selected line for accuracy and continuity. This option changes the script and resets first-shot caption phrases if a different line wins. It is unavailable with recorded narration or a recorded experiment.
+
+For an unassigned clip, add this object inside the scene as `shot`. Use specific search terms. For evidence of a particular event, identify and verify the actual footage and set `file` yourself.
+
+~~~json
+{"kind":"media","query":"oil field","transition":"cut"}
+~~~
+
+Use `source` to search Wikimedia Commons. It sends the terms or page IDs to Commons. With `--plan`, it extracts only the queries of unassigned media shots. Read the terms first if the plan contains private information. Choose one of these commands with a fresh output folder.
+
+~~~sh
+python3 agent.py source --plan runs/plan.json --out runs/search
+python3 agent.py source "oil field" --take 2 --out runs/field
+python3 agent.py source --page-id 90130771 --take 1 --out runs/well
+~~~
+
+By default the command saves metadata in `candidates.json` and leaves `catalog.json` empty. Use up to 20 terms or IDs and request up to 10 downloads per batch. Only WebM candidates marked public domain or CC0 with creator metadata, at least 720 pixels on the shorter side and at most 128 MiB per file qualify. Each batch budgets 256 MiB of video. Results depend on the search service. Review its warnings, the source page, usage rights, location, dates and the actual frames. Label illustrative material. Omit rejected items from the catalog.
+
+For local footage, create your own catalog. Place clips in the assets folder and put each in-point in seconds in a separate row. Replace the illustrative URL and credit below.
+
+~~~json
+[{"file":"pumps.mp4","terms":"oil field pumps","start":4.5,"source":"https://example.org/film","credit":"Creator and year","license":"Permission from creator"}]
+~~~
+
+~~~sh
+python3 agent.py build runs/plan.json --assets runs/field --catalog runs/field/catalog.json --render --freeze --out runs/review
+~~~
+
+This command assumes the folder includes every required asset. Use `--voice` or `--profile` for spoken audio. The catalog matches query words locally and uses catalog order for ties. It requires two thirds of the distinct keywords and at least two matches for multiword queries. It tries alternatives for short, unreadable, dark, nearly still or overlapping footage. Different edits of the same original can escape duplicate checks. Provide a different in-point, a new shot or an explicit file when needed. A matching phrase cannot prove who or what is on screen. Check `footage.json` for decisions. Cloud speech may already have run if a clip fails the final duration check.
+
+For a still, use `"framing":"wide"`, `"detail"` or `"pullback"` with an optional `pin` instead of manual camera coordinates. For the finished cut, read the review page and `report.json`. The checks sample three frames per second for near-black and low-motion intervals. They also flag repeated writing, long stretches without footage, possible timing issues and late marked answers. Intentional holds are valid. Inspect each flagged section and correct accidental problems before delivery.
+
+## Replay a saved edit
+
+Different writing models and repeated drafts can change the script, imagery and pacing. Reuse the same direction and voice profiles to keep the style close. For a particular edit, add `--freeze` to a directed render. Keep the whole `replay` folder. It contains the chosen plan, full source media, processed voice takes, caption timing, music inputs, frame counts and file hashes. It may include unused portions of private recordings. Check permissions before sharing it.
+
+~~~sh
+python3 agent.py replay runs/review/replay --out runs/rebuilt
+~~~
+
+Replay runs offline with the renderer dependencies and any score dependencies installed. It does not call a chat, media or speech model. It checks files against the lock and compares the new MP4 with the original in `verification.json`. Hashes detect changes relative to the supplied lock. Use trusted bundles. Fonts, platform, renderer and encoder versions may affect bytes. Keep the original MP4 when identical distribution matters. To revise a cut, copy the plan and use `build` with the replay folder as assets. Generate matching voice takes for edited lines.
 
 ## Shot contract
 
@@ -91,4 +156,4 @@ The stock shot illustrates accumulating liquid. Its fill level is schematic. Typ
 {"kind":"type","title":"What changed?","transition":"wipe"}
 ~~~
 
-Directed cuts render at 24 fps in 1920×1080 or 1080×1920. A missing source index, invalid media path, truncated clip or overlapping subtitle timing stops delivery. Confirm accuracy and rights yourself. A source index only identifies the supplied reference. The paid draft path can request media, type, chart and stock shots. Supply verified map and document coordinates when building the plan in chat or by hand. The CLI does not autonomously download footage, license it, or create arbitrary 3D animation.
+Directed cuts render at 24 fps in 1920×1080 or 1080×1920. A missing source index, invalid media path, truncated clip or overlapping subtitle timing stops delivery. Confirm accuracy and rights yourself. A source index only identifies the supplied reference. The paid draft path can request media, type, chart and stock shots. Supply verified map and document coordinates when building the plan in chat or by hand. Clip downloads require an explicit source command with a download count. Licensing and custom 3D animation remain separate tasks.

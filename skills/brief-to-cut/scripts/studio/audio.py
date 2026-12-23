@@ -18,17 +18,17 @@ RATE = 48000
 FRAME = RATE // 24
 
 
-def execute(args, cwd):
+def execute(args, cwd, timeout=600):
     env = dict(os.environ, XDG_CACHE_HOME=str(cwd / ".cache"))
     result = subprocess.run(args, cwd=cwd, env=env, stdin=subprocess.DEVNULL,
-                            capture_output=True, text=True, errors="replace", timeout=600)
+                            capture_output=True, text=True, errors="replace", timeout=timeout)
     if result.returncode:
         raise RuntimeError(f"{args[0]} failed: {result.stderr[-700:]}")
     return result
 
 
-def ff(cwd, *args):
-    execute(["ffmpeg", "-nostdin", "-loglevel", "error", "-y", *map(str, args)], cwd)
+def ff(cwd, *args, timeout=600):
+    execute(["ffmpeg", "-nostdin", "-loglevel", "error", "-y", *map(str, args)], cwd, timeout=timeout)
 
 
 def preflight(cfg, music=None):
@@ -137,7 +137,7 @@ def loudness(work, path, goal=-16):
     return target + ":linear=true" + "".join(f":{v}={payload[k]}" for k, v in keys.items())
 
 
-def mix(work, source, duration, cfg, music, output, preview=False):
+def mix(work, source, duration, cfg, music, output, preview=False, offset=0):
     """Prepare a stereo mix, lowering the music under speech. Never send music to a service."""
     mixed = work / "mix.wav"
     end = f"{duration:.6f}"
@@ -147,8 +147,15 @@ def mix(work, source, duration, cfg, music, output, preview=False):
              "pan=stereo|c0=c0|c1=c0[voice];")
     if music:
         # Keep the music input finite even if the user supplies a very short loop.
+        seek = []
+        if offset:
+            seconds = float(execute(["ffprobe", "-v", "error", "-show_entries", "format=duration",
+                                     "-of", "csv=p=0", "-protocol_whitelist", "file",
+                                     "-f", music.suffix[1:].lower(), str(music)], work).stdout)
+            if seconds > 0:
+                seek = ["-ss", f"{offset % seconds:.6f}"]
         inputs += ["-stream_loop", "-1", "-protocol_whitelist", "file",
-                   "-f", music.suffix[1:].lower(), "-t", end, "-i", music]
+                   "-f", music.suffix[1:].lower(), *seek, "-t", end, "-i", music]
         graph += (f"[1:a]aresample={RATE},aformat=channel_layouts=stereo,"
                   f"loudnorm=I=-18:LRA=8:TP=-2,aresample={RATE},"
                   f"volume={cfg.music_db if cfg.engine != 'none' else 0}dB,"

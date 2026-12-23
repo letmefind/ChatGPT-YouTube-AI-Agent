@@ -23,6 +23,9 @@ svg{display:block;width:100%;height:auto}.line{stroke:var(--key);stroke-dasharra
 #brief{font-size:14px;min-height:180px;line-height:1.55}.choice{display:flex;gap:6px}.quiet{font-size:13px;font-weight:500;padding:7px 12px;background:transparent}
 #feedback{font-size:14px;min-height:25px}#hint{margin:8px 0 22px}
 @media(max-width:850px){main{display:block}aside{margin-top:24px;position:static}body{padding:18px}form,.controls{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}select{padding:10px 6px}label{font-size:13px}}
+#timing{background:#e8ebe4;border-radius:12px;padding:12px 14px}#timing p{margin:8px 0 0;font-size:13px}
+#timing button{padding:5px 8px}#timing.error{background:#fbe2d7}#timing.error p{color:#8e2a0a}
+button:disabled{opacity:.55;cursor:default}
 </style>
 <header><strong><b>◩</b> Brief to Cut</strong><small>Director &nbsp;/&nbsp; Offline studio</small></header>
 <h1>Shape your next video.</h1>
@@ -32,9 +35,11 @@ svg{display:block;width:100%;height:auto}.line{stroke:var(--key);stroke-dasharra
 <label>Topic or viewer question<textarea id="topic" rows="2" placeholder="How can oil leave the Gulf without crossing Hormuz?"></textarea></label>
 <div class="controls">
 <label>Audience<input id="audience" placeholder="Curious beginners"></label>
-<label>Format<select id="format"><option value="wide">Wide · 16:9</option><option value="short">Short · 9:16</option></select></label>
+<label>Format<select id="format"><option value="wide">Wide · 16:9</option><option value="vertical">Vertical · 9:16</option><option value="short">Short · 9:16</option></select></label>
 <label>Language<select id="language"><option>English</option><option>Español</option><option>Français</option><option>Deutsch</option><option>Português</option><option>Svenska</option><option>العربية</option><option>فارسی</option></select></label>
-<label>Length in seconds<input id="seconds" min="10" max="600" type="number" placeholder="Auto"></label>
+<label>Runtime<input id="seconds" type="text" placeholder="Auto · 90s, 12:30, 1h15m" aria-describedby="estimate"></label>
+<div class="wide" id="timing"><div class="row"><small id="runtime">Auto length</small><span class="lengths"><button type="button" class="quiet" data-time="">Auto</button> <button type="button" class="quiet" data-time="00:45">45s</button> <button type="button" class="quiet" data-time="08:00">8m</button> <button type="button" class="quiet" data-time="25:00">25m</button> <button type="button" class="quiet" data-time="1:00:00">1h</button></span></div>
+<p id="estimate" aria-live="polite"></p></div>
 </div>
 <div class="controls" id="styles"></div>
 <label>Voice, music or other preferences<input id="notes" placeholder="US English, warm voice, subtle original score"></label>
@@ -53,7 +58,7 @@ svg{display:block;width:100%;height:auto}.line{stroke:var(--key);stroke-dasharra
 <label>Your ChatGPT brief<textarea id="brief" readonly></textarea></label>
 <div class="actions"><button id="copy" class="primary">Copy brief</button><button id="save">Save direction.json</button></div>
 <div id="feedback" aria-live="polite"></div>
-<p>Paste the brief into chat. The JSON saves the six creative controls for the CLI. Voice notes, format, duration and the question stay in your brief. No data leaves this page.</p>
+<p>Paste the brief into chat. The JSON saves the format, runtime and creative controls. Your voice notes and topic stay in the brief. No data leaves this page.</p>
 </aside></main>
 <script>
 'use strict';
@@ -68,7 +73,30 @@ for(const [key,items] of Object.entries(opts)){
   for(const name of ['auto',...items])select.add(new Option(title(name),name));
   label.append(select);el('styles').append(label);
 }
-function profile(){return Object.fromEntries(Object.keys(opts).map(k=>[k,el(k).value]))}
+function secondsFrom(input){
+  const raw=input.trim().toLowerCase().replace(/[۰-۹٠-٩]/g,c=>String(c.charCodeAt(0)%16))
+    .replaceAll("ساعت","h").replaceAll("دقیقه","m").replaceAll("ثانیه","s").replace(/(\d)\s+(?=[hms])/g,'$1');
+  if(!raw||raw==='auto')return null;
+  let n;
+  if(/^\d+(?::[0-5]\d){0,2}$/.test(raw))n=raw.split(':').reduce((a,v)=>a*60+Number(v),0);
+  else{
+    const found=/^(?:(\d+)h)?\s*(?:(\d+)m)?\s*(?:(\d+)s)?$/.exec(raw);
+    if(!found)return NaN;
+    n=Number(found[1]||0)*3600+Number(found[2]||0)*60+Number(found[3]||0);
+  }
+  return Number.isSafeInteger(n)&&n>0?n:NaN;
+}
+function clock(n){return [Math.floor(n/3600),Math.floor(n/60)%60,n%60].map(v=>String(v).padStart(2,'0')).join(':')}
+function profile(){
+  const p=Object.fromEntries(Object.keys(opts).map(k=>[k,el(k).value]));
+  p.format=el('format').value;
+  const seconds=secondsFrom(el('seconds').value);
+  if(seconds)p.duration=seconds;
+  return p;
+}
+for(const button of document.querySelectorAll('[data-time]')){
+  button.onclick=()=>{el('seconds').value=button.dataset.time;refresh()};
+}
 function refresh(){
   const p=profile(),wide=el('format').value==='wide', sample=el('sample');
   const look=p.look==='auto'?'cinematic':p.look, motion=p.animation==='auto'?'smooth':p.animation;
@@ -78,10 +106,22 @@ function refresh(){
   el('preview').textContent=title(look);el('motion').textContent=motion.toUpperCase()+'    /    SAMPLE DATA';
   el('ask').setAttribute('aria-pressed',String(ask));el('auto').setAttribute('aria-pressed',String(!ask));
   el('modeHelp').textContent=ask?'ChatGPT will ask about undecided creative choices before scripting.':'Choose only what matters. The director fills in the rest.';
-  el('seconds').max=wide?600:180;
-  const seconds=el('seconds').value,subject=el('topic').value.trim()||'[my topic]';
-  const picks=Object.entries(p).filter(([,v])=>v!=='auto').map(([k,v])=>k+' = '+v).join(', ');
-  el('brief').value=['Create a '+(seconds?seconds+'-second ':'')+(wide?'16:9 YouTube video':'9:16 YouTube Short')+' in '+el('language').value+' for '+(el('audience').value||'curious beginners')+' about '+subject+'.',
+  const seconds=secondsFrom(el('seconds').value),subject=el('topic').value.trim()||'[my topic]';
+  const issue=Number.isNaN(seconds)?'Enter whole seconds, 12:30 or 1h15m.':p.format==='short'&&seconds>180?'Shorts stop at 3 minutes. Choose Vertical to keep 9:16 or Wide for 16:9.':'';
+  el('seconds').setCustomValidity(issue);el('timing').classList.toggle('error',Boolean(issue));
+  el('copy').disabled=el('save').disabled=Boolean(issue);
+  el('runtime').textContent=issue?'Check runtime':seconds?clock(seconds):'Auto length';
+  const [pace,rate,pause]=({auto:[5,147,.32],balanced:[5,147,.32],measured:[7,126,.5],brisk:[3.5,174,.16]})[p.pace];
+  const shots=Math.max(1,Math.round(seconds/pace)),words=Math.max(1,Math.round((seconds-shots*pause)*rate/60));
+  const note=seconds>43200?' Split into separate uploads for YouTube.':seconds>900?' Verify your account for uploads over 15 minutes.':p.format==='vertical'&&seconds?' YouTube may classify this as a Short.':'';
+  el('estimate').textContent=issue||(seconds?'Rough guide · '+words.toLocaleString('en')+' words · '+shots.toLocaleString('en')+' shots. '+(p.pace==='auto'?'Assumes balanced pacing. ':'')+'Check against recorded speech.'+note:'The story sets the length. Enter seconds or a time to lock the cut.');
+  el('feedback').textContent='';
+  if(issue){el('brief').value='';return}
+  const picks=Object.keys(opts).filter(k=>p[k]!=='auto').map(k=>k+' = '+p[k]).join(', ');
+  const shape=wide?'16:9 YouTube video':p.format==='vertical'?'9:16 vertical video':'9:16 YouTube Short';
+  el('brief').value=['Create a '+(seconds?seconds+'-second ':'')+shape+' in '+el('language').value+' for '+(el('audience').value||'curious beginners')+' about '+subject+'.',
+    seconds?'Set direction.duration to '+seconds+' and format to '+p.format+'. Time the voice, revise the script to fit and verify the delivered runtime. Do not pad with repeated shots.':'',
+    seconds>120?'Draft an outline first. Budget time by chapter, write each section with new evidence and join the sections into one edit.':'',
     picks?'Keep these settings. '+picks+'.':'',el('notes').value,
     ask?'Ask me about the remaining creative choices together, with recommendations. Wait for my reply before writing.':'Choose remaining creative settings automatically. Continue through review without routine questions.',
     'Use a concrete opening and a visual change for each idea. Verify facts and media rights. Use approved clips, animated evidence and voice where available. Flag missing sources or media. No paid services or publishing without approval.'].filter(Boolean).join('\n');
@@ -97,6 +137,7 @@ el('copy').onclick=async()=>{
   catch{el('brief').select();el('feedback').textContent='Selected. Press Ctrl+C or ⌘C to copy.'}
 };
 el('save').onclick=()=>{
+  if(!el('form').reportValidity())return;
   const link=document.createElement('a');
   link.href=URL.createObjectURL(new Blob([JSON.stringify(profile(),null,2)],{type:'application/json'}));
   link.download='direction.json';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),3000);

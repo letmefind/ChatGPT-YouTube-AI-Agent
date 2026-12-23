@@ -1,37 +1,41 @@
 """Build a video from timed shots using FFmpeg, libass and optional local speech."""
 import math
 import os
-from . import audio
+from . import audio, runtime
 from .audio import ff
 from .editor import DEMO_ART, RTL
 
 
 def dimensions(plan):
-    return (720, 1280) if plan["format"] == "short" else (1280, 720)
+    return (720, 1280) if plan["format"] != "wide" else (1280, 720)
 
 
 def timing(plan, cfg, assets, work):
     timings = []
-    start = 0
-    data = []
+    natural, sounds = [], []
+    direction = plan.get("direction", {})
+    pace = direction.get("pace", "balanced")
     for i, scene in enumerate(plan["scenes"], 1):
         text = scene["narration"]
         sound = None
         if cfg.engine != "none":
             sound, duration, marks = audio.record(cfg, text, work, i, assets)
             timings.append(marks)
-            pause = {"measured": .50, "balanced": .32, "brisk": .16}
-            length = duration + pause.get(plan.get("direction", {}).get("pace"), .32)
+            length = duration + runtime.PAUSE[pace]
         else:
-            wpm = {"measured": 126, "balanced": 147, "brisk": 174}
-            rate = wpm.get(plan.get("direction", {}).get("pace"), 147)
+            rate = runtime.WPM[pace]
             length = max(3.0, len(text.split()) * 60 / rate + .4)
         # Whole video frames keep the scene boundaries and subtitle clock aligned.
-        length = math.ceil(length * 24) / 24
-        data.append((start, start + length, sound))
-        start += length
-    if plan["format"] == "short" and start > 180:
-        raise ValueError("Over 180 seconds. Trim the narration or choose wide.")
+        natural.append(math.ceil(length * runtime.FPS))
+        sounds.append(sound)
+    target = direction.get("duration")
+    lengths = runtime.allocate(target, natural, timings) if target else natural
+    data = []
+    start = 0
+    for frames, sound in zip(lengths, sounds):
+        data.append((start/runtime.FPS, (start+frames)/runtime.FPS, sound))
+        start += frames
+    runtime.check_format(plan["format"], start/runtime.FPS)
     return data, timings
 
 
@@ -243,6 +247,6 @@ def verify(path, expected, cues, resolution):
     if not cues or abs(last-expected) > .042:
         raise ValueError("Captions do not reach the final frame")
     audio.execute(["ffmpeg", "-nostdin", "-v", "error", "-xerror", "-i", str(path),
-                   "-map", "0:v", "-map", "0:a", "-f", "null", "-"], path.parent)
+                   "-map", "0:v", "-map", "0:a", "-f", "null", "-"], path.parent, timeout=max(600, expected*2))
     return dict(width=v["width"], height=v["height"], duration=float(v["duration"]),
                 captions=len(cues), decoded=True)
