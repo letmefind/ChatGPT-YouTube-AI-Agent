@@ -1,8 +1,8 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "brief-to-cut",
-  "version": "0.4.0",
-  "description": "A ChatGPT skill for YouTube creators. Inspect reference clips, design original experiments, narrate and verify video cuts. Also works with Codex.",
+  "version": "0.5.0",
+  "description": "A ChatGPT skill for YouTube creators. Direct documentary and animated cuts, test experiments and edit scripts, motion, footage, music and narration. Also works with Codex.",
   "author": {
     "name": "letmefind"
   },
@@ -28,7 +28,7 @@
       "interface": {
         "displayName": "Brief to Cut",
         "shortDescription": "Plan YouTube videos in ChatGPT",
-        "longDescription": "Plan original YouTube videos from observed examples. Review evidence, try a local photo reconstruction experiment and export a narrated cut. Local rendering requires setup. Online services are optional. Upload requires separate approval.",
+        "longDescription": "Choose a creative brief or use automatic direction. Plan original stories, combine approved footage and animated evidence, then review the narrated video. Local rendering requires setup. Online services are optional. Upload requires separate approval.",
         "developerName": "letmefind",
         "category": "Productivity",
         "brandColor": "#D84720",
@@ -38,7 +38,7 @@
         "defaultPrompt": [
           "Inspect my reference clip. Preserve the viewer challenge, choose a distinct test and show me the actual result.",
           "Preview two English narrators for my Short, one American and one British, with soft music. Use local voices.",
-          "Read my retention export and suggest one edit to test."
+          "Ask me about the story, look and pace of my next video. Recommend the settings and save my choices."
         ]
       }
     }

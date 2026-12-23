@@ -198,6 +198,9 @@ class AgentTest(unittest.TestCase):
                              "ELEVENLABS_API_KEY": "test", "ELEVENLABS_VOICE_ID": "TestVoice"})
     @patch.object(online, "call")
     @unittest.skipUnless(shutil.which("ffmpeg") and shutil.which("ffprobe"), "FFmpeg missing")
+    @unittest.skipUnless(shutil.which("node") and
+                         (ROOT / "skills/brief-to-cut/scripts/node_modules/@napi-rs/canvas").exists(),
+                         "Run npm ci in skills/brief-to-cut/scripts for directed renders")
     def test_produce_with_simulated_services(self, call):
         self.sample["scenes"] = self.sample["scenes"][:1]
         answer = {"output": [{"content": [{"type": "output_text", "text": json.dumps(self.sample)}]}]}

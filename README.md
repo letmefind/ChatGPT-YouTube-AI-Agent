@@ -2,7 +2,17 @@
 
 **Brief to Cut is a ChatGPT skill for YouTube creators.** Turn a viewer’s question into an original script, a shot list and a narrated, captioned video you can review before publishing. Works with Codex, too.
 
-**[Download the plugin](https://github.com/letmefind/youtube-ai-agent/releases/download/v0.4.0/brief-to-cut.zip)** &nbsp; · &nbsp; [Download Voice Studio](https://github.com/letmefind/youtube-ai-agent/releases/download/v0.3.0/voice-studio.html) &nbsp; · &nbsp; [Hear the 25-second demo](https://github.com/letmefind/youtube-ai-agent/releases/download/v0.3.0/brief-to-cut-demo.mp4)
+**[Download the plugin](https://github.com/letmefind/youtube-ai-agent/releases/download/v0.5.0/brief-to-cut.zip)** &nbsp; · &nbsp; [Download Voice Studio](https://github.com/letmefind/youtube-ai-agent/releases/download/v0.3.0/voice-studio.html) &nbsp; · &nbsp; [Hear the 25-second demo](https://github.com/letmefind/youtube-ai-agent/releases/download/v0.3.0/brief-to-cut-demo.mp4)
+
+## Choose how your story moves
+
+**[Download the offline Director](https://github.com/letmefind/youtube-ai-agent/releases/download/v0.5.0/director.html)** · [Shot examples and setup](skills/brief-to-cut/references/direction.md)
+
+Start with one question. **Auto** picks the structure and style. **Ask me** invites your choices before the first draft. Preview the look and motion, copy a prompt for ChatGPT or export the six creative settings for another episode.
+
+> Make a 90-second English documentary. Follow a barrel of oil from a field to a port. Use approved archive footage, a map that traces the journey and a chart built from published numbers. Show what could change the forecast. Choose the rest automatically.
+
+The new renderer combines full-screen clips, stills, document highlights, moving routes and charts at 1080p. Add an original score that follows the cuts. It needs Node.js, the included npm lockfile, FFmpeg and your permitted media. An incomplete layout preview cannot go through the upload command. No footage is automatically licensed.
 
 ## Can you spot the animal in 784 shuffled tiles?
 
@@ -34,7 +44,7 @@ Generate new lines with local Kokoro or an optional paid voice provider. The mix
 
 ## Use it in ChatGPT
 
-1. Download [brief-to-cut.zip](https://github.com/letmefind/youtube-ai-agent/releases/download/v0.4.0/brief-to-cut.zip). Keep it zipped.
+1. Download [brief-to-cut.zip](https://github.com/letmefind/youtube-ai-agent/releases/download/v0.5.0/brief-to-cut.zip). Keep it zipped.
 2. On ChatGPT web, open **Plugins → Add ZIP file** if your account has that option. Choose the file and enable **Brief to Cut**.
 3. Try the question above or bring your own topic. Specify your audience, language and target length.
 

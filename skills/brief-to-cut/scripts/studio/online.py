@@ -10,7 +10,7 @@ from datetime import datetime, timedelta, timezone
 from html import unescape
 from urllib.parse import urlencode, urlsplit
 
-from .plan import SCHEMA, validate
+from .plan import SCHEMA, SHOT_RULES, api_schema, convert_api, validate
 
 
 class NoRedirect(urllib.request.HTTPRedirectHandler):
@@ -67,13 +67,16 @@ def openai(path, payload):
     return call("https://api.openai.com/v1/" + path, {"Authorization": f"Bearer {token}"}, payload)[0]
 
 
-def generate(request, model):
-    spec = dict(type="json_schema", name="storyboard", strict=True, schema=SCHEMA)
+def generate(request, model, directed=False):
+    if directed:
+        request += SHOT_RULES
+    spec = dict(type="json_schema", name="storyboard", strict=True, schema=api_schema() if directed else SCHEMA)
     data = openai("responses", dict(model=model, input=request, store=False, text={"format": spec}))
     for item in data.get("output", []):
         for chunk in item.get("content", []):
             if chunk.get("type") == "output_text":
-                plan = validate(json.loads(chunk["text"]))
+                raw = json.loads(chunk["text"])
+                plan = convert_api(raw) if directed else validate(raw)
                 supplied = set(re.findall(r'https://[^\s"<>\\]+', request))
                 if not set(plan["sources"]) <= supplied:
                     raise ValueError("Generated source missing from input. Review the brief.")
@@ -123,10 +126,15 @@ def illustrate(plan, folder, model):
     size = "1024x1536" if plan["format"] == "short" else "1536x1024"
     folder.mkdir(parents=True, exist_ok=True)
     for i, scene in enumerate(plan["scenes"], 1):
+        shot = scene.get("shot", {})
+        if shot.get("kind", "media") != "media" or "file" in shot:
+            continue
         output = folder / f"{i:02}.png"
         if output.exists():
             continue
-        prompt = ("Original editorial photography, clean natural light, teal and warm amber. "
+        from .director import ART
+        look = plan.get("direction", {}).get("look")
+        prompt = (ART.get(look, ART["cinematic"]) + " "
                   "Keep subject centered and lower third clear. No typography or logos. " + scene["visual"])
         data = openai("images/generations", dict(prompt=prompt, model=model, size=size, n=1))
         image = base64.b64decode(data["data"][0]["b64_json"], validate=True)
@@ -138,6 +146,8 @@ def illustrate(plan, folder, model):
 
 def review(folder, settings):
     from .plan import load
+    if (folder / "report.json").is_file() and load(folder / "report.json").get("visuals") == "layout preview only":
+        raise ValueError("A layout preview has missing media. Supply the shots and render again.")
     metadata = load(folder / "metadata.json")
     body = {"snippet": metadata, "status": settings}
     digest = hashlib.sha256(json.dumps(body, sort_keys=True).encode())

@@ -20,9 +20,12 @@ def timing(plan, cfg, assets, work):
         if cfg.engine != "none":
             sound, duration, marks = audio.record(cfg, text, work, i, assets)
             timings.append(marks)
-            length = duration + .32
+            pause = {"measured": .50, "balanced": .32, "brisk": .16}
+            length = duration + pause.get(plan.get("direction", {}).get("pace"), .32)
         else:
-            length = max(3.0, len(text.split()) / 2.45 + .4)
+            wpm = {"measured": 126, "balanced": 147, "brisk": 174}
+            rate = wpm.get(plan.get("direction", {}).get("pace"), 147)
+            length = max(3.0, len(text.split()) * 60 / rate + .4)
         # Whole video frames keep the scene boundaries and subtitle clock aligned.
         length = math.ceil(length * 24) / 24
         data.append((start, start + length, sound))
@@ -41,7 +44,7 @@ def phrases(tokens, language=None):
         choices = range(start + 1, stop + 1)
         # Keep punctuation attached, including the space before a French question mark.
         breaks = [i for i in choices if i == len(tokens) or tokens[i][0] not in ends + ",،"]
-        sentences = [i for i in breaks if tokens[i-1][-1] in ends]
+        sentences = [i for i in breaks if tokens[i-1][-1] in ends and tokens[i-1].count(".") < 2]
         if sentences:
             stop = sentences[0]
         elif stop < len(tokens):
@@ -61,7 +64,14 @@ def captions(plan, data, timings=()):
     for n, (scene, (a, b, _)) in enumerate(zip(plan["scenes"], data)):
         text = scene["narration"]
         tokens = text.split()
-        spans = list(phrases(tokens, plan.get("language")))
+        if scene.get("phrases"):
+            spans = []
+            j = 0
+            for phrase in scene["phrases"]:
+                i, j = j, j + len(phrase.split())
+                spans.append((i, j))
+        else:
+            spans = list(phrases(tokens, plan.get("language")))
         if timings:
             points, method = audio.boundaries(text, spans, timings[n])
             methods.append(method)
@@ -135,26 +145,11 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text"
     def box(x, y, width, height, tint, extra=""):
         shape(x, y, f"m 0 0 l {width} 0 {width} {height} 0 {height} 0 0", tint, extra)
 
-    def disc(x, y, r, tint):
-        k = round(.5523*r)
-        path = (f"m {r} 0 b {r+k} 0 {2*r} {r-k} {2*r} {r} "
-                f"b {2*r} {r+k} {r+k} {2*r} {r} {2*r} "
-                f"b {r-k} {2*r} 0 {r+k} 0 {r} b 0 {r-k} {r-k} 0 {r} 0")
-        shape(x-r, y-r, path, tint)
-
-    x, y = (360, 613) if tall else (938, 305)
     if not photo:
-        # A shifting set of eccentric concentric rings, with a moving satellite.
-        for j in range(9):
-            radius = 218 - 20*j
-            cx = x + round(j*8 * math.cos(index*1.6))
-            cy = y + round(j*8 * math.sin(index*1.6))
-            disc(cx, cy, radius, "698BFE" if j % 3 else "B4C7FF")
-            disc(cx, cy, radius-3, ink)
-        disc(cx, cy, 47, accent)
-        if not cover:
-            add(rf"\an7\pos({x-14},{y-230})\org({x},{y})\p1\c{color(paper)}"
-                + rf"\t(0,{int(duration*1000)},\frz-200)", "m 0 0 l 28 0 28 28 0 28 0 0", layer=1)
+        # Legacy animatics are unmistakable, including outside the review folder.
+        x, y = (360, 613) if tall else (938, 305)
+        label(x, y, "LAYOUT PREVIEW", 42, 470, accent)
+        label(x, y+64, "MEDIA MISSING", 27, 445, paper)
     if not cover:
         box(50, 61, 43, 9, accent)
         label(162, 65, f"{index:02} / {count:02}", 25, 120, paper)

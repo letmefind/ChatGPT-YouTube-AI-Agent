@@ -79,8 +79,8 @@ class Voice:
             raise ValueError("Unsupported voice age or gender")
         if self.accent and not re.fullmatch(r"[a-z][a-z -]{0,38}", self.accent):
             raise ValueError("Use an accent name in English, e.g. british")
-        if self.music not in ("glow", "off") or not -32 <= self.music_db <= -8:
-            raise ValueError("Profiles allow music off/glow and music_db from -32 to -8")
+        if self.music not in ("off", "glow", "score") or not -32 <= self.music_db <= -8:
+            raise ValueError("Profiles allow music off/glow/score and music_db from -32 to -8")
         if not .7 <= self.speed <= 1.2:
             raise ValueError("Choose speed between 0.7 and 1.2")
         if self.engine != "openai" and (self.emotion != "neutral" or self.style != "natural"):
@@ -121,10 +121,10 @@ def options(args, language=None):
             raise ValueError("Voice profile language must match the storyboard")
         data["language"] = language
     if args.music is not None:
-        data["music"] = "glow" if args.music == "glow" else "off"
+        data["music"] = args.music if args.music in ("glow", "score") else "off"
     cfg = Voice(**data).check()
     music = GLOW if cfg.music == "glow" else None
-    if args.music not in (None, "off", "glow"):
+    if args.music not in (None, "off", "glow", "score"):
         music = Path(args.music).resolve()
     if music and (music.suffix.lower() not in (".mp3", ".wav") or not music.is_file()):
         raise ValueError("Use --music glow, off, or a local MP3/WAV file")

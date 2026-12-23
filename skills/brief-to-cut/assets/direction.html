@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Director · Brief to Cut</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;background:#f6f5f0;color:#171c1b;font:16px/1.45 system-ui,sans-serif;max-width:1220px;padding:24px 4vw 50px}
+header,.row,.actions{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{border-bottom:1px solid #cacbc3;padding-bottom:18px}strong{font-size:20px;letter-spacing:-.7px}b{color:#be3d17}
+small,.eyebrow{font:600 12px/1.5 ui-monospace,monospace;letter-spacing:1px;text-transform:uppercase}
+h1{font-size:clamp(38px,4.7vw,68px);letter-spacing:-.065em;line-height:1.04;margin:32px 0 22px}
+main{display:grid;grid-template-columns:1.1fr 1fr;gap:4.5%;align-items:start}
+form,.controls{display:grid;gap:16px;grid-template-columns:1fr 1fr}form>*,.wide{grid-column:span 2}
+label{display:block;font-weight:600;font-size:14px}
+input,select,textarea,button{font:inherit;border:1px solid #bcbfb6;border-radius:9px;color:inherit;background:#fff;padding:12px}
+input,select,textarea{width:100%;margin-top:7px;min-width:0}select{font-weight:500;cursor:pointer}
+textarea{resize:vertical;font-weight:400}button{cursor:pointer;font-size:14px;font-weight:650}button[aria-pressed=true],button.primary{background:#152321;color:white;border-color:#152321}
+button:hover{box-shadow:0 0 0 2px #e99676}button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #db5325}
+aside{position:sticky;top:24px}.row+div{margin-top:12px}p{color:#4d5650;margin:6px 0 12px;font-size:14px}
+#sample{background:var(--bg);color:var(--ink);border-radius:16px;overflow:hidden;position:relative;display:grid;place-items:center;aspect-ratio:16/9}
+svg{display:block;width:100%;height:auto}.line{stroke:var(--key);stroke-dasharray:1;stroke-dashoffset:1;animation:draw var(--duration) var(--ease) infinite}
+@keyframes draw{0%,6%{stroke-dashoffset:1}78%,100%{stroke-dashoffset:0}}
+@media(prefers-reduced-motion:reduce){.line{animation:none;stroke-dashoffset:0}}
+.actions{justify-content:flex-start}.actions .primary{background:#bd3b14;border-color:#bd3b14}
+#brief{font-size:14px;min-height:180px;line-height:1.55}.choice{display:flex;gap:6px}.quiet{font-size:13px;font-weight:500;padding:7px 12px;background:transparent}
+#feedback{font-size:14px;min-height:25px}#hint{margin:8px 0 22px}
+@media(max-width:850px){main{display:block}aside{margin-top:24px;position:static}body{padding:18px}form,.controls{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}select{padding:10px 6px}label{font-size:13px}}
+</style>
+<header><strong><b>◩</b> Brief to Cut</strong><small>Director &nbsp;/&nbsp; Offline studio</small></header>
+<h1>Shape your next video.</h1>
+<main><form id="form">
+<div><div class="row"><div class="choice" role="group" aria-label="Direction mode"><button type="button" aria-pressed="true" id="auto">Auto</button><button type="button" aria-pressed="false" id="ask">Ask me</button></div><button class="quiet" type="reset">Reset</button></div>
+<p id="modeHelp">Choose only what matters. The director fills in the rest.</p></div>
+<label>Topic or viewer question<textarea id="topic" rows="2" placeholder="How can oil leave the Gulf without crossing Hormuz?"></textarea></label>
+<div class="controls">
+<label>Audience<input id="audience" placeholder="Curious beginners"></label>
+<label>Format<select id="format"><option value="wide">Wide · 16:9</option><option value="short">Short · 9:16</option></select></label>
+<label>Language<select id="language"><option>English</option><option>Español</option><option>Français</option><option>Deutsch</option><option>Português</option><option>Svenska</option><option>العربية</option><option>فارسی</option></select></label>
+<label>Length in seconds<input id="seconds" min="10" max="600" type="number" placeholder="Auto"></label>
+</div>
+<div class="controls" id="styles"></div>
+<label>Voice, music or other preferences<input id="notes" placeholder="US English, warm voice, subtle original score"></label>
+</form>
+<aside>
+<div class="row"><small>Look &amp; motion sample</small><button class="quiet" id="pause">Pause</button></div>
+<div id="sample">
+<svg viewBox="0 0 640 360" role="img" aria-label="Illustrative animated line on a chart. No real data.">
+<g stroke="currentColor" opacity=".17"><path d="M48 154H592 M48 215H592 M48 276H592"/></g>
+<text x="48" y="58" font-family="monospace" font-size="15" fill="var(--key)">01 / MOTION STUDY</text>
+<text id="preview" x="46" y="115" font-weight="800" font-size="46" fill="currentColor">Cinematic</text>
+<path class="line" d="M48 257L151 196L263 228L362 167L469 186L592 103" pathLength="1" stroke-width="7" stroke-linecap="round" fill="none"/>
+<text x="48" y="323" id="motion" fill="currentColor" font-family="monospace" font-size="15"></text>
+</svg></div>
+<p id="hint">Illustrative preview. Automatic choices resolve when you make the plan.</p>
+<label>Your ChatGPT brief<textarea id="brief" readonly></textarea></label>
+<div class="actions"><button id="copy" class="primary">Copy brief</button><button id="save">Save direction.json</button></div>
+<div id="feedback" aria-live="polite"></div>
+<p>Paste the brief into chat. The JSON saves the six creative controls for the CLI. Voice notes, format, duration and the question stay in your brief. No data leaves this page.</p>
+</aside></main>
+<script>
+'use strict';
+const opts=__OPTIONS__, questions=__QUESTIONS__;
+const el=id=>document.getElementById(id);
+let ask=false, playing=true;
+const caption={burn:'On screen + SRT',sidecar:'SRT only'};
+function title(v){return caption[v]||v[0].toUpperCase()+v.slice(1).replaceAll('-',' ')}
+for(const [key,items] of Object.entries(opts)){
+  const label=document.createElement('label'),select=document.createElement('select');
+  label.textContent=questions[key];select.id=key;
+  for(const name of ['auto',...items])select.add(new Option(title(name),name));
+  label.append(select);el('styles').append(label);
+}
+function profile(){return Object.fromEntries(Object.keys(opts).map(k=>[k,el(k).value]))}
+function refresh(){
+  const p=profile(),wide=el('format').value==='wide', sample=el('sample');
+  const look=p.look==='auto'?'cinematic':p.look, motion=p.animation==='auto'?'smooth':p.animation;
+  const [bg,ink,key]=({cinematic:['#071b21','#fff6df','#ffbc52'],print:['#f3ead4','#132124','#bf381c'],electric:['#130e42','#fbfaff','#d0ff4d']})[look];
+  for(const [k,v] of Object.entries({bg,ink,key,duration:({kinetic:'1.65s',smooth:'3.4s',restrained:'5s'})[motion],ease:motion==='kinetic'?'cubic-bezier(.15,.8,.29,1)':'ease-in-out'}))sample.style.setProperty('--'+k,v);
+  el('preview').setAttribute('font-family',look==='print'?'Georgia,serif':'Arial,sans-serif');
+  el('preview').textContent=title(look);el('motion').textContent=motion.toUpperCase()+'    /    SAMPLE DATA';
+  el('ask').setAttribute('aria-pressed',String(ask));el('auto').setAttribute('aria-pressed',String(!ask));
+  el('modeHelp').textContent=ask?'ChatGPT will ask about undecided creative choices before scripting.':'Choose only what matters. The director fills in the rest.';
+  el('seconds').max=wide?600:180;
+  const seconds=el('seconds').value,subject=el('topic').value.trim()||'[my topic]';
+  const picks=Object.entries(p).filter(([,v])=>v!=='auto').map(([k,v])=>k+' = '+v).join(', ');
+  el('brief').value=['Create a '+(seconds?seconds+'-second ':'')+(wide?'16:9 YouTube video':'9:16 YouTube Short')+' in '+el('language').value+' for '+(el('audience').value||'curious beginners')+' about '+subject+'.',
+    picks?'Keep these settings. '+picks+'.':'',el('notes').value,
+    ask?'Ask me about the remaining creative choices together, with recommendations. Wait for my reply before writing.':'Choose remaining creative settings automatically. Continue through review without routine questions.',
+    'Use a concrete opening and a visual change for each idea. Verify facts and media rights. Use approved clips, animated evidence and voice where available. Flag missing sources or media. No paid services or publishing without approval.'].filter(Boolean).join('\n');
+  el('feedback').textContent='';
+}
+el('auto').onclick=()=>{ask=false;refresh()};el('ask').onclick=()=>{ask=true;refresh()};
+el('form').oninput=refresh;el('form').onreset=()=>{ask=false;queueMicrotask(refresh)};
+el('form').onsubmit=e=>e.preventDefault();
+el('pause').onclick=()=>{playing=!playing;document.querySelector('.line').style.animationPlayState=playing?'running':'paused';el('pause').textContent=playing?'Pause':'Play'};
+el('copy').onclick=async()=>{
+  if(!el('form').reportValidity())return;
+  try{await navigator.clipboard.writeText(el('brief').value);el('feedback').textContent='Copied. Paste into ChatGPT.'}
+  catch{el('brief').select();el('feedback').textContent='Selected. Press Ctrl+C or ⌘C to copy.'}
+};
+el('save').onclick=()=>{
+  const link=document.createElement('a');
+  link.href=URL.createObjectURL(new Blob([JSON.stringify(profile(),null,2)],{type:'application/json'}));
+  link.download='direction.json';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),3000);
+};
+refresh();
+</script></html>

@@ -5,7 +5,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from . import audio, editor, models, online, plan, reference, sampler, voice
+from . import audio, director, editor, models, online, plan, reference, sampler, voice
 from .bundle import build
 
 IMAGE_MODEL = "gpt-image-2.5-sunburst"
@@ -35,8 +35,11 @@ def parser():
         group.add_argument("--style", choices=list(voice.STYLES), help="OpenAI delivery instructions")
         group.add_argument("--emotion", choices=voice.EMOTIONS, help="OpenAI delivery instructions")
         group.add_argument("--speed", type=float, help="Speech rate, 0.7–1.2")
-        group.add_argument("--music", help="glow, off or a local MP3/WAV path")
+        group.add_argument("--music", help="score (directed cuts), glow, off or a local MP3/WAV path")
         group.add_argument("--music-db", type=float, help="Music trim from -32 to -8 dB, default -17")
+
+    p = command("direct", "Create the offline creative direction picker")
+    p.add_argument("--out", type=Path, default=Path("runs/director.html"))
 
     p = command("pitch", "Compare original pitches against observed reference moments")
     p.add_argument("brief", type=Path)
@@ -76,6 +79,7 @@ def parser():
         p = command(name, "Build a review folder from " + ("the sample" if name == "demo" else "a plan"))
         if name == "build":
             p.add_argument("plan", type=Path)
+            director.arguments(p, writing=False)
             p.add_argument("--reference", type=Path, help="Require a recorded experiment and scene evidence")
         p.add_argument("--out", type=Path, default=Path("runs") / name)
         p.add_argument("--assets", type=Path, help="Local 01.jpg, 02.png, 01.wav, ...")
@@ -84,6 +88,7 @@ def parser():
 
     p = command("produce", "Create a paid API storyboard and render a review copy without uploading")
     p.add_argument("topic")
+    director.arguments(p)
     studio(p)
     p.add_argument("--format", choices=["short", "wide"], default="short")
     p.add_argument("--notes", type=Path)
@@ -91,11 +96,13 @@ def parser():
     p.add_argument("--model", default="gpt-5-mini")
     p.add_argument("--research", action="store_true", help="Send recent public YouTube titles to OpenAI")
     p.add_argument("--region", default="US")
+    p.add_argument("--assets", type=Path, help="Local numbered clips or approved stills")
     p.add_argument("--images", action="store_true", help="Generate one paid illustration per shot")
     p.add_argument("--image-model", default=IMAGE_MODEL)
 
     p = command("draft", "Write a ChatGPT prompt or request a storyboard from OpenAI")
     p.add_argument("topic")
+    director.arguments(p)
     language(p)
     p.add_argument("--format", choices=["short", "wide"], default="short")
     p.add_argument("--notes", type=Path, help="Your approved facts, URLs and voice profile")
@@ -147,16 +154,24 @@ def parser():
 def produce(a):
     if reference.looks_like_link(a.topic):
         raise ValueError("Inspect the clip first. Use pitch and the selected experiment or recorded build.")
+    if a.assets and a.images:
+        raise ValueError("Choose local --assets or generated --images")
     cfg, music = voice.options(a)
+    direction = director.settings(a, a.topic, a.format)
     if cfg.engine == "files":
         raise ValueError("Choose build for recorded audio")
-    cfg = voice.resolve(cfg)
+    if a.assets or a.images:
+        from . import cut
+        cut.preflight()
+        if a.assets and not a.assets.is_dir():
+            raise ValueError("Provide a local assets directory")
+        cfg = voice.resolve(cfg)
+        audio.preflight(cfg, music)
     a.lang = cfg.language
-    audio.preflight(cfg, music)
     online.secret("OPENAI_API_KEY")
     notes = a.notes.read_text(encoding="utf-8") if a.notes else ""
     a.out.mkdir(exist_ok=False, parents=True)
-    request = plan.prompt(a.topic, a.lang, a.format, notes)
+    request = plan.prompt(a.topic, a.lang, a.format, notes) + "\n" + director.instructions(direction)
     titles = []
     if a.research:
         research = online.discover(a.topic, 7, a.region.upper(), a.lang, 10)
@@ -169,19 +184,25 @@ def produce(a):
                     "These titles are leads. No video has been inspected. Never claim a clip was viewed "
                     "or a test was run. Do not invent a model response or an experimental result.\n"
                     + json.dumps(titles))
-    result = online.generate(request, a.model)
+    result = online.generate(request, a.model, directed=True)
     if result["language"] != a.lang or result["format"] != a.format:
         raise ValueError("Unexpected storyboard language or format")
     if editor.words(result["title"]) in [editor.words(t) for t in titles]:
         raise ValueError("A source title was repeated. Revise your brief.")
+    result["direction"] = direction
     plan.dump(a.out / "plan.json", result)
-    assets = a.out / "art" if a.images else None
+    assets = a.out / "art" if a.images else a.assets
+    if not assets:
+        return dict(plan=str(a.out / "plan.json"), rendered=False,
+                    next_step="Supply approved media with build --assets. Speech was not requested from a provider.")
     if a.images:
         online.illustrate(result, assets, a.image_model)
     return build(result, a.out / "review", True, assets=assets, cfg=cfg, music=music)
 
 
 def run(a):
+    if a.action == "direct":
+        return director.studio(a.out)
     if a.action == "pitch":
         return reference.read(a.brief)
     if a.action in ("setup-vision", "experiment"):
@@ -208,6 +229,8 @@ def run(a):
         cfg = voice.resolve(cfg)
         data = data or plan.validate(plan.load(editor.example(cfg.language)))
         if a.action == "preview":
+            if cfg.music == "score":
+                raise ValueError("Use score on a full directed cut. Preview voices with --music off.")
             line = a.text if a.text is not None else " ".join(
                 s["narration"] for s in data["scenes"][:2])[:500]
             return audio.preview(cfg, line, music, a.out)
@@ -216,6 +239,13 @@ def run(a):
         if getattr(a, "reference", None):
             decision = reference.select(a.reference, "recorded")
             reference.check_recording(decision, data, assets)
+        if a.action == "build" and not decision:
+            from .cut import CLIPS, STILLS
+            has_visuals = assets and any(f.suffix.lower() in CLIPS + STILLS
+                                         for f in assets.glob("[0-9][0-9].*"))
+            if (a.mode or a.direction or any(getattr(a, k, None) for k in director.OPTIONS)
+                    or "direction" in data or any("shot" in s for s in data["scenes"]) or has_visuals):
+                data["direction"] = director.settings(a, data["title"], data["format"], data.get("direction"))
         if a.action == "demo" and assets is None and cfg.engine != "files":
             assets = editor.DEMO_ART
         return build(data, a.out, a.render, assets=assets, cfg=cfg, music=music, decision=decision)
@@ -223,7 +253,8 @@ def run(a):
         if a.out.exists():
             raise ValueError("Choose a new --out file")
         notes = a.notes.read_text(encoding="utf-8") if a.notes else ""
-        request = plan.prompt(a.topic, a.lang, a.format, notes)
+        direction = director.settings(a, a.topic, a.format)
+        request = plan.prompt(a.topic, a.lang, a.format, notes) + "\n" + director.instructions(direction)
         if a.reference:
             decision = reference.select(a.reference, "recorded")
             request += ("\nUse the selected title exactly. Preserve the observed challenge. "
@@ -232,12 +263,14 @@ def run(a):
         elif reference.looks_like_link(a.topic):
             raise ValueError("Inspect the video and supply --reference before drafting from a link")
         if a.ai:
-            result = online.generate(request, a.model)
+            result = online.generate(request, a.model, directed=not a.reference)
             if result["language"] != a.lang or result["format"] != a.format:
                 raise ValueError("Unexpected storyboard language or format")
+            if not a.reference:
+                result["direction"] = direction
             content = json.dumps(result, indent=2, ensure_ascii=False)
         else:
-            content = plan.handoff(request, a.lang)
+            content = plan.handoff(request, a.lang, None if a.reference else direction)
         a.out.parent.mkdir(parents=True, exist_ok=True)
         with a.out.open("x", encoding="utf-8") as file:
             file.write(content + "\n")

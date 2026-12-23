@@ -3,7 +3,7 @@ from shutil import copyfile
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from . import audio, media, voice as speech
+from . import audio, media, cut, director, voice as speech
 from .review import dashboard
 from .editor import LANGUAGES, DEMO_ART, chapters, hook, pairing, stamp
 from .plan import dump, validate
@@ -16,7 +16,19 @@ def build(plan, output, render=False, voice="none", assets=None, *, cfg=None, mu
     voice = cfg.engine
     if not render and (voice != "none" or music):
         raise ValueError("Use --render for media")
+    directed = "direction" in plan or any("shot" in scene for scene in plan["scenes"])
+    if directed:
+        if experiment or decision:
+            raise ValueError("Keep recorded experiment evidence in its dedicated renderer")
+        direction = director.defaults(plan["title"], plan["format"],
+                                      {k:v for k,v in plan.get("direction", {}).items() if v != "auto"})
+        plan = dict(plan, direction=direction)
+    if cfg.music == "score" and (not directed or not render):
+        raise ValueError("Use score with a directed render")
     if render:
+        if directed:
+            shots = cut.resolve(plan, assets)
+            cut.preflight()
         audio.preflight(cfg, music)
     if voice == "files" and assets is None:
         raise ValueError("--voice files requires --assets with numbered WAV files")
@@ -49,8 +61,16 @@ def build(plan, output, render=False, voice="none", assets=None, *, cfg=None, mu
             trial = load(experiment / "trial.json")
             report["experiment"] = dict(guesses=trial["guesses"], correct=trial["correct"],
                                         total=trial["side"]**2, evidence="trial.json")
-        if render and not experiment:
-            report["visuals"] = "illustrated" if assets else "layout preview only"
+        if directed:
+            dump(stage / "direction.json", direction)
+            report["direction"] = direction
+        if render and directed:
+            report["visuals"] = "directed"
+            report.update(cut.report(shots, data))
+        elif render and not experiment:
+            complete = assets and all(any((assets / f"{i:02}{ext}").is_file() for ext in cut.STILLS)
+                                      for i in range(1, len(scenes)+1))
+            report["visuals"] = "illustrated" if complete else "layout preview only"
         description = "\n\n".join(x for x in (plan["description"], "\n".join(marks),
                                                "\n".join(plan["sources"])) if x)
         if voice != "none":
@@ -78,11 +98,13 @@ def build(plan, output, render=False, voice="none", assets=None, *, cfg=None, mu
         if experiment:
             from .experiment import render as render_experiment
             render_experiment(experiment, stage, data, lines, cfg, music)
+        elif render and directed:
+            cut.render(stage, work, plan, shots, data, lines, cfg, music)
         elif render:
             media.render(plan, stage, data, lines, assets, work, cfg, music)
         if render:
             report["verification"] = media.verify(stage / "video.mp4", data[-1][1], lines,
-                                                  (1080, 1920) if experiment else media.dimensions(plan))
+                                                  (1080, 1920) if experiment else cut.dimensions(plan) if directed else media.dimensions(plan))
             dump(stage / "report.json", report)
         stage.rename(folder)
     return dict(review=str(folder / "index.html"), duration=report["duration"], rendered=render, voice=voice)

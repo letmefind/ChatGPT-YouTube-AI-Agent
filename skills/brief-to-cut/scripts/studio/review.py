@@ -46,6 +46,8 @@ def dashboard(plan, report, video, text, illustrated=False):
     if "experiment" in report:
         files += [("trial.json", "experiment"), ("scrambled.png", "input_frame"),
                   ("recovered.png", "output_frame"), ("original.png", "control")]
+    if "direction" in report:
+        files += [("direction.json", "direction")]
     if "selection" in report:
         files += [("selection.json", "selection")]
     downloads = "".join(f'<a href="{name}" download>{t.get(key,key.title().replace("_", " "))}</a>' for name, key in files)
@@ -59,6 +61,8 @@ def dashboard(plan, report, video, text, illustrated=False):
     if "experiment" in report:
         e = report["experiment"]
         detail = f'{e["correct"]} / {e["total"]} tiles in the correct position'
+    elif "direction" in report:
+        detail = " · ".join(escape(v.title()) for v in report["direction"].values())
     elif report.get("visuals") == "layout preview only":
         detail = "Layout preview · No scene images supplied"
     return TEMPLATE.substitute(

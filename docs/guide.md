@@ -6,6 +6,8 @@
 
 To work from an existing clip, [inspect it and run a visual experiment](experiment.md). The optional photo experiment needs extra packages.
 
+[Director](../skills/brief-to-cut/references/direction.md) covers automatic and guided writing, the creative picker, full-screen clips, chart and map animation, subtitle options and the local score. For directed renders install Node.js 20+ and run `npm ci --prefix skills/brief-to-cut/scripts` from the repository root.
+
 ## Local setup
 
 Run these commands in the repository with Python 3.10 or later. No Python dependencies are required. On Windows, substitute `py -3` for `python3`.
@@ -31,7 +33,7 @@ The sample includes five original illustrations. Open `index.html` in the output
 
 ## ChatGPT and Codex
 
-Use the [published plugin ZIP](https://github.com/letmefind/youtube-ai-agent/releases/download/v0.4.0/brief-to-cut.zip), or build it with `python3 tools/package.py`. In ChatGPT on the web, choose **Plugins → Add ZIP file** if available and select `brief-to-cut.zip`. Account and runtime support vary. See [OpenAI's plugin guide](https://help.openai.com/en/articles/20001256-plugins-in-chatgpt).
+Use the [published plugin ZIP](https://github.com/letmefind/youtube-ai-agent/releases/download/v0.5.0/brief-to-cut.zip), or build it with `python3 tools/package.py`. In ChatGPT on the web, choose **Plugins → Add ZIP file** if available and select `brief-to-cut.zip`. Account and runtime support vary. See [OpenAI's plugin guide](https://help.openai.com/en/articles/20001256-plugins-in-chatgpt).
 
 In Codex, copy the folder `skills/brief-to-cut` into `.agents/skills/` in your project and mention `$brief-to-cut`. The skill includes its own Python entry point and references. When working directly inside that folder use `python3 scripts/agent.py` in place of `python3 agent.py`.
 
@@ -48,7 +50,7 @@ python3 agent.py draft "Why does my call freeze?" --out runs/brief.md
 Paste the generated brief into ChatGPT. Save just the returned JSON as `runs/plan.json`. To produce a local cut, run the following command.
 
 ~~~sh
-python3 agent.py build runs/plan.json --render --out runs/cut-1
+python3 agent.py build runs/plan.json --assets runs/media --render --out runs/cut-1
 ~~~
 
 Omit `--render` to review the plan with Python alone. Add `--lang fr` or `--format wide` to `draft` for French or landscape output. Use `--notes voice.local.md` for audience, phrasing, facts, sources and topics to avoid. Only include material you can share with your chosen model.
@@ -61,7 +63,7 @@ Omit `--render` to review the plan with Python alone. Add `--lang fr` or `--form
 | --- | --- | --- |
 | `discover` or `produce --research` | `YOUTUBE_API_KEY` | Search query, region, language and time window to YouTube Data API v3 |
 | `draft --ai` or `produce` | `OPENAI_API_KEY` | Topic, notes, any selected reference and observations, and optionally recent public titles to the Responses API |
-| `illustrate` or `produce --images` | `OPENAI_API_KEY` | One visual prompt per scene to the image API |
+| `illustrate` or `produce --images` | `OPENAI_API_KEY` | One visual prompt per missing media scene to the image API |
 | `--voice openai` | `OPENAI_API_KEY` | Preview text or scene narration, speaker, speed and directions to OpenAI |
 | `--voice elevenlabs` | `ELEVENLABS_API_KEY` plus voice ID or filters | Filters for account voice queries, narration, speed, language and speaker for synthesis |
 | `setup-vision` | Optional local setup | Requests classifier weights, class names and the example photograph from GitHub and Wikimedia |
@@ -75,7 +77,7 @@ python3 agent.py produce "home Wi-Fi" --research --region US --images --voice el
 
 Open `runs/pilot/review/index.html`. The second command finds recent titles, asks for a distinct angle, validates the storyboard, rejects exact normalized title matches, generates stills and narration, and renders an MP4. It has no upload step. Review for originality, rights, accuracy, voice pronunciation and visual fit. Title comparison cannot detect all copying. Search results are ordered by views within a date window, without measuring growth velocity.
 
-Omit `--research` to work from your own topic. Omit `--images` for geometric motion graphics. Omit `--voice` for silence. Use `--model` and `--image-model` to select compatible models available to your API project. The render combines typography with motion graphics or still images.
+Omit `--research` to work from your own topic. Use `--assets runs/media` for approved numbered media. Without files or generated illustrations the production command preserves the plan and identifies the need for media. Omit `--voice` for silence. Use `--model` and `--image-model` to select compatible models available to your API project. The render combines typography with motion graphics or still images.
 
 ### Control costs and edit individual shots
 

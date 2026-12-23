@@ -14,9 +14,23 @@ Choose one operation from
 For a full episode, follow the production path below. The creator can work entirely
 in chat for creative tasks. No API key is needed to write a plan in chat.
 
+## Direction
+
+For any new episode, use [creative direction and shot instructions](references/direction.md).
+Default to Auto. Keep explicit choices, infer the rest, and continue through review.
+In Ask me mode, group the unresolved choices into one short message with recommendations,
+then wait for the user. Reuse a direction file if supplied. Keep the requested output language.
+Offer `python3 scripts/agent.py direct --out NEW.html` for the offline visual picker.
+
+Source footage and images with available tools when needed. Inspect actual frames, check reuse
+terms, record provenance and distinguish archive, illustration and current evidence. Build a
+typed shot plan with motion, sources and specific files. Rewatch rendered samples and revise
+before delivery. Never present layout previews as finished work. If the media cannot be
+obtained, describe the exact gaps and keep the usable plan.
+
 ## Reference videos and experiments
 
-For an example video, a trend-based remake, or a request to test an AI capability,
+For a reference experiment, a trend-based test or a request to test an AI capability,
 follow [the experiment procedure](references/experiments.md) before scripting.
 Inspect the actual clip. Preserve the viewer question, the kind of test and any
 explicit model requirement. Pick a distinct experiment with visible proof. Never
@@ -44,11 +58,11 @@ Use the local photo experiment only when its subject and method fit the request.
    Keep the target language consistent across spoken text, headings and metadata. Adapt phrasing
    and examples to the audience. Use format short/wide, 1–40 scenes, unique narration of 1–40 words per
    scene, headings up to 55 characters, one specific visual direction per scene and HTTPS
-   source links. For Shorts aim for 60–110 words across 4–6 scenes unless directed otherwise.
+   source links. For Shorts aim for 65–105 words across 6–10 shots unless directed otherwise.
 5. Where execution is available, run `python3 scripts/agent.py build PLAN --out NEW_FOLDER`
    using the script path relative to this skill and absolute paths for user files.
    Add `--render` when the creator wants a video and FFmpeg with libass is installed.
-   Use numbered approved images and recordings with `--assets DIR --voice files`.
+   For directed cuts install the locked Node dependencies first. Use approved clips or images with `--assets DIR`, and `--voice files` for numbered WAV recordings.
    Without images, label generic graphics as a layout preview. They cannot prove an experiment. For narration or music, use Voice Studio below.
    If execution is unavailable, provide the JSON and commands. Never claim a render or
    measurement you did not perform.
@@ -72,7 +86,7 @@ Use the local photo experiment only when its subject and method fit the request.
   with the chosen controls. Offer `preview.wav` and save the adjacent `voice.json`.
   Use `--profile PATH_TO_VOICE_JSON` with `build PLAN --render` to reuse it, or use
   voice flags directly for a requested full render. Add `--music glow` for a light
-  instrumental or `--music PATH` for a permitted WAV or MP3. Respect requests for silence.
+  instrumental, `--music score` for a shot-timed original bed on directed cuts with NumPy, or `--music PATH` for a permitted WAV or MP3. Respect requests for silence.
 - For expressive direction use `--voice openai` with style and emotion. For an
   ElevenLabs catalog query, use `voices --voice elevenlabs` only when requested.
   Both cloud engines need explicit authorization for each scope of usage. Never treat a
