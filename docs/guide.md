@@ -2,6 +2,8 @@
 
 [Brief to Cut](../README.md) · [Creator playbook](../skills/brief-to-cut/references/playbook.md) · [Language examples](languages.md)
 
+[Run a series and automate YouTube uploads](../skills/brief-to-cut/references/channel.md) with a private practice Short, independent build times and channel verification.
+
 [Voice Studio](voice.md) covers the offline picker, cloud providers, reusable profiles, audio timing and music.
 
 To work from an existing clip, [inspect it and run a visual experiment](experiment.md). The optional photo experiment needs extra packages.
@@ -33,7 +35,7 @@ The sample includes five original illustrations. Open `index.html` in the output
 
 ## ChatGPT and Codex
 
-Use the [published plugin ZIP](https://github.com/letmefind/ChatGPT-YouTube-AI-Agent/releases/download/v0.6.0/brief-to-cut.zip), or build it with `python3 tools/package.py`. In ChatGPT on the web, choose **Plugins → Add ZIP file** if available and select `brief-to-cut.zip`. Account and runtime support vary. See [OpenAI's plugin guide](https://help.openai.com/en/articles/20001256-plugins-in-chatgpt).
+Use the [published plugin ZIP](https://github.com/letmefind/ChatGPT-YouTube-AI-Agent/releases/download/v0.7.0/brief-to-cut.zip), or build it with `python3 tools/package.py`. In ChatGPT on the web, choose **Plugins → Add ZIP file** if available and select `brief-to-cut.zip`. Account and runtime support vary. See [OpenAI's plugin guide](https://help.openai.com/en/articles/20001256-plugins-in-chatgpt).
 
 In Codex, copy the folder `skills/brief-to-cut` into `.agents/skills/` in your project and mention `$brief-to-cut`. The skill includes its own Python entry point and references. When working directly inside that folder use `python3 scripts/agent.py` in place of `python3 agent.py`.
 
@@ -61,7 +63,7 @@ Set a [runtime](../skills/brief-to-cut/references/direction.md#requested-runtime
 
 ## From brief to review in one command
 
-**These commands can incur charges.** Start with a low provider spending limit. The CLI reads credentials from environment variables only. Never put them in the repository, a prompt, or an issue. Set only those required for the options you use.
+**These commands can incur charges.** Start with a low provider spending limit. The one-off commands below use environment variables. The optional channel connector saves a Google refresh token in your home directory. Keep credentials out of the repository, prompts and issues. Configure only the services you use.
 
 | Operation | Configuration | Data sent |
 | --- | --- | --- |
@@ -72,7 +74,9 @@ Set a [runtime](../skills/brief-to-cut/references/direction.md#requested-runtime
 | `--voice elevenlabs` | `ELEVENLABS_API_KEY` plus voice ID or filters | Filters for account voice queries, narration, speed, language and speaker for synthesis |
 | `setup-vision` | Optional local setup | Requests classifier weights, class names and the example photograph from GitHub and Wikimedia |
 | `setup-kokoro` | Optional local setup | Requests two model files from GitHub without sending narration |
-| Confirmed `upload` only | `YOUTUBE_OAUTH_TOKEN` | Reviewed MP4, metadata and audience settings to YouTube |
+| `channel tick` or `watch` with `--paid-draft` or `--paid-images` | `OPENAI_API_KEY` | Brief and notes for missing plans or visual prompts for missing illustrations to OpenAI |
+| `channel connect` and approved `--upload` | Desktop OAuth client and local refresh token | Consent, channel lookup and token refresh with Google. Approved MP4, metadata and schedule to YouTube |
+| Confirmed one-off `upload` | `YOUTUBE_OAUTH_TOKEN` | Reviewed MP4, metadata and audience settings to YouTube |
 
 ~~~sh
 python3 agent.py discover "home Wi-Fi" --days 7 --region US
@@ -94,7 +98,7 @@ python3 agent.py build runs/wide.json --assets runs/art --voice files --render -
 - Put approved `01.png`, `02.jpg`, etc. in the assets folder. Pictures are center-cropped. The illustration command skips existing numbered PNGs. Use a fresh folder for a different plan.
 - For `--voice files`, supply one `01.wav`, `02.wav`, etc. per scene. Without recordings choose `--voice espeak` (requires `espeak-ng`) or `--voice say` (macOS, English Samantha). Use voices licensed for your intended distribution.
 - `produce` saves `plan.json` before media generation. If a later stage fails, reuse that plan with `illustrate` or `build`. A retry of cloud narration can bill again.
-- For scheduled drafts, run `produce` from your own scheduler with a unique dated `--out` path. For example, a daily shell task can pass `--out "runs/$(date +%F)"`. Configure its working directory and environment explicitly. This project installs no background jobs.
+- For a series, use the [channel planner](../skills/brief-to-cut/references/channel.md#3-choose-dates-and-times) and separate build and upload workers. The project installs no background jobs.
 
 ## Editorial tools
 
@@ -117,7 +121,9 @@ python3 agent.py rank runs/observations.json
 
 ## Upload only after review
 
-Uploading is optional. You can always use YouTube Studio manually. Verify the destination account yourself. For API uploads use a short-lived access token authorized for [YouTube upload](https://developers.google.com/youtube/v3/guides/authentication) on that account. A search API key cannot upload.
+**For automatic uploads**, follow the [channel connection and private rehearsal](../skills/brief-to-cut/references/channel.md#5-connect-your-youtube-channel). The channel worker uses browser consent, checks the channel ID and refreshes access for approved jobs. Stop the workers and run `python3 agent.py channel disconnect` to remove local access and pending approvals.
+
+**For a one-off upload**, you can always use YouTube Studio manually. Verify the destination account yourself. For the standalone `upload` command use a short-lived access token authorized for [YouTube upload](https://developers.google.com/youtube/v3/guides/authentication) on that account. A search API key cannot upload.
 
 ~~~sh
 python3 agent.py upload runs/first --privacy private --kids no --synthetic no
@@ -125,18 +131,18 @@ python3 agent.py upload runs/first --privacy private --kids no --synthetic no
 
 Choose the correct audience and [synthetic media disclosure](https://support.google.com/youtube/answer/14328491) for your video. This example only previews a private upload locally. Read the metadata, watch the full render, and check the chosen account. To submit, repeat the same command with `--approve REVIEW_ID` using the returned ID. Changing the video, metadata or settings invalidates it. The ID detects changes. OAuth authenticates the upload.
 
-Only the video and metadata are sent. Set a custom thumbnail or separate caption track in Studio. The uploader suppresses subscriber notifications, defaults to private and never retries automatically. A lock blocks duplicate submissions from that directory. If a transfer fails, verify Studio before manually clearing `upload.lock`. Some [unverified API projects](https://developers.google.com/youtube/v3/docs/videos/insert) are restricted to private uploads.
+Only the video and metadata are sent. Set a custom thumbnail or separate caption track in Studio. The uploader suppresses subscriber notifications, defaults to private and never retries automatically. A lock blocks duplicate submissions from that directory. If a transfer fails, verify Studio before manually clearing `upload.lock`. Check [API access](https://developers.google.com/youtube/v3/docs/videos/insert) and confirm visibility in Studio.
 
 ## Privacy and development
 
-This independent project uses YouTube API Services only for requested online actions. Review the [YouTube Terms](https://www.youtube.com/t/terms), [Google privacy policy](https://policies.google.com/privacy) and [API policies](https://developers.google.com/youtube/terms/developer-policies). Public discovery results go to standard output. Research mode saves the discovery records to discovery.json and forwards only the titles from those results to OpenAI. These are leads. Inspect footage separately before describing any demonstration. Local builds stay in the selected folders. Cloud operations send the data shown in the table above. Delete local outputs to remove them. Revoke Google authorization at [Google account permissions](https://myaccount.google.com/permissions). No project analytics or tracking.
+This independent project uses YouTube API Services only for requested online actions. Review the [YouTube Terms](https://www.youtube.com/t/terms), [Google privacy policy](https://policies.google.com/privacy) and [API policies](https://developers.google.com/youtube/terms/developer-policies). Public discovery results go to standard output. Research mode saves the discovery records to discovery.json and forwards only the titles from those results to OpenAI. These are leads. Inspect footage separately before describing any demonstration. Local builds stay in the selected folders. The optional channel connector stores the refresh token and OAuth client in plaintext under `~/.brief-to-cut/youtube.json`, with local approval files under `~/.brief-to-cut/approved`. Keep that folder private. Cloud operations send the data shown in the table above. Delete local outputs to remove them. Revoke Google authorization at [Google account permissions](https://myaccount.google.com/permissions). No project analytics or tracking.
 
 ~~~sh
 python3 -m unittest discover -s tests -v
 python3 tools/package.py
 ~~~
 
-Tests use fixtures and simulated network responses. The render test runs when FFmpeg is installed. Contributions should include a reproducible test and omit keys, private footage and real audience exports.
+Tests use fixtures and simulated network responses. Install `google-auth-oauthlib==1.6.0` to include the desktop login test. The render test runs when FFmpeg is installed. Contributions should include a reproducible test and omit keys, private footage and real audience exports.
 
 ## Credits
 

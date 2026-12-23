@@ -1,8 +1,8 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "brief-to-cut",
-  "version": "0.6.0",
-  "description": "A ChatGPT skill for YouTube creators. Direct documentary and animated cuts, test experiments and edit scripts, motion, footage, music and narration. Also works with Codex.",
+  "version": "0.7.0",
+  "description": "A ChatGPT skill for YouTube creators. Plan episodes and Shorts, render narrated videos and schedule reviewed YouTube uploads. Also works with Codex.",
   "author": {
     "name": "letmefind"
   },
@@ -21,14 +21,16 @@
     "creator-tools",
     "voiceover",
     "text-to-speech",
-    "kokoro"
+    "kokoro",
+    "youtube-upload",
+    "scheduling"
   ],
   "extensions": {
     "com.openai": {
       "interface": {
         "displayName": "Brief to Cut",
         "shortDescription": "Plan YouTube videos in ChatGPT",
-        "longDescription": "Choose a creative brief or use automatic direction. Plan original stories, combine approved footage and animated evidence, then review the narrated video. Local rendering requires setup. Online services are optional. Upload requires separate approval.",
+        "longDescription": "Choose a creative brief or use automatic direction. Plan original stories, combine approved footage and animated evidence, then review the narrated video. Set build, upload and public release times for each episode or Short. Local rendering requires setup. YouTube uploads require approval for each video.",
         "developerName": "letmefind",
         "category": "Productivity",
         "brandColor": "#D84720",
@@ -38,7 +40,7 @@
         "defaultPrompt": [
           "Inspect my reference clip. Preserve the viewer challenge, choose a distinct test and show me the actual result.",
           "Preview two English narrators for my Short, one American and one British, with soft music. Use local voices.",
-          "Ask me about the story, look and pace of my next video. Recommend the settings and save my choices."
+          "Plan one 8-minute episode and three distinct Shorts every three days. Let me choose production, upload and release times."
         ]
       }
     }

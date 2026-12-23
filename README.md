@@ -1,114 +1,110 @@
-![Brief to Cut — A ChatGPT skill for YouTube creators. A lighthouse stands against a rising moon.](docs/header.png)
+![Brief to Cut for ChatGPT. A lighthouse stands against a rising moon.](docs/header.png)
 
-**Brief to Cut is a ChatGPT skill for YouTube creators.** Turn a viewer’s question into an original script, a shot list and a narrated, captioned video you can review before publishing. Works with Codex, too.
+# ChatGPT YouTube AI Agent
 
-**[Download the plugin](https://github.com/letmefind/ChatGPT-YouTube-AI-Agent/releases/download/v0.6.0/brief-to-cut.zip)** &nbsp; · &nbsp; [Download Voice Studio](https://github.com/letmefind/ChatGPT-YouTube-AI-Agent/releases/download/v0.6.0/voice-studio.html) &nbsp; · &nbsp; [Hear the 25-second demo](https://github.com/letmefind/ChatGPT-YouTube-AI-Agent/releases/download/v0.3.0/brief-to-cut-demo.mp4)
+**Brief to Cut** turns a question into a script, a shot list and a video you can review. Plan an entire series in ChatGPT or Codex. A local worker can render episodes and Shorts, upload approved cuts to your YouTube channel and schedule their release.
 
-## Choose how your story moves
+**[Download the ChatGPT plugin](https://github.com/letmefind/ChatGPT-YouTube-AI-Agent/releases/download/v0.7.0/brief-to-cut.zip)** &nbsp; · &nbsp; **[Get the channel planner](https://github.com/letmefind/ChatGPT-YouTube-AI-Agent/releases/download/v0.7.0/planner.html)** &nbsp; · &nbsp; [Watch a 25-second Short](https://github.com/letmefind/ChatGPT-YouTube-AI-Agent/releases/download/v0.3.0/brief-to-cut-demo.mp4) &nbsp; · &nbsp; [فارسی](README.fa.md)
 
-**[Download the offline Director](https://github.com/letmefind/ChatGPT-YouTube-AI-Agent/releases/download/v0.6.0/director.html)** · [Shot examples and setup](skills/brief-to-cut/references/direction.md)
-
-Start with one question. **Auto** picks the structure and style. **Ask me** invites your choices before the first draft. Preview the look and motion, copy a prompt for ChatGPT or export the direction, layout and target length for another episode.
-
-> Make a 90-second English documentary. Follow a barrel of oil from a field to a port. Use approved archive footage, a map that traces the journey and a chart built from published numbers. Show what could change the forecast. Choose the rest automatically.
-
-The renderer combines full-screen clips, stills, document highlights, moving routes and charts at 1080p. Add an original score that follows the cuts. It needs Node.js, the included npm lockfile, FFmpeg and your permitted media. An incomplete layout preview cannot go through the upload command. No footage is automatically licensed.
-
-### What stays the same across ChatGPT models?
-
-New drafts can change the opening, visual choices and pacing. Save a direction profile to reuse a style. Freeze a finished edit to preserve its script, footage, voice takes and timing.
-
-| Goal | Use |
-| --- | --- |
-| Set a [target length](skills/brief-to-cut/references/direction.md#requested-runtime) | Enter `90s`, `12:30` or `1h15m` in Director. Long drafts are divided into sections. |
-| Find [matching footage](skills/brief-to-cut/references/direction.md#choose-the-opening-and-the-footage) | Search Commons by shot, inspect the candidates and match an approved local catalog. |
-| Review the cut | Check the first marked answer, longest gap without footage, repeated lines and possible frozen frames. |
-| [Rebuild offline](skills/brief-to-cut/references/direction.md#replay-a-saved-edit) | Use `--freeze` on a directed render, then `replay`. Keep the original master for byte-identical delivery. |
-
-If you installed an earlier ZIP, import the current package to use these commands. A GitHub update does not edit your downloaded copy.
-
-## Can you spot the animal in 784 shuffled tiles?
-
-[Watch the 36-second experiment](https://github.com/letmefind/ChatGPT-YouTube-AI-Agent/releases/download/v0.4.0/visual-experiment.mp4) · [Run it with your own photo](docs/experiment.md) · [Compare the original pitches](skills/brief-to-cut/references/reference.json)
-
-Race an image classifier. A small program rebuilds a photo using only the edges of its pieces. MobileNet V2 guesses twice, before and after the rebuild. The animated replay shows where the program went wrong. The review folder includes the actual input, output and answer key.
-
-> Inspect this reference Short. What question makes the reveal worth waiting for? Design a different test of the same ability. Run it if possible, show the mistakes and give me a narrated cut with the evidence.
-
-## Start with one question
-
-> Why does the moon look so small in photos? Turn this into a 30-second YouTube Short for beginners. Give me two openings and five shots. Show what changes when I step back and zoom in.
-
-[![Three frames from the demo. From farther away, the moon appears much larger beside the same lighthouse.](docs/short.jpg)](https://github.com/letmefind/ChatGPT-YouTube-AI-Agent/releases/download/v0.3.0/brief-to-cut-demo.mp4)
-
-The [sample storyboard](skills/brief-to-cut/references/example.json) pairs every spoken line with a visual direction. [Download the sample project](https://github.com/letmefind/ChatGPT-YouTube-AI-Agent/releases/download/v0.3.0/brief-to-cut-review.zip), unzip it and open `index.html`. Select a shot to play it, then download the script, captions or cover. The sample uses a synthetic voice and the original **Glow** instrumental. It works offline.
-
-## Choose the voice of your channel
-
-Compare nine AI voice samples in [Voice Studio](https://github.com/letmefind/ChatGPT-YouTube-AI-Agent/releases/download/v0.6.0/voice-studio.html). Open the downloaded page in your browser, set the pace and music, and save a reusable voice profile. No sign-in or API key is needed to listen.
-
-| Listen to the same lesson | Narrator | Accent |
+| Start here | What you get | What you need |
 | --- | --- | --- |
-| [English · 25 seconds](https://github.com/letmefind/ChatGPT-YouTube-AI-Agent/releases/download/v0.3.0/brief-to-cut-demo.mp4) | Heart | American |
-| [English · 27 seconds](https://github.com/letmefind/ChatGPT-YouTube-AI-Agent/releases/download/v0.3.0/brief-to-cut-uk.mp4) | George | British |
-| [Español · 26 seconds](https://github.com/letmefind/ChatGPT-YouTube-AI-Agent/releases/download/v0.3.0/brief-to-cut-es.mp4) | Dora | Spanish |
+| [Try one idea](#1-start-with-a-question) | A script and a shot-by-shot plan | ChatGPT or Codex |
+| [Make a video](#2-make-your-first-video) | An MP4, captions, cover and review page | A computer with Python and FFmpeg |
+| [Run a series](#3-plan-an-episode-and-three-shorts) | Independent production, upload and release times | The offline planner and a running computer |
+| [Automate uploads](#4-connect-youtube-and-approve-a-cut) | An approved upload, private or scheduled | A Google account with a YouTube channel and desktop OAuth setup |
 
-Generate new lines with local Kokoro or an optional paid voice provider. The mixer lowers music under speech. Each review includes captions and a separate voice track when narrated. [Set up narration and compare engines](docs/voice.md)
+## 1. Start with a question
 
-## Use it in ChatGPT
+1. Download [brief-to-cut.zip](https://github.com/letmefind/ChatGPT-YouTube-AI-Agent/releases/download/v0.7.0/brief-to-cut.zip) and keep it zipped.
+2. On ChatGPT web, choose **Plugins → Add ZIP file** if available. Select the ZIP and enable **Brief to Cut**. You can also [use a plain chat prompt](docs/start.md) or [install in Codex](docs/guide.md#chatgpt-and-codex).
+3. Paste this request, then replace the question with your own.
 
-1. Download [brief-to-cut.zip](https://github.com/letmefind/ChatGPT-YouTube-AI-Agent/releases/download/v0.6.0/brief-to-cut.zip). Keep it zipped.
-2. On ChatGPT web, open **Plugins → Add ZIP file** if your account has that option. Choose the file and enable **Brief to Cut**.
-3. Try the question above or bring your own topic. Specify your audience, language and target length.
+> Why does the moon look tiny in my phone photos? Make an eight-minute English video for beginners and three standalone Shorts. Open with two shots of the same lighthouse. Keep the tower the same size and show why the moon changes. Give each Short a different experiment. List the footage I need and flag any claim that needs a source.
 
-If ZIP import is unavailable, [copy this prompt](docs/start.md) into a regular chat. Writing and planning work in chat. Video export requires a runtime with Python and FFmpeg. [Installation details and Codex setup](docs/guide.md#chatgpt-and-codex)
+[![Three views of a lighthouse. Moving the camera and matching the framing changes the apparent size of the moon.](docs/short.jpg)](https://github.com/letmefind/ChatGPT-YouTube-AI-Agent/releases/download/v0.3.0/brief-to-cut-demo.mp4)
 
-## What can I ask for?
+[Read the sample storyboard](skills/brief-to-cut/references/example.json) · [Download the sample project](https://github.com/letmefind/ChatGPT-YouTube-AI-Agent/releases/download/v0.3.0/brief-to-cut-review.zip) · [Try a visual experiment](docs/experiment.md)
 
-| I want to… | Try asking… |
-| --- | --- |
-| Find an original angle | “What question do these five trending videos leave unanswered? Design one test I could film.” |
-| Improve the first 10 seconds | “Compare these two openings. Cut the setup and show me the first frame.” |
-| Choose a title and thumbnail | “Give me three title and cover pairs. Make each promise something the footage actually shows.” |
-| Edit a long video | “Use my transcript to find three standalone Shorts. Include start and end times.” |
-| Learn from the last upload | “Compare my retention CSV with my transcript. Show the largest drop and one edit worth testing.” |
+**Choose a look and voice.** Download [Director](https://github.com/letmefind/ChatGPT-YouTube-AI-Agent/releases/download/v0.7.0/director.html) for **Auto** or **Ask me** mode, shot style and duration. Open [Voice Studio](https://github.com/letmefind/ChatGPT-YouTube-AI-Agent/releases/download/v0.7.0/voice-studio.html) to compare nine voice samples and save a profile. Both pages work offline. For a finished MP4, you also need a rendering environment and permission to use your media.
 
-[Explore all 11 workflows](skills/brief-to-cut/references/playbook.md) · [See the scoring limits](docs/guide.md#editorial-tools)
+## 2. Make your first video
 
-## Run the sample locally
-
-Python 3.10+ is enough for the interactive storyboard. No account, API key or package installation is required.
+Install [Git](https://git-scm.com/downloads), [Python 3.10+](https://www.python.org/downloads/) and [FFmpeg with captions](docs/guide.md#render-the-sample). Open a terminal. On Windows use `py -3` in place of `python3`.
 
 ~~~sh
 git clone https://github.com/letmefind/ChatGPT-YouTube-AI-Agent.git
 cd ChatGPT-YouTube-AI-Agent
-python3 agent.py demo
-~~~
-
-Open `runs/demo/index.html`. With [FFmpeg installed](docs/guide.md#render-the-sample), create a vertical MP4 or try a second language.
-
-~~~sh
 python3 agent.py demo --render --out runs/first
-python3 agent.py demo --lang es --render --out runs/spanish
 ~~~
 
-The CLI sample defaults to silence. After [Kokoro setup](docs/voice.md#local-neural-speech), use these commands to hear a preview and render the full video with the same settings.
+Open **`runs/first/index.html`** to play the sample and inspect the shots. The sample uses the included images and starts silent. For a storyboard without FFmpeg, run `python3 agent.py demo` and open `runs/demo/index.html`.
+
+**Want narration?** Follow [local voice setup](docs/voice.md#local-neural-speech), then run these two commands in the activated environment.
 
 ~~~sh
-python3 agent.py preview --voice kokoro --speaker af_heart --speed 0.90 --music glow --out runs/voice
-python3 agent.py demo --profile runs/voice/voice.json --render --out runs/narrated
+python3 agent.py preview --voice kokoro --speaker af_heart --speed 0.96 --music glow --out runs/listen
+python3 agent.py demo --profile runs/listen/voice.json --render --out runs/narrated
 ~~~
 
-## Languages
+Compare synthetic narrators in [American English](https://github.com/letmefind/ChatGPT-YouTube-AI-Agent/releases/download/v0.3.0/brief-to-cut-demo.mp4), [British English](https://github.com/letmefind/ChatGPT-YouTube-AI-Agent/releases/download/v0.3.0/brief-to-cut-uk.mp4) and [Spanish](https://github.com/letmefind/ChatGPT-YouTube-AI-Agent/releases/download/v0.3.0/brief-to-cut-es.mp4). For your own episode, follow the [footage and animation guide](skills/brief-to-cut/references/direction.md) or continue with a series.
 
-English is the default. Choose a language for the script, captions, metadata and review page. Arabic and Persian use a right-to-left layout. Speech availability varies by engine.
+## 3. Plan an episode and three Shorts
+
+[Download planner.html](https://github.com/letmefind/ChatGPT-YouTube-AI-Agent/releases/download/v0.7.0/planner.html) and open it in a browser. Enter **one idea per line**, select a time zone and set how many days to wait before starting the next idea. Set the episode to seven days and a Short to two for different frequencies. Each video has its own length, day, time and repeat interval.
+
+**Example for a three-day cycle** · All times follow the selected time zone.
+
+| Video | Length | Start building | Upload privately | Go public |
+| --- | ---: | --- | --- | --- |
+| Episode · 16:9 | 8:00 | Day 0 · 08:00 | Day 0 · 16:00 | Day 0 · 19:00 |
+| Short 1 · Reveal | 0:35 | Day 0 · 10:00 | Day 0 · 17:00 | Day 0 · 21:00 |
+| Short 2 · Misconception | 0:40 | Day 1 · 08:00 | Day 1 · 12:00 | Day 1 · 18:00 |
+| Short 3 · Experiment | 0:45 | Day 2 · 09:00 | Day 2 · 14:00 | Day 2 · 19:00 |
+
+The planner labels the first day **Day 0**. Idea two starts on **Day 3**. The queue stops when it runs out of ideas. For a private trial, select **Keep private** on every row.
+
+1. Choose **Save schedule.json** and put the file beside `agent.py` in the checkout.
+2. Generate one folder per video and check your calendar.
+
+~~~sh
+python3 agent.py channel prepare runs/channel --from-file schedule.json
+python3 agent.py channel plan runs/channel
+~~~
+
+3. Follow the [build instructions](skills/brief-to-cut/references/channel.md#4-build-the-videos) to install the renderer, create each `plan.json`, supply footage and start the worker. You can also opt into paid drafting and illustrations. The browser planner alone runs no jobs.
+
+## 4. Connect YouTube and approve a cut
+
+**[Step-by-step Google setup and private test](skills/brief-to-cut/references/channel.md#5-connect-your-youtube-channel)**
+
+1. Enable the YouTube Data API for your Google Cloud project. Download a Desktop app OAuth client and sign in through your browser. Check the channel name and ID. Keep credentials outside the repository and chat.
+2. Watch each finished video. Review the title, description, audience, synthetic media choice and release time. Approve only the exact submission you want.
+3. From the project folder, start the upload worker and leave it running.
+
+~~~sh
+python3 agent.py channel watch runs/channel --upload
+~~~
+
+At the next check after the upload time, the worker sends the approved MP4 and metadata privately. If you chose a public time, it requests that release from YouTube. Check **YouTube Studio → Content** and the job’s `receipt.json`. A changed video or schedule needs a fresh review.
+
+**Your computer must be awake for local work.** Once Studio confirms the schedule, YouTube handles release. The plugin alone does not run in the background. The [channel guide](skills/brief-to-cut/references/channel.md) covers private practice, automatic builds, late starts, cancellation and recovery.
+
+## Explore the toolkit
+
+| I want to… | Open |
+| --- | --- |
+| Write a stronger opening, compare titles or analyze retention | [11 creator workflows](skills/brief-to-cut/references/playbook.md) |
+| Use real footage, source-backed charts, maps and a specific runtime | [Director](skills/brief-to-cut/references/direction.md) |
+| Reproduce an edit across model changes | [Freeze and replay](skills/brief-to-cut/references/direction.md#replay-a-saved-edit) |
+| Race an image classifier with 784 shuffled tiles | [Watch the experiment](https://github.com/letmefind/ChatGPT-YouTube-AI-Agent/releases/download/v0.4.0/visual-experiment.mp4) · [Run it yourself](docs/experiment.md) |
+| Check optional services, data use and costs | [Production guide](docs/guide.md#from-brief-to-review-in-one-command) |
+
+English is the default. Speech support varies by engine. Choose the script, captions and metadata language when you start.
 
 [English](docs/languages.md#english) · [Español](docs/languages.md#español) · [Français](docs/languages.md#français) · [Deutsch](docs/languages.md#deutsch) · [Português do Brasil](docs/languages.md#português-do-brasil) · [Svenska](docs/languages.md#svenska) · [العربية](docs/languages.md#العربية) · [فارسی](README.fa.md)
 
-## Before publishing
+---
 
-The local demo stays on your device. Optional research, AI images and speech use external services and may cost money. A build stops at review. YouTube upload requires a separate command and approval for that cut.
+[Releases](https://github.com/letmefind/ChatGPT-YouTube-AI-Agent/releases) · [Contributing](docs/guide.md#privacy-and-development) · [MIT license](LICENSE)
 
-[Production guide](docs/guide.md) · [Data and costs](docs/guide.md#from-brief-to-review-in-one-command) · [Upload controls](docs/guide.md#upload-only-after-review) · [Contributing](docs/guide.md#privacy-and-development) · [MIT license](LICENSE)
-
-The 21 opening structures come from [Jake Schincariol’s YouTube Agent Skill](https://github.com/jakeschincariol/youtube-agent-skill) under its [MIT notice](skills/brief-to-cut/references/LICENSE-hooks.txt). Brief to Cut is an independent project unaffiliated with OpenAI or YouTube.
+To upgrade a downloaded plugin, import the new ZIP. The 21 opening structures come from [Jake Schincariol’s YouTube Agent Skill](https://github.com/jakeschincariol/youtube-agent-skill) under its [MIT notice](skills/brief-to-cut/references/LICENSE-hooks.txt). Brief to Cut is independent of OpenAI and YouTube.

@@ -1,6 +1,6 @@
 ---
 name: brief-to-cut
-description: A ChatGPT skill for YouTube creators. Inspect reference clips, run visual experiments, plan original videos and Shorts, write scripts and storyboards, review titles, analyze audience retention and render captioned cuts. Use Voice Studio for synthetic narration, voice previews, accent selection, music and mixing. Use in ChatGPT or Codex for YouTube production and channel reviews.
+description: A ChatGPT skill for YouTube creators. Inspect reference clips, run visual experiments, plan original videos and Shorts, write scripts and storyboards, review titles, analyze audience retention, render captioned cuts, and schedule approved YouTube uploads. Use Voice Studio for synthetic narration, voice previews, accent selection, music and mixing. Use in ChatGPT or Codex for YouTube production and channel reviews.
 ---
 
 # Brief to Cut
@@ -115,6 +115,25 @@ Use the local photo experiment only when its subject and method fit the request.
   saved profile as permission to spend money. Never silently substitute a paid engine.
 - Label generated speech as synthetic when sharing clips. Check the first and last
   words, quiet sections and caption breaks, and report estimated timing honestly.
+
+## Recurring videos and scheduled uploads
+
+Use the [channel guide](references/channel.md) for a series or automatic submission.
+Offer the offline planner with `python3 scripts/agent.py channel planner --out NEW.html`.
+For a private rehearsal, use `channel demo --out NEW_DIR` then `channel tick NEW_DIR --build`.
+In the portable package, run commands from the skill folder with `python3 scripts/agent.py`
+and install the renderer with `npm ci --prefix scripts`.
+
+Use one idea per cycle. Give each Short a distinct question, visible result and ending.
+Confirm the time zone, build time, private upload time and optional public release for
+each slot. Show the expanded calendar before activating any worker. Use local plans and
+licensed assets by default. The optional `--paid-draft` and `--paid-images` flags need
+explicit spending authorization. A calendar file cannot start a background process.
+The user connects their own Google account in a browser. Never collect client files or
+tokens in chat. For scheduled uploads include the exact channel ID, time zone and public
+release time or permanent private choice in each review. Apply the approval rule below.
+Once the user approves that exact submission the worker may send it at the agreed time.
+Check the returned receipt and distinguish upload acceptance from verified publication.
 
 ## External actions
 

@@ -1,4 +1,4 @@
-"""Network operations are opt-in. No browser cookies or stored OAuth tokens."""
+"""Opt-in network requests. The channel connector manages desktop authorization."""
 import base64
 import hashlib
 import json
@@ -144,7 +144,7 @@ def illustrate(plan, folder, model):
             file.write(image)
 
 
-def review(folder, settings):
+def _inspect_upload(folder, settings):
     from .plan import load
     report = load(folder / "report.json") if (folder / "report.json").is_file() else {}
     if report.get("visuals") == "layout preview only":
@@ -154,27 +154,41 @@ def review(folder, settings):
         raise ValueError("Shorten the upload description to 5,000 bytes. Keep all required credits.")
     if report.get("duration", 0) > 43200:
         raise ValueError("Split videos over 12 hours before uploading to YouTube")
-    if (folder / "video.mp4").stat().st_size > 256 * 1024**3:
-        raise ValueError("Split or compress files over 256 GB before uploading to YouTube")
     body = {"snippet": metadata, "status": settings}
     digest = hashlib.sha256(json.dumps(body, sort_keys=True).encode())
     with (folder / "video.mp4").open("rb") as file:
+        original = os.fstat(file.fileno())
+        if original.st_size > 256 * 1024**3:
+            raise ValueError("Split or compress files over 256 GiB before uploading to YouTube")
         for chunk in iter(lambda: file.read(1024 * 1024), b""):
             digest.update(chunk)
-    return body, digest.hexdigest()[:16]
+    return body, digest.hexdigest()[:16], original
 
 
-def upload(folder, settings, approval):
-    body, fingerprint = review(folder, settings)
+def review(folder, settings):
+    body, fingerprint, _ = _inspect_upload(folder, settings)
+    return body, fingerprint
+
+
+def check_publish(settings):
+    if "publishAt" in settings:
+        when = datetime.fromisoformat(settings["publishAt"].replace("Z", "+00:00"))
+        if settings["privacyStatus"] != "private" or not when.tzinfo or when <= datetime.now(timezone.utc):
+            raise ValueError("Scheduling requires a private video and a future publication time")
+
+
+def upload(folder, settings, approval, *, token=None):
+    video = folder / "video.mp4"
+    body, fingerprint, original = _inspect_upload(folder, settings)
     if not approval:
         return {"preview": body, "approval": fingerprint, "uploaded": False}
     if approval != fingerprint:
         raise ValueError("Review again. Video, metadata or upload settings changed.")
-    token = secret("YOUTUBE_OAUTH_TOKEN")
-    video = folder / "video.mp4"
-    size = video.stat().st_size
+    check_publish(settings)
+    token = token or secret("YOUTUBE_OAUTH_TOKEN")
+    size = original.st_size
     auth = {"Authorization": f"Bearer {token}"}
-    url = ("https://www.googleapis.com/upload/youtube/v3/videos?"
+    url = ("https://youtube.googleapis.com/upload/youtube/v3/videos?"
            "part=snippet,status&uploadType=resumable&notifySubscribers=false")
     # Keep a marker even on ambiguous failures. Review Studio before retrying.
     with (folder / "upload.lock").open("x") as lock:
@@ -184,7 +198,13 @@ def upload(folder, settings, approval):
     target = urlsplit(location or "")
     if target.scheme != "https" or target.netloc not in {"www.googleapis.com", "youtube.googleapis.com"}:
         raise ValueError("Unexpected upload location. Stopped before sending media.")
+    check_publish(settings)
     with video.open("rb") as file:
+        current = os.fstat(file.fileno())
+        if (not os.path.samestat(original, current) or current.st_size != size
+                or current.st_mtime_ns != original.st_mtime_ns):
+            raise ValueError("Video changed while connecting. Check Studio before retrying.")
         result, _ = call(location, {**auth, "Content-Type": "video/mp4"}, file, "PUT", size)
     return {"uploaded": True, "url": "https://youtu.be/" + result["id"],
-            "privacy": result.get("status", {}).get("privacyStatus", "verify in Studio")}
+            "privacy": result.get("status", {}).get("privacyStatus", "verify in Studio"),
+            "publishAt": result.get("status", {}).get("publishAt")}

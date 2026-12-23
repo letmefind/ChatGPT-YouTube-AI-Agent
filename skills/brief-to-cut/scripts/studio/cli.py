@@ -42,6 +42,9 @@ def parser():
         p.add_argument("--catalog", type=Path, help="Match unassigned media queries to local catalog clips")
         p.add_argument("--freeze", action="store_true", help="Copy every used input for offline replay")
 
+    from . import channel
+    channel.arguments(command)
+
     p = command("source", "Search Wikimedia Commons for public domain or CC0 video")
     p.add_argument("terms", nargs="*")
     p.add_argument("--plan", type=Path, help="Send unassigned shot search terms to Commons")
@@ -224,6 +227,9 @@ def produce(a):
 
 
 def run(a):
+    if a.action == "channel":
+        from . import channel
+        return channel.run(a)
     if a.action == "source":
         from .stock import queries, source
         terms = a.terms + (queries(plan.validate(plan.load(a.plan))) if a.plan else [])
@@ -336,6 +342,8 @@ def main():
     args = parser().parse_args()
     try:
         print(json.dumps(run(args), ensure_ascii=False, indent=2))
-    except (ValueError, KeyError, TypeError, IndexError, OSError, RuntimeError,
+    except KeyboardInterrupt:
+        sys.exit("Stopped")
+    except (ValueError, KeyError, TypeError, IndexError, OSError, RuntimeError, OverflowError,
             subprocess.TimeoutExpired) as error:
         sys.exit(f"Error: {error}")

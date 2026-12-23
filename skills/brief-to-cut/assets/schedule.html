@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Channel planner · Brief to Cut</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#14251e;background:#f8f7f2;font:16px/1.5 system-ui,sans-serif}
+main{width:min(1120px,93%);margin:auto;padding:20px 0 56px}
+header,.row,.actions{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{padding-bottom:18px;border-bottom:1px solid #d5d9d2}header strong{font-size:21px;letter-spacing:-.7px}b{color:#bd4017}
+small,.tag{font:650 12px/1.45 ui-monospace,monospace;text-transform:uppercase;letter-spacing:1px}
+h1{font-size:clamp(34px,5vw,63px);letter-spacing:-.06em;line-height:1.04;margin:36px 0 14px}
+h2{font-size:24px;letter-spacing:-.7px;margin:20px 0 8px}p{margin:6px 0 16px;color:#42534c}
+.grid,.settings{display:grid;grid-template-columns:1fr 1fr;gap:16px}.grid{align-items:start;margin:28px 0}
+input,select,textarea,button{font:inherit;background:white;color:inherit;border:1px solid #b9c0ba;padding:9px 10px;border-radius:8px;min-width:0;width:100%}
+label,legend{font-size:14px;font-weight:650}input,select,textarea{margin-top:5px;font-weight:450;font-size:15px}
+textarea{resize:vertical;min-height:110px;line-height:1.5}button{width:auto;font-size:14px;font-weight:650;cursor:pointer}
+button:hover{background:#e8ede8}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #097862;outline-offset:2px}
+.primary{background:#b43b16;color:white;border:1px solid #b43b16}.primary:hover{background:#9e3210}
+button:disabled{opacity:.55;cursor:default}
+fieldset{display:grid;grid-template-columns:1fr .8fr repeat(3,1.35fr);gap:14px;border:0;border-top:1px solid #d7dad4;padding:16px 0;align-items:start;margin:0;min-width:0}
+fieldset>div,fieldset>label,.grid>*,.settings>*{min-width:0}
+legend{float:left;display:none}fieldset strong{display:block;font-size:17px;margin-top:3px}fieldset button{font-size:12px;margin-top:8px;padding:4px 8px}
+.pair{display:grid;grid-template-columns:minmax(47px,.85fr) minmax(96px,1.7fr);gap:5px}.pair input{padding:8px 4px}input[type=checkbox]{width:auto;margin:0 6px 0 0;accent-color:#b43b16}
+.check{font-weight:500;display:block;margin-top:6px}input:disabled{background:#eeefed}
+#summary{background:#11352d;border-radius:16px;padding:22px;color:white;margin-top:20px}
+#summary h2{margin:0}#summary p,#summary small{color:#c1dfce}#summary strong{color:#faca83}
+#summary .row{justify-content:flex-start;gap:20px}.scroll{overflow:auto}table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:14px;font-variant-numeric:tabular-nums}
+td,th{text-align:left;padding:9px 14px 9px 0;border-bottom:1px solid #396158}th{font-size:12px;color:#bfdfcf}
+.actions{justify-content:flex-start;margin:22px 0}#error{color:#922908;font-weight:600}
+details{border-top:1px solid #d5d9d2;padding-top:16px}summary{cursor:pointer;font-weight:650}code{overflow-wrap:anywhere}
+@media(max-width:940px){fieldset{grid-template-columns:repeat(3,1fr)}fieldset>div:first-of-type{grid-column:span 2}.grid{grid-template-columns:1fr}}
+@media(max-width:570px){fieldset{grid-template-columns:1fr 1fr;gap:10px}fieldset>div:first-of-type{grid-column:span 1}.event{grid-column:span 2}.settings{gap:10px}#summary{padding:16px}}
+</style></head>
+<body><main>
+<header><strong><b>◩</b> Brief to Cut</strong><small>Channel planner · Offline</small></header>
+<h1>When should each video go live?</h1>
+<p>Plan production, upload and public release separately. A saved plan stays on your device. The local worker runs it after setup.</p>
+<form id="planner">
+<div class="grid">
+<label>One original idea per cycle, one per line<textarea id="ideas" required rows="5" placeholder="Why does the moon look tiny in photos?&#10;What makes a sunset turn red?"></textarea></label>
+<div class="settings">
+<label>First day<input type="date" id="start" required></label>
+<label>Time zone<input id="zone" list="zones" required><datalist id="zones"></datalist></label>
+<label>New cycle every (days)<input id="every" type="number" min="1" max="3650" value="3" required></label>
+<label>Video language<select id="lang"><option value="en">English</option><option value="es">Español</option><option value="fr">Français</option><option value="pt">Português</option><option value="de">Deutsch</option><option value="sv">Svenska</option><option value="ar">العربية</option><option value="fa">فارسی</option></select></label>
+</div></div>
+<div class="row"><h2>Production schedule</h2><button type="button" id="add">+ Add a Short</button></div>
+<p>Day 0 starts the cycle. Day 1 is the following day. Set the day and time for each step. Leave repeat blank to follow the cycle. Allow time for review and processing.</p>
+<div id="slots"></div>
+<div id="summary"><div class="row"><h2 id="count">Your first cycle</h2><small id="tz"></small></div>
+<p id="info"></p><div class="scroll"><table><thead><tr><th>Video</th><th>Build from</th><th>Upload from</th><th>Go public</th></tr></thead><tbody id="rows"></tbody></table></div></div>
+<p id="error" role="alert"></p>
+<div class="actions"><button type="submit" class="primary" id="save">Save schedule.json</button><button type="button" id="copy">Copy ChatGPT brief</button><span id="feedback" role="status"></span></div>
+<details><summary>What happens next?</summary>
+<ol><li>Save <code>schedule.json</code> beside <code>agent.py</code> in your checkout.</li>
+<li>Run <code>python3 agent.py channel prepare runs/channel --from-file schedule.json</code> to generate prompts in a new folder.</li>
+<li>Run <code>python3 agent.py channel plan runs/channel</code> to verify local times and clock changes. Follow the <a href="https://github.com/letmefind/ChatGPT-YouTube-AI-Agent/blob/main/skills/brief-to-cut/references/channel.md" target="_blank" rel="noopener noreferrer">channel guide</a> for media, review and Google sign-in.</li></ol>
+<p>Only approved cuts can be sent. A private upload stays private if you leave public release off. Closing this page does not affect a running worker.</p>
+<label>ChatGPT brief<textarea id="brief" rows="7" readonly></textarea></label></details>
+</form>
+</main>
+<script>
+'use strict';
+const by=id=>document.getElementById(id);
+const defaults=__SLOTS__;
+const names=['Episode','Short 1','Short 2','Short 3'];
+let serial=3;
+const pad=n=>String(n).padStart(2,'0');
+const tomorrow=new Date();tomorrow.setDate(tomorrow.getDate()+1);
+by('start').value=[tomorrow.getFullYear(),pad(tomorrow.getMonth()+1),pad(tomorrow.getDate())].join('-');
+by('zone').value=Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
+for(const tz of ['UTC',...(Intl.supportedValuesOf?.('timeZone')||[])]){
+ const op=document.createElement('option');op.value=tz;by('zones').append(op)
+}
+function add(slot,name){
+ const field=document.createElement('fieldset');
+ field.dataset.slot=JSON.stringify(slot);
+ const block=document.createElement('div');
+ const title=document.createElement('strong');title.textContent=name;block.append(title);
+ const remove=document.createElement('button');remove.type='button';remove.textContent='Remove';
+ remove.onclick=()=>{field.remove();refresh()};block.append(remove);
+ const length=document.createElement('label');
+ length.innerHTML='Length in seconds<input class="length" type="number" min="1" required>';
+ length.firstElementChild.value=slot.duration;
+ if(slot.format==='short')length.firstElementChild.max='180';
+ const rhythm=document.createElement('label');
+ rhythm.innerHTML='Repeat every (days)<input class="interval" type="number" placeholder="Use cycle" min="1" max="3650">';
+ block.append(rhythm);
+ field.append(block,length);
+ for(const [key,text] of [['build','Build'],['upload','Private upload'],['publish','Public release']]){
+  const el=document.createElement('div');el.className='event';el.innerHTML='<span class="tag"></span><div class="pair"><input type="number" min="0" max="9999" required><input type="time" required></div>';
+  el.firstChild.textContent=text;const inputs=el.querySelectorAll('input');
+  slot[key].split(' ').forEach((value,i)=>{inputs[i].value=value;inputs[i].setAttribute('aria-label',name+' '+text+(i?' time':' day offset'))});
+  if(key==='publish'){
+   const label=document.createElement('label');label.className='check';label.innerHTML='<input type="checkbox">Keep private';
+   label.firstChild.onchange=()=>{for(const inp of inputs)inp.disabled=label.firstChild.checked;refresh()};el.append(label)
+  }
+  field.append(el)
+ }
+ by('slots').append(field)
+}
+defaults.forEach((s,i)=>add(s,names[i]));
+by('add').onclick=()=>{serial++;add({...defaults[3],id:'short-'+serial,angle:'Explain a distinct supporting example with a new opening and payoff. Short '+serial+'.'},'Short '+serial);refresh()};
+function data(){
+ const slots=[...document.querySelectorAll('fieldset')].map(field=>{
+  const slot=JSON.parse(field.dataset.slot);slot.duration=Number(field.querySelector('.length').value);
+  const interval=field.querySelector('.interval').value;if(interval)slot.every_days=Number(interval);
+  field.querySelectorAll('.event').forEach((el,i)=>{
+   const [day,hm]=el.querySelectorAll('input');slot[['build','upload','publish'][i]]=day.disabled?null:Number(day.value)+' '+hm.value
+  });return slot
+ });
+ return {timezone:by('zone').value.trim(),start:by('start').value,every_days:Number(by('every').value),language:by('lang').value,
+ ideas:by('ideas').value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean),slots}
+}
+function display(cfg,i,value){
+ if(!value)return 'Keep private';
+ const [n,h]=value.split(' '),d=new Date(cfg.start+'T00:00:00Z');
+ d.setUTCDate(d.getUTCDate()+Number(n)+i*cfg.every_days);
+ return d.toISOString().slice(0,10)+' · '+h
+}
+function refresh(){
+ const c=data(),rows=by('rows');rows.replaceChildren();by('error').textContent='';by('feedback').textContent='';
+ by('info').textContent='';by('brief').value='';by('save').disabled=by('copy').disabled=true;
+ const n=c.ideas.length*c.slots.length;
+ by('count').textContent=n+' planned '+(n===1?'video':'videos');by('tz').textContent=c.timezone;
+ if(!c.ideas.length){by('info').textContent='Add an idea to preview your first cycle.';return}
+ try{
+  if(!by('planner').checkValidity()||!c.slots.length)throw Error('Complete the fields and keep at least one video. Shorts can run up to 180 seconds.');
+  if(new Set(c.ideas.map(v=>v.toLowerCase())).size!==c.ideas.length||c.ideas.some(v=>v.length>500))throw Error('Use distinct ideas of at most 500 characters.');
+  try{new Intl.DateTimeFormat('en',{timeZone:c.timezone})}catch{throw Error('Choose a time zone from the list.')}
+  const minute=v=>{const [d,t]=v.split(' '),[h,m]=t.split(':');return Number(d)*1440+Number(h)*60+Number(m)};
+  const seen=new Set();let repeated=false;
+  for(let i=0;i<c.ideas.length;i++)for(const s of c.slots){
+   if(minute(s.build)>=minute(s.upload)||(s.publish&&minute(s.upload)>=minute(s.publish)))throw Error(s.id+' needs build before upload and upload before release.');
+   const tr=document.createElement('tr');
+   const local={...c,every_days:s.every_days||c.every_days};
+   const release=display(local,i,s.publish);
+   if(s.publish&&seen.has(release))repeated=true;seen.add(release);
+   for(const v of [String(i+1).padStart(3,'0')+'-'+s.id,display(local,i,s.build),display(local,i,s.upload),release]){
+    const td=document.createElement('td');td.textContent=v;tr.append(td)
+   }rows.append(tr)
+  }
+  by('info').textContent=repeated?'Some releases share a time. Check the rows before saving.':'The worker runs each idea once. Check time zone changes with channel plan.';
+  by('brief').value='Use Brief to Cut with this schedule. Write a separate plan.json per job, in its requested language and format. Match each duration, verify sources, and give every Short a distinct opening and payoff. Use real evidence for factual claims. Flag missing clips. Stop at review without paid calls or uploads.\n'+JSON.stringify(c,null,2);
+  by('save').disabled=by('copy').disabled=false
+ }catch(e){rows.replaceChildren();by('error').textContent=e.message}
+}
+by('planner').oninput=refresh;
+by('planner').onsubmit=e=>{
+ e.preventDefault();refresh();if(by('save').disabled)return;
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data(),null,2)],{type:'application/json'}));a.download='schedule.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
+};
+by('copy').onclick=async()=>{try{await navigator.clipboard.writeText(by('brief').value);by('feedback').textContent='Copied. Paste into ChatGPT.'}catch{document.querySelector('details').open=true;by('brief').select();by('feedback').textContent='Press Ctrl+C or ⌘C to copy.'}};
+refresh()
+</script></html>
