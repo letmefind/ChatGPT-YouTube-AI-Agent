@@ -62,7 +62,7 @@ button:disabled{opacity:.55;cursor:default}
 </aside></main>
 <script>
 'use strict';
-const opts=__OPTIONS__, questions=__QUESTIONS__;
+const opts={"content": ["documentary", "explainer", "tutorial", "experiment", "news"], "story": ["mystery", "journey", "cause-effect", "step-by-step", "comparison"], "look": ["cinematic", "print", "electric"], "animation": ["smooth", "kinetic", "restrained"], "pace": ["measured", "balanced", "brisk"], "captions": ["burn", "sidecar"]}, questions={"content": "What are we making?", "story": "How should the story unfold?", "look": "What should it look like?", "animation": "How should it move?", "pace": "How fast should we cut?", "captions": "Show subtitles in the picture?"};
 const el=id=>document.getElementById(id);
 let ask=false, playing=true;
 const caption={burn:'On screen + SRT',sidecar:'SRT only'};

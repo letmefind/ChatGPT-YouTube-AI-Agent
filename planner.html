@@ -54,7 +54,7 @@ details{border-top:1px solid #d5d9d2;padding-top:16px}summary{cursor:pointer;fon
 <label>Video language<select id="lang"><option value="en">English</option><option value="es">Español</option><option value="fr">Français</option><option value="pt">Português</option><option value="de">Deutsch</option><option value="sv">Svenska</option><option value="ar">العربية</option><option value="fa">فارسی</option></select></label>
 </div></div>
 <section id="choices" aria-labelledby="modelHeading">
-<div class="row"><h2 id="modelHeading">How will you make the videos?</h2><small>Model guide · __CHECKED__</small></div>
+<div class="row"><h2 id="modelHeading">How will you make the videos?</h2><small>Model guide · 2026-12-28</small></div>
 <div class="grid">
 <label>Workflow<select id="workflow">
 <option value="chat">Simple Mode · Create in ChatGPT</option>
@@ -92,8 +92,8 @@ details{border-top:1px solid #d5d9d2;padding-top:16px}summary{cursor:pointer;fon
 <script>
 'use strict';
 const by=id=>document.getElementById(id);
-const defaults=__SLOTS__;
-const apiPresets=__PRESETS__;
+const defaults=[{"id": "main", "format": "wide", "duration": 480, "build": "0 08:00", "upload": "0 16:00", "publish": "0 19:00", "angle": "Answer the question with a concrete demonstration and a counterexample."}, {"id": "short-1", "format": "short", "duration": 35, "build": "0 10:00", "upload": "0 17:00", "publish": "0 21:00", "angle": "Show one surprising result. Explain the reveal in this Short."}, {"id": "short-2", "format": "short", "duration": 40, "build": "1 08:00", "upload": "1 12:00", "publish": "1 18:00", "angle": "Test one common misconception with a visible comparison."}, {"id": "short-3", "format": "short", "duration": 45, "build": "2 09:00", "upload": "2 14:00", "publish": "2 19:00", "angle": "Walk through one useful experiment a beginner can repeat."}];
+const apiPresets={"economy": {"model": "gpt-6.1-terra", "effort": "medium", "image_model": "gpt-image-2.6-flare", "image_quality": "low"}, "balanced": {"model": "gpt-6.2-sol", "effort": "medium", "image_model": "gpt-image-2.6-flare", "image_quality": "medium"}, "quality": {"model": "gpt-6.3-astra", "effort": "high", "image_model": "gpt-image-2.6-sunburst", "image_quality": "high"}};
 function workflow(c){
  const mode=by('workflow').value, key=by('preset').value;
  const list=by('choiceList'), info=by('choiceInfo'), note=by('workflowNote'), calls=by('calls');
