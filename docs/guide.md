@@ -37,7 +37,7 @@ The sample includes five original illustrations. Open `index.html` in the output
 
 ## ChatGPT and Codex
 
-Use the [published plugin ZIP](https://github.com/letmefind/ChatGPT-YouTube-AI-Agent/releases/download/v0.8.1/brief-to-cut.zip), or build it with `python3 tools/package.py`. In ChatGPT on the web, choose **Plugins → Add ZIP file** if available and select `brief-to-cut.zip`. Account and runtime support vary. See [OpenAI's plugin guide](https://help.openai.com/en/articles/20001256-plugins-in-chatgpt).
+Use the [published plugin ZIP](https://github.com/letmefind/ChatGPT-YouTube-AI-Agent/raw/refs/heads/downloads-v0.8.1/brief-to-cut.zip), or build it with `python3 tools/package.py`. In ChatGPT on the web, choose **Plugins → Add ZIP file** if available and select `brief-to-cut.zip`. Account and runtime support vary. See [OpenAI's plugin guide](https://help.openai.com/en/articles/20001256-plugins-in-chatgpt).
 
 In Codex, copy the folder `skills/brief-to-cut` into `.agents/skills/` in your project and mention `$brief-to-cut`. The skill includes its own Python entry point and references. When working directly inside that folder use `python3 scripts/agent.py` in place of `python3 agent.py`.
 

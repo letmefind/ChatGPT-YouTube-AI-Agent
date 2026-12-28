@@ -1,6 +1,6 @@
 # Which model should I choose?
 
-[Project home](https://github.com/letmefind/ChatGPT-YouTube-AI-Agent/) · [Channel planner](https://github.com/letmefind/ChatGPT-YouTube-AI-Agent/releases/download/v0.8.1/planner.html) · [Automation setup](channel.md)
+[Project home](https://github.com/letmefind/ChatGPT-YouTube-AI-Agent/) · [Channel planner](https://github.com/letmefind/ChatGPT-YouTube-AI-Agent/raw/refs/heads/downloads-v0.8.1/planner.html) · [Automation setup](channel.md)
 
 **Checked December 28, 2026.** These are editorial starting points based on the published capabilities of the models. We have not run a blinded video comparison or measured viewer retention. The model picker can vary by plan and workspace. Check the linked sources before a large run.
 

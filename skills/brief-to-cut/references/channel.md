@@ -1,6 +1,6 @@
 # From an idea to a scheduled YouTube video
 
-[Project home](https://github.com/letmefind/ChatGPT-YouTube-AI-Agent/) · [Download the offline planner](https://github.com/letmefind/ChatGPT-YouTube-AI-Agent/releases/download/v0.8.1/planner.html) · [Connect YouTube](#5-connect-your-youtube-channel) · [Stop or reschedule](#8-stop-reschedule-or-add-ideas)
+[Project home](https://github.com/letmefind/ChatGPT-YouTube-AI-Agent/) · [Download the offline planner](https://github.com/letmefind/ChatGPT-YouTube-AI-Agent/raw/refs/heads/downloads-v0.8.1/planner.html) · [Connect YouTube](#5-connect-your-youtube-channel) · [Stop or reschedule](#8-stop-reschedule-or-add-ideas)
 
 **Automation Mode** runs on your computer. If ChatGPT already produced your videos, go from [setup](#1-install-the-local-tools) to [calendar](#3-choose-dates-and-times) to [import](#use-an-existing-mp4). You can skip the practice render and all AI generation. If you have an idea but no files yet, start with the private practice Short, then [choose a production model](model-guide.md).
 
@@ -78,7 +78,7 @@ To try a real private upload of this sample, skip to [Google setup](#5-connect-y
 
 ## 3. Choose dates and times
 
-Download [planner.html](https://github.com/letmefind/ChatGPT-YouTube-AI-Agent/releases/download/v0.8.1/planner.html) and open the saved file in your browser. You can also generate a fresh copy with `python agent.py channel planner --out runs/planner.html`.
+Download [planner.html](https://github.com/letmefind/ChatGPT-YouTube-AI-Agent/raw/refs/heads/downloads-v0.8.1/planner.html) and open the saved file in your browser. You can also generate a fresh copy with `python agent.py channel planner --out runs/planner.html`.
 
 1. Choose **Use finished MP4s**, **Use my plans and media** or **Generate with API** in the workflow menu. Put one distinct idea on each line. For example, try “Why does my phone make the moon look tiny?” followed by “Why does a spinning wheel look stationary on camera?”
 2. Select your first date, video language and time zone. Use a city such as `Europe/Stockholm` or `America/New_York`. Set **New cycle every** to `3` for one new topic every three days.
