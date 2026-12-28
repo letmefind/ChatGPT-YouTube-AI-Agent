@@ -1,0 +1,77 @@
+name: Verify and package Brief to Cut v0.8.1
+
+on:
+  push:
+    branches: [release/v0.8.1]
+
+permissions:
+  contents: read
+
+env:
+  SOURCE: bc40144ccbcada8c8303e146d7ed9fdefce97bb4
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: bc40144ccbcada8c8303e146d7ed9fdefce97bb4
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24'
+      - name: Install test dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends ffmpeg fonts-dejavu-core
+          python -m pip install google-auth-oauthlib==1.6.0 websockets==16.1.1 numpy
+          npm ci --prefix skills/brief-to-cut/scripts --ignore-scripts
+      - name: Run offline tests
+        run: python -m unittest discover -s tests -v
+      - name: Verify the portable package
+        run: |
+          python tools/package.py
+          python -m zipfile -t dist/brief-to-cut.zip
+          python -m zipfile -e dist/brief-to-cut.zip "$RUNNER_TEMP/package"
+          python "$RUNNER_TEMP/package/skills/brief-to-cut/scripts/agent.py" models
+
+  publish:
+    needs: verify
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: bc40144ccbcada8c8303e146d7ed9fdefce97bb4
+          persist-credentials: false
+      - name: Build from the tested source
+        run: |
+          test "$(git rev-parse HEAD)" = "$SOURCE"
+          test "$(python3 -c 'import json; print(json.load(open("plugin.json"))["version"])')" = 0.8.1
+          python3 tools/package.py
+          python3 agent.py channel planner --out dist/planner.html
+          python3 agent.py studio --out dist/voice-studio.html
+          python3 agent.py direct --out dist/director.html
+          python3 -m zipfile -t dist/brief-to-cut.zip
+          sha256sum dist/*
+      - name: Publish the verified files
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cat > "$RUNNER_TEMP/notes.md" <<'NOTES'
+          [Model guide](https://github.com/letmefind/ChatGPT-YouTube-AI-Agent/blob/v0.8.1/skills/brief-to-cut/references/model-guide.md) · [Automation Mode](https://github.com/letmefind/ChatGPT-YouTube-AI-Agent/blob/v0.8.1/skills/brief-to-cut/references/channel.md) · [فارسی](https://github.com/letmefind/ChatGPT-YouTube-AI-Agent/blob/v0.8.1/README.fa.md)
+
+          Import finished MP4s without re-encoding or plan a new series with Auto, Quality, Balanced or Economy. Each YouTube submission requires approval.
+
+          Optional paid OpenAI narration now uses GPT-Realtime-2.1 mini. Install the optional client with `python -m pip install "websockets>=14.2,<17"` and [preview a short line](https://github.com/letmefind/ChatGPT-YouTube-AI-Agent/blob/v0.8.1/docs/voice.md#openai). Replace older nova, onyx or fable profiles with a supported speaker. A missing or mismatched transcript stops the take without an automatic retry. Listen to the recording before approval.
+
+          Tests use local fixtures and simulated API responses. No paid generation or live upload was performed.
+          NOTES
+          gh release create v0.8.1 dist/brief-to-cut.zip dist/planner.html dist/director.html dist/voice-studio.html --target "$SOURCE" --title "Brief to Cut v0.8.1 · Automation Mode and Realtime narration" --notes-file "$RUNNER_TEMP/notes.md"
