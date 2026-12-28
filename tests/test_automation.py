@@ -178,7 +178,7 @@ class AutomationTests(unittest.TestCase):
             self.assertEqual(images.call_args.args[2], "gpt-image-2.6-sunburst")
             self.assertEqual(images.call_args.kwargs["quality"], "high")
             self.assertEqual(build.call_args.kwargs["cfg"].speaker, "cedar")
-            self.assertEqual(plan.load(self.job / "attempt.json")["voice"], "gpt-4o-mini-tts")
+            self.assertEqual(plan.load(self.job / "attempt.json")["voice"], "gpt-realtime-2.1-mini")
         self.network.assert_not_called()
 
     def test_paid_voice_needs_matching_profile_and_build(self):

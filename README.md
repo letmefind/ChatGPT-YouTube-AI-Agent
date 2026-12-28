@@ -4,7 +4,7 @@
 
 **Brief to Cut** turns a question into a script, a shot list and a video you can review. Plan an entire series in ChatGPT or Codex. A local worker can render episodes and Shorts, upload approved cuts to your YouTube channel and schedule their release.
 
-**[Download the ChatGPT plugin](https://github.com/letmefind/ChatGPT-YouTube-AI-Agent/releases/download/v0.8.0/brief-to-cut.zip)** &nbsp; · &nbsp; **[Get the channel planner](https://github.com/letmefind/ChatGPT-YouTube-AI-Agent/releases/download/v0.8.0/planner.html)** &nbsp; · &nbsp; [Watch a 25-second Short](https://github.com/letmefind/ChatGPT-YouTube-AI-Agent/releases/download/v0.3.0/brief-to-cut-demo.mp4) &nbsp; · &nbsp; [فارسی](README.fa.md)
+**[Download the ChatGPT plugin](https://github.com/letmefind/ChatGPT-YouTube-AI-Agent/releases/download/v0.8.1/brief-to-cut.zip)** &nbsp; · &nbsp; **[Get the channel planner](https://github.com/letmefind/ChatGPT-YouTube-AI-Agent/releases/download/v0.8.1/planner.html)** &nbsp; · &nbsp; [Watch a 25-second Short](https://github.com/letmefind/ChatGPT-YouTube-AI-Agent/releases/download/v0.3.0/brief-to-cut-demo.mp4) &nbsp; · &nbsp; [فارسی](README.fa.md)
 
 ## Choose your workflow
 
@@ -27,13 +27,15 @@
 | `balanced` | GPT-6.2 Sol · Medium | GPT Image 2.6 Flare · Medium | A regular series |
 | `economy` | GPT-6.1 Terra · Medium | GPT Image 2.6 Flare · Low | Rough cuts and tests · CLI default |
 
+**Optional cloud voice** uses [GPT-Realtime-2.1 mini](docs/voice.md#openai). Try `marin` and `cedar` with the same line. The worker checks the returned transcript against the script. Listen for changes in pronunciation, numbers and pacing before you approve a cut.
+
 [Model guide and sources](skills/brief-to-cut/references/model-guide.md) · [Voice choices](docs/voice.md) · [Costs and permissions](docs/guide.md#from-brief-to-review-in-one-command)
 
-These are recommendations as of December 24, 2026. A stronger script model can help structure a story. Showing the actual change on screen still takes the right footage, animation and edit. Test the first 30 seconds before committing to a full episode.
+These are recommendations as of December 28, 2026. A stronger script model can help structure a story. Showing the actual change on screen still takes the right footage, animation and edit. Test the first 30 seconds before committing to a full episode.
 
 ## 1. Start with a question
 
-1. Download [brief-to-cut.zip](https://github.com/letmefind/ChatGPT-YouTube-AI-Agent/releases/download/v0.8.0/brief-to-cut.zip) and keep it zipped.
+1. Download [brief-to-cut.zip](https://github.com/letmefind/ChatGPT-YouTube-AI-Agent/releases/download/v0.8.1/brief-to-cut.zip) and keep it zipped.
 2. On ChatGPT web, choose **Plugins → Add ZIP file** if available. Select the ZIP and enable **Brief to Cut**. You can also [use a plain chat prompt](docs/start.md) or [install in Codex](docs/guide.md#chatgpt-and-codex).
 3. Paste this request, then replace the question with your own.
 
@@ -43,7 +45,7 @@ These are recommendations as of December 24, 2026. A stronger script model can h
 
 [Read the sample storyboard](skills/brief-to-cut/references/example.json) · [Download the sample project](https://github.com/letmefind/ChatGPT-YouTube-AI-Agent/releases/download/v0.3.0/brief-to-cut-review.zip) · [Try a visual experiment](docs/experiment.md)
 
-**Choose a look and voice.** Download [Director](https://github.com/letmefind/ChatGPT-YouTube-AI-Agent/releases/download/v0.8.0/director.html) for **Auto** or **Ask me** mode, shot style and duration. Open [Voice Studio](https://github.com/letmefind/ChatGPT-YouTube-AI-Agent/releases/download/v0.8.0/voice-studio.html) to compare nine voice samples and save a profile. Both pages work offline. For a finished MP4, you also need a rendering environment and permission to use your media.
+**Choose a look and voice.** Download [Director](https://github.com/letmefind/ChatGPT-YouTube-AI-Agent/releases/download/v0.8.1/director.html) for **Auto** or **Ask me** mode, shot style and duration. Open [Voice Studio](https://github.com/letmefind/ChatGPT-YouTube-AI-Agent/releases/download/v0.8.1/voice-studio.html) to compare nine voice samples and save a profile. Both pages work offline. For a finished MP4, you also need a rendering environment and permission to use your media.
 
 ## 2. Make your first video
 
@@ -70,7 +72,7 @@ Compare synthetic narrators in [American English](https://github.com/letmefind/C
 
 ## 3. Plan an episode and three Shorts
 
-[Download planner.html](https://github.com/letmefind/ChatGPT-YouTube-AI-Agent/releases/download/v0.8.0/planner.html) and open it in a browser. Enter **one idea per line**, select a time zone and set how many days to wait before starting the next idea. Set the episode to seven days and a Short to two for different frequencies. Each video has its own length, day, time and repeat interval.
+[Download planner.html](https://github.com/letmefind/ChatGPT-YouTube-AI-Agent/releases/download/v0.8.1/planner.html) and open it in a browser. Enter **one idea per line**, select a time zone and set how many days to wait before starting the next idea. Set the episode to seven days and a Short to two for different frequencies. Each video has its own length, day, time and repeat interval.
 
 **Example for a three-day cycle** · All times follow the selected time zone.
 

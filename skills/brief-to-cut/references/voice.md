@@ -30,4 +30,6 @@ For custom text use `preview --text "..." --lang en` or `preview --plan FILE`. P
 
 The [channel worker](model-guide.md#try-one-job-before-scaling) requires `--paid-voice openai` and a matching OpenAI profile to generate cloud narration. Use local narration or your own files for an offline queue.
 
+For `openai`, install `python -m pip install "websockets>=14.2,<17"` in your environment. The engine uses `gpt-realtime-2.1-mini` with a fresh [Realtime session](https://developers.openai.com/api/docs/guides/realtime-conversations) per take. Try `marin` and `cedar`. Run `voices --voice openai` to see compatible speakers. Replace old `nova`, `onyx` or `fable` profiles. A missing transcript or changed words after normalization stops the job. Write out numbers, check names or supply a recording. Compare the entire audio with the script before approval. A transcript match cannot verify pronunciation.
+
 Each paid preview sends a short excerpt. A paid render sends one request per scene. Repeat the engine flag explicitly with a cloud profile. Keep the synthetic voice disclosure in the description. Only use voices and tracks cleared for the intended distribution.

@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "brief-to-cut",
-  "version": "0.8.0",
+  "version": "0.8.1",
   "description": "A ChatGPT skill for YouTube creators. Create episodes and Shorts in Simple Mode. Choose models or schedule reviewed MP4s in Automation Mode. Also works with Codex.",
   "author": {
     "name": "letmefind"

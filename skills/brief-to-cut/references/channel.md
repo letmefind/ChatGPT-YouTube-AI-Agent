@@ -1,6 +1,6 @@
 # From an idea to a scheduled YouTube video
 
-[Project home](https://github.com/letmefind/ChatGPT-YouTube-AI-Agent/) · [Download the offline planner](https://github.com/letmefind/ChatGPT-YouTube-AI-Agent/releases/download/v0.8.0/planner.html) · [Connect YouTube](#5-connect-your-youtube-channel) · [Stop or reschedule](#8-stop-reschedule-or-add-ideas)
+[Project home](https://github.com/letmefind/ChatGPT-YouTube-AI-Agent/) · [Download the offline planner](https://github.com/letmefind/ChatGPT-YouTube-AI-Agent/releases/download/v0.8.1/planner.html) · [Connect YouTube](#5-connect-your-youtube-channel) · [Stop or reschedule](#8-stop-reschedule-or-add-ideas)
 
 **Automation Mode** runs on your computer. If ChatGPT already produced your videos, go from [setup](#1-install-the-local-tools) to [calendar](#3-choose-dates-and-times) to [import](#use-an-existing-mp4). You can skip the practice render and all AI generation. If you have an idea but no files yet, start with the private practice Short, then [choose a production model](model-guide.md).
 
@@ -78,7 +78,7 @@ To try a real private upload of this sample, skip to [Google setup](#5-connect-y
 
 ## 3. Choose dates and times
 
-Download [planner.html](https://github.com/letmefind/ChatGPT-YouTube-AI-Agent/releases/download/v0.8.0/planner.html) and open the saved file in your browser. You can also generate a fresh copy with `python agent.py channel planner --out runs/planner.html`.
+Download [planner.html](https://github.com/letmefind/ChatGPT-YouTube-AI-Agent/releases/download/v0.8.1/planner.html) and open the saved file in your browser. You can also generate a fresh copy with `python agent.py channel planner --out runs/planner.html`.
 
 1. Choose **Use finished MP4s**, **Use my plans and media** or **Generate with API** in the workflow menu. Put one distinct idea on each line. For example, try “Why does my phone make the moon look tiny?” followed by “Why does a spinning wheel look stationary on camera?”
 2. Select your first date, video language and time zone. Use a city such as `Europe/Stockholm` or `America/New_York`. Set **New cycle every** to `3` for one new topic every three days.
@@ -172,7 +172,7 @@ To apply those choices to every remaining job, run the following **instead of** 
 python agent.py channel watch runs/channel --build --preset auto --paid-draft --paid-images --profile runs/listen/voice.json
 ~~~
 
-Use `--model` and `--image-model` for compatible models available to your API project. Omit `--paid-images` to use your own media. With only `--paid-draft`, the worker saves the new plan and waits for the first asset if the media folder is empty. Omit `--paid-draft` to supply your own plans. For [optional paid narration](model-guide.md#try-one-job-before-scaling), select `--paid-voice openai` and an OpenAI profile in the target language. A profile alone cannot enable cloud speech. You can also import the finished MP4 with its existing audio. A missed length target or missing asset can still require editing. See [recovery](#9-troubleshoot-a-job).
+Use `--model` and `--image-model` for compatible models available to your API project. Omit `--paid-images` to use your own media. With only `--paid-draft`, the worker saves the new plan and waits for the first asset if the media folder is empty. Omit `--paid-draft` to supply your own plans. For [optional paid narration](model-guide.md#try-one-job-before-scaling), select `--paid-voice openai` and an OpenAI profile in the target language. Install `websockets` as described in the linked guide before enabling Realtime speech. A profile alone cannot enable cloud speech. You can also import the finished MP4 with its existing audio. A missed length target or missing asset can still require editing. See [recovery](#9-troubleshoot-a-job).
 
 ## 5. Connect your YouTube channel
 

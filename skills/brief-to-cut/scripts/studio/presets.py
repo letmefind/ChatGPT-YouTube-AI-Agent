@@ -2,9 +2,9 @@
 
 from dataclasses import asdict, dataclass
 
-CHECKED = "2026-12-24"
+CHECKED = "2026-12-28"
 DEFAULT = "economy"
-TTS_MODEL = "gpt-4o-mini-tts"
+TTS_MODEL = "gpt-realtime-2.1-mini"
 FLARE = "gpt-image-2.6-flare"
 SUNBURST = "gpt-image-2.6-sunburst"
 
@@ -44,6 +44,8 @@ def catalog():
         "voice": {
             "local": "Kokoro or your recordings",
             "optional_paid": TTS_MODEL,
+            "transport": "Realtime API, optional websockets client required",
+            "review": "Listen to the complete take and check it against the script.",
             "speakers": ["marin", "cedar"],
         },
         "note": "Offline recommendations only. Confirm model access and pricing in your project. ChatGPT and API settings are independent.",

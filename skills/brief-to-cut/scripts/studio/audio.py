@@ -39,6 +39,8 @@ def preflight(cfg, music=None):
         # Fail before any paid synthesis if the music cannot be decoded.
         ff(music.parent, "-protocol_whitelist", "file", "-f", music.suffix[1:].lower(),
            "-i", music, "-map", "0:a:0", "-t", "0.5", "-f", "null", "-")
+    if cfg.engine == "openai":
+        voice.realtime.connector()
     if cfg.engine == "kokoro":
         voice.kokoro()
 
@@ -63,7 +65,10 @@ def record(cfg, text, work, number, assets=None):
         raw = (assets / f"{number:02}.wav").resolve(strict=True)
         alignment = None
     else:
-        raw, alignment = voice.synthesize(cfg, text, work)
+        try:
+            raw, alignment = voice.synthesize(cfg, text, work)
+        except voice.realtime.TakeError as exc:
+            raise ValueError(f"Narration take {number} failed. {exc}") from None
     path = work / f"take-{number}.wav"
     ff(work, "-protocol_whitelist", "file", "-f", raw.suffix[1:].lower(), "-i", raw,
        "-map", "0:a:0", "-vn", "-t", "181", "-ar", RATE, "-ac", "1",

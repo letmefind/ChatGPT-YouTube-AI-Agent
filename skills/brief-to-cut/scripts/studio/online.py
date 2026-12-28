@@ -10,7 +10,7 @@ from datetime import datetime, timedelta, timezone
 from html import unescape
 from urllib.parse import urlencode, urlsplit
 
-from .presets import FLARE, SUNBURST, TTS_MODEL
+from .presets import FLARE, SUNBURST
 from .plan import SCHEMA, SHOT_RULES, api_schema, convert_api, validate
 
 
@@ -86,16 +86,6 @@ def generate(request, model, directed=False, *, effort=None):
                     raise ValueError("Generated source missing from input. Review the brief.")
                 return plan
     raise ValueError("No storyboard returned. Review your brief or model access.")
-
-
-def speech(text, speaker, speed, instructions, path):
-    payload = dict(model=TTS_MODEL, input=text, voice=speaker,
-                   instructions=instructions, speed=speed, response_format="wav")
-    audio, _ = call("https://api.openai.com/v1/audio/speech",
-                    {"Authorization": "Bearer " + secret("OPENAI_API_KEY")}, payload, binary=True)
-    if not audio.startswith(b"RIFF") or audio[8:12] != b"WAVE":
-        raise ValueError("OpenAI did not return WAV audio")
-    path.write_bytes(audio)
 
 
 def voices(accent, gender, age):

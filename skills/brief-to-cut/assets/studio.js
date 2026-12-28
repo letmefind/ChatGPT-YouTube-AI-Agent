@@ -54,7 +54,8 @@ function save() {
   el("save").href = "data:application/json;charset=utf-8," + encodeURIComponent(JSON.stringify(cfg, null, 2));
   const paid = ["openai", "elevenlabs"].includes(cfg.engine);
   const flags = " --profile voice.json" + (paid ? " --voice " + cfg.engine : "");
-  el("commands").textContent = "python3 agent.py preview" + flags + " --out runs/listen\n\n" +
+  const setup = cfg.engine === "openai" ? 'python3 -m pip install "websockets>=14.2,<17"\n\n' : "";
+  el("commands").textContent = setup + "python3 agent.py preview" + flags + " --out runs/listen\n\n" +
     "python3 agent.py demo" + flags + " --render --out runs/video";
 }
 function update(event) {
@@ -99,7 +100,7 @@ function update(event) {
     kokoro: "Sample voices are bundled. Generating new lines requires the local Kokoro model.",
     espeak: "A lightweight local voice for timing drafts. Requires eSpeak NG.",
     say: "macOS uses installed voices. Choose Any if a regional voice is unavailable.",
-    openai: "A named voice fixes the timbre. Accent, age, voice and emotion are delivery requests and can vary.",
+    openai: "GPT-Realtime-2.1 mini · Try Marin or Cedar. Compare the recording with your script. Accent, age and emotion can vary.",
     elevenlabs: "Filters select a matching voice from your account. Leave all filters on Any to use ELEVENLABS_VOICE_ID."
   }[engine];
   save();

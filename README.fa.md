@@ -22,9 +22,11 @@
 
 این‌ها پیشنهادهای شروع‌اند. برای ویدیوی فارسی قبل از تولید کامل، تلفظ و هماهنگی زیرنویس را روی یک نمونهٔ کوتاه بسنج. در حالت پرداختی می‌توانی صدای `marin` و `cedar` را مقایسه کنی. [راهنمای مدل‌ها و هزینه‌ها](skills/brief-to-cut/references/model-guide.md) را بخوان. هزینهٔ API جدا از اشتراک ChatGPT است و مدل پیش‌فرض خط فرمان Economy است.
 
+برای [گویندگی اختیاری OpenAI](docs/voice.md#openai) از مدل `gpt-realtime-2.1-mini` استفاده می‌شود. در محیط پایتون پروژه `python -m pip install "websockets>=14.2,<17"` را اجرا کن. اگر واژه‌های متن برگشتی با سناریو فرق داشته باشند، ضبط متوقف می‌شود. پیش از تأیید، به تلفظ نام‌ها و عددها گوش بده. برای ویدیوی آماده به این نصب یا پرداخت نیازی نداری.
+
 ## از ایده تا آپلود خودکار یوتیوب
 
-[دانلود برنامه‌ریز آفلاین](https://github.com/letmefind/ChatGPT-YouTube-AI-Agent/releases/download/v0.8.0/planner.html) · [راهنمای کامل انگلیسی](skills/brief-to-cut/references/channel.md) · [اتصال حساب گوگل](skills/brief-to-cut/references/channel.md#5-connect-your-youtube-channel)
+[دانلود برنامه‌ریز آفلاین](https://github.com/letmefind/ChatGPT-YouTube-AI-Agent/releases/download/v0.8.1/planner.html) · [راهنمای کامل انگلیسی](skills/brief-to-cut/references/channel.md) · [اتصال حساب گوگل](skills/brief-to-cut/references/channel.md#5-connect-your-youtube-channel)
 
 ۱. فایل برنامه‌ریز را در مرورگر باز کن. هر ایده را در یک خط بنویس. منطقهٔ زمانی، تاریخ شروع و فاصلهٔ تکرار را انتخاب کن. با فاصلهٔ سه‌روزه، روز چهارم نوبت ایدهٔ دوم است. وقتی ایده‌ها تمام شوند، برنامه متوقف می‌شود.
 
@@ -55,19 +57,19 @@ python agent.py channel watch runs/channel --upload
 
 ## انتخاب سبک و کارگردانی
 
-[انتخاب‌گر آفلاین](https://github.com/letmefind/ChatGPT-YouTube-AI-Agent/releases/download/v0.8.0/director.html) را دانلود و در مرورگر باز کن. در حالت Auto تنظیمات باقی‌مانده را برنامه انتخاب می‌کند. در حالت Ask me از تو دربارهٔ انتخاب‌های باز می‌پرسد. متن را در چت کپی کن یا تنظیمات، نسبت تصویر و مدت را در فایل direction.json ذخیره کن.
+[انتخاب‌گر آفلاین](https://github.com/letmefind/ChatGPT-YouTube-AI-Agent/releases/download/v0.8.1/director.html) را دانلود و در مرورگر باز کن. در حالت Auto تنظیمات باقی‌مانده را برنامه انتخاب می‌کند. در حالت Ask me از تو دربارهٔ انتخاب‌های باز می‌پرسد. متن را در چت کپی کن یا تنظیمات، نسبت تصویر و مدت را در فایل direction.json ذخیره کن.
 
 [راهنمای اجرای نسخهٔ جدید](skills/brief-to-cut/references/direction.md) شامل کلیپ واقعی، نقشهٔ متحرک، نمایش سند و نمودار است. برای رندر این موارد به Node.js، نصب وابستگی‌ها با npm ci در پوشهٔ skills/brief-to-cut/scripts و FFmpeg نیاز داری. رسانهٔ مجاز هر پلان را باید آماده کرد.
 
 ## آزمایش بازسازی تصویر
 
-[ویدئوی ۳۶ ثانیه‌ای](https://github.com/letmefind/ChatGPT-YouTube-AI-Agent/releases/download/v0.4.0/visual-experiment.mp4) · [نسخهٔ جدید افزونه](https://github.com/letmefind/ChatGPT-YouTube-AI-Agent/releases/download/v0.8.0/brief-to-cut.zip) · [اجرای آزمایش روی عکس دلخواه](docs/experiment.md)
+[ویدئوی ۳۶ ثانیه‌ای](https://github.com/letmefind/ChatGPT-YouTube-AI-Agent/releases/download/v0.4.0/visual-experiment.mp4) · [نسخهٔ جدید افزونه](https://github.com/letmefind/ChatGPT-YouTube-AI-Agent/releases/download/v0.8.1/brief-to-cut.zip) · [اجرای آزمایش روی عکس دلخواه](docs/experiment.md)
 
 برنامه فقط از روی لبه‌ها، ۷۸۴ تکهٔ یک عکس را کنار هم می‌چیند. مدل MobileNet V2 تصویر را قبل و بعد از بازسازی تشخیص می‌دهد. ویدئو نتیجهٔ واقعی را با انیمیشن نمایش می‌دهد و جای قطعات اشتباه را با عکس اصلی مقایسه می‌کند. این آزمایش فعلاً روایت انگلیسی دارد.
 
 ## صداگذاری خودکار
 
-[انتخاب‌گر صدا](https://github.com/letmefind/ChatGPT-YouTube-AI-Agent/releases/download/v0.8.0/voice-studio.html) را دانلود کن و در مرورگر باز کن. می‌توانی به ۹ نمونهٔ صدای مصنوعی گوش بدهی، لهجه، سرعت و موسیقی را انتخاب کنی و فایل `voice.json` را ذخیره کنی. نمونه‌ها به انگلیسی، اسپانیایی، فرانسوی و پرتغالی برزیل هستند.
+[انتخاب‌گر صدا](https://github.com/letmefind/ChatGPT-YouTube-AI-Agent/releases/download/v0.8.1/voice-studio.html) را دانلود کن و در مرورگر باز کن. می‌توانی به ۹ نمونهٔ صدای مصنوعی گوش بدهی، لهجه، سرعت و موسیقی را انتخاب کنی و فایل `voice.json` را ذخیره کنی. نمونه‌ها به انگلیسی، اسپانیایی، فرانسوی و پرتغالی برزیل هستند.
 
 [نمونهٔ آمریکایی](https://github.com/letmefind/ChatGPT-YouTube-AI-Agent/releases/download/v0.3.0/brief-to-cut-demo.mp4) · [نمونهٔ بریتانیایی](https://github.com/letmefind/ChatGPT-YouTube-AI-Agent/releases/download/v0.3.0/brief-to-cut-uk.mp4) · [راهنمای نصب و صداگذاری](docs/voice.md)
 
@@ -95,7 +97,7 @@ python3 agent.py demo --lang fa --render --out runs/first
 
 ## استفاده با ChatGPT
 
-[بستهٔ آمادهٔ افزونه](https://github.com/letmefind/ChatGPT-YouTube-AI-Agent/releases/download/v0.8.0/brief-to-cut.zip) را بگیر یا آن را خودت بساز. با اجرای `python3 tools/package.py` بستهٔ افزونه در `dist/brief-to-cut.zip` ساخته می‌شود. در نسخهٔ وب اگر گزینهٔ **Plugins → Add ZIP file** را داری، همین بسته را وارد کن. برای Codex می‌توانی پوشهٔ `skills/brief-to-cut` را به `.agents/skills/` در پروژه‌ات کپی کنی.
+[بستهٔ آمادهٔ افزونه](https://github.com/letmefind/ChatGPT-YouTube-AI-Agent/releases/download/v0.8.1/brief-to-cut.zip) را بگیر یا آن را خودت بساز. با اجرای `python3 tools/package.py` بستهٔ افزونه در `dist/brief-to-cut.zip` ساخته می‌شود. در نسخهٔ وب اگر گزینهٔ **Plugins → Add ZIP file** را داری، همین بسته را وارد کن. برای Codex می‌توانی پوشهٔ `skills/brief-to-cut` را به `.agents/skills/` در پروژه‌ات کپی کنی.
 
 نمونهٔ درخواست برای دستیار
 
@@ -123,7 +125,7 @@ python3 agent.py build runs/plan.json --assets runs/media --render --out runs/my
 python3 agent.py produce "شبکه خانگی" --lang fa --research --region SE --images --voice elevenlabs --out runs/pilot
 ~~~
 
-- `OPENAI_API_KEY` برای نوشتن سناریو و تولید تصاویر لازم است.
+- `OPENAI_API_KEY` برای تولید سناریو، تصویر یا گویندگی از طریق API شرکت OpenAI لازم است.
 - `YOUTUBE_API_KEY` برای جست‌وجوی ویدئوهای تازه لازم است. با `--research` عنوان‌های عمومی برای ایده‌پردازی به OpenAI ارسال می‌شوند.
 - برای گویندگی ابری، `ELEVENLABS_API_KEY` و `ELEVENLABS_VOICE_ID` را تنظیم کن. در صورت نصب eSpeak NG می‌توانی از `--voice espeak` استفاده کنی.
 - با حذف `--images` از گرافیک متحرک و با حذف `--voice elevenlabs` از خروجی بی‌صدا استفاده می‌شود.

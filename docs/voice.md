@@ -1,6 +1,6 @@
 # Voice Studio
 
-[Brief to Cut](../README.md) · [Download the voice picker](https://github.com/letmefind/ChatGPT-YouTube-AI-Agent/releases/download/v0.8.0/voice-studio.html) · [American English demo](https://github.com/letmefind/ChatGPT-YouTube-AI-Agent/releases/download/v0.3.0/brief-to-cut-demo.mp4) · [British English demo](https://github.com/letmefind/ChatGPT-YouTube-AI-Agent/releases/download/v0.3.0/brief-to-cut-uk.mp4) · [Spanish demo](https://github.com/letmefind/ChatGPT-YouTube-AI-Agent/releases/download/v0.3.0/brief-to-cut-es.mp4)
+[Brief to Cut](../README.md) · [Download the voice picker](https://github.com/letmefind/ChatGPT-YouTube-AI-Agent/releases/download/v0.8.1/voice-studio.html) · [American English demo](https://github.com/letmefind/ChatGPT-YouTube-AI-Agent/releases/download/v0.3.0/brief-to-cut-demo.mp4) · [British English demo](https://github.com/letmefind/ChatGPT-YouTube-AI-Agent/releases/download/v0.3.0/brief-to-cut-uk.mp4) · [Spanish demo](https://github.com/letmefind/ChatGPT-YouTube-AI-Agent/releases/download/v0.3.0/brief-to-cut-es.mp4)
 
 Start with the same line in several voices. Listen to the pauses and the pronunciation of the key words. Then try the first two shots of your own script before committing to a full video.
 
@@ -61,15 +61,25 @@ The script and voice profile must share a language. `--lang` chooses the languag
 
 ### OpenAI
 
-Set `OPENAI_API_KEY` in your environment. The following preview sends the excerpt and delivery instructions to [OpenAI's Speech API](https://developers.openai.com/api/docs/guides/text-to-speech/) using `gpt-4o-mini-tts`. It incurs API charges. The selected speaker sets the base voice. A particular accent or age is a direction and can vary.
+The optional OpenAI voice engine uses [GPT-Realtime-2.1 mini](https://developers.openai.com/api/docs/models/gpt-realtime-2.1-mini) over a [WebSocket](https://developers.openai.com/api/docs/guides/realtime-websocket). Install the voice client in your active Python environment. You can list the built-in voices without connecting.
 
 ~~~sh
+python3 -m pip install "websockets>=14.2,<17"
 python3 agent.py voices --voice openai
+~~~
+
+Set `OPENAI_API_KEY` privately. The following preview and render **incur API charges**. Each take sends its text, speaker, speed and delivery instructions in a separate session. Compare `marin` and `cedar` before committing to a long script. Age, emotion and accent are directions and can vary.
+
+~~~sh
 python3 agent.py preview --voice openai --speaker cedar --accent british --age middle_aged --style documentary --emotion curious --speed 0.95 --music glow --out runs/narrator
 python3 agent.py demo --render --voice openai --profile runs/narrator/voice.json --out runs/documentary
 ~~~
 
 Delivery choices are `natural`, `documentary`, `educational`, `cinematic`, `shorts` and `news`. Emotions are `neutral`, `warm`, `curious`, `calm`, `excited`, `serious` and `playful`. Speech speed ranges from 0.70 to 1.20 across engines.
+
+**Check the read.** The worker waits for completed audio and compares the service transcript to the script using normalized words. Missing or changed words stop that build without an automatic retry. Write numbers as spoken words and review acronyms if a line fails. The check ignores differences such as capitalization and most punctuation. It cannot catch every mispronunciation or verify the actual recording. Listen to the full audio alongside the script before approval. A new render can bill previously generated takes again.
+
+**Upgrading from 0.8.0 or earlier?** The [Speech API models retire on January 6, 2027](https://developers.openai.com/api/docs/deprecations). Recreate profiles using `fable`, `nova` or `onyx` with a supported speaker. Check [Realtime pricing](https://developers.openai.com/api/docs/pricing) and [API data controls](https://developers.openai.com/api/docs/guides/your-data) before sending scripts.
 
 ### ElevenLabs
 

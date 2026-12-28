@@ -126,7 +126,9 @@ Use the local photo experiment only when its subject and method fit the request.
   Use `--profile PATH_TO_VOICE_JSON` with `build PLAN --render` to reuse it, or use
   voice flags directly for a requested full render. Add `--music glow` for a light
   instrumental, `--music score` for a shot-timed original bed on directed cuts with NumPy, or `--music PATH` for a permitted WAV or MP3. Respect requests for silence.
-- For expressive direction use `--voice openai` with style and emotion. For an
+- For expressive direction use `--voice openai` with style and emotion. Follow the
+  [Realtime setup](references/voice.md) and check the full recording against the script.
+  Stop on a transcript mismatch. Never retry a paid take without permission. For an
   ElevenLabs catalog query, use `voices --voice elevenlabs` only when requested.
   Both cloud engines need explicit authorization for each scope of usage. Never treat a
   saved profile as permission to spend money. Never silently substitute a paid engine.

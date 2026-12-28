@@ -1,8 +1,8 @@
 # Which model should I choose?
 
-[Project home](https://github.com/letmefind/ChatGPT-YouTube-AI-Agent/) · [Channel planner](https://github.com/letmefind/ChatGPT-YouTube-AI-Agent/releases/download/v0.8.0/planner.html) · [Automation setup](channel.md)
+[Project home](https://github.com/letmefind/ChatGPT-YouTube-AI-Agent/) · [Channel planner](https://github.com/letmefind/ChatGPT-YouTube-AI-Agent/releases/download/v0.8.1/planner.html) · [Automation setup](channel.md)
 
-**Checked December 24, 2026.** These are editorial starting points based on the published capabilities of the models. We have not run a blinded video comparison or measured viewer retention. The model picker can vary by plan and workspace. Check the linked sources before a large run.
+**Checked December 28, 2026.** These are editorial starting points based on the published capabilities of the models. We have not run a blinded video comparison or measured viewer retention. The model picker can vary by plan and workspace. Check the linked sources before a large run.
 
 ## Simple Mode in ChatGPT
 
@@ -44,7 +44,7 @@ With `--preset auto`, a wide or vertical episode uses **both** Quality choices. 
 | --- | --- | --- |
 | Script | Supply `plan.json` from chat | `--paid-draft` sends the topic and notes to the Responses API when the plan is missing. |
 | Footage and illustrations | Supply permitted clips or a local catalog | `--paid-images` generates missing stills from the shot descriptions. The renderer animates and edits them. |
-| Narration | Your recordings or [a compatible local voice](voice.md) | `--paid-voice openai` plus a matching profile sends each narration line to `gpt-4o-mini-tts`. Try `marin` and `cedar`. |
+| Narration | Your recordings or [a compatible local voice](voice.md) | `--paid-voice openai` plus a matching profile sends each narration line to `gpt-realtime-2.1-mini`. Try `marin` and `cedar`. |
 | Upload | Use Studio yourself or approve a queued video | No OpenAI generation request is required for YouTube submission. |
 
 For a documentary, reserve generated stills for illustration. Match source footage, screen recordings, maps or charts to claims. A still of a server cannot show how a connection changes. Keep local footage and the queue's automatic illustration pass separate.
@@ -65,6 +65,12 @@ python agent.py channel tick runs/channel --build --job 001-short-1 --preset bal
 
 ~~~sh
 python agent.py channel watch runs/channel --build --preset auto --paid-draft --paid-images --profile runs/listen/voice.json
+~~~
+
+**Optional cloud setup.** Install the voice client once inside your Python environment. Realtime uses one WebSocket session per take. See the [voice guide](voice.md) for transcript checks and profile compatibility.
+
+~~~sh
+python -m pip install "websockets>=14.2,<17"
 ~~~
 
 **Optional paid Persian narration.** Set the schedule language to Persian (`fa`). Listen to this short paid preview first. The same setup works in English with `--lang en` and English text. Test names, numbers and pauses in the language you will use.
@@ -91,5 +97,5 @@ The old default `gpt-5-mini` was retired on December 11, 2026. Remove explicit r
 
 - [ChatGPT model picker](https://help.openai.com/en/articles/20001354-choosing-a-model-in-chatgpt) and [plan-specific reasoning levels](https://help.openai.com/en/articles/20001733-bringing-chat-and-work-together-in-chatgpt)
 - [OpenAI API models](https://developers.openai.com/api/docs/models), [reasoning controls](https://developers.openai.com/api/docs/guides/reasoning), [pricing](https://developers.openai.com/api/docs/pricing) and [retired models](https://developers.openai.com/api/docs/deprecations)
-- [Image API parameters](https://developers.openai.com/api/reference/resources/images/methods/generate), [Sunburst](https://developers.openai.com/api/docs/models/gpt-image-2.6-sunburst), [Flare](https://developers.openai.com/api/docs/models/gpt-image-2.6-flare) and [speech models and voices](https://developers.openai.com/api/docs/guides/text-to-speech)
+- [Image API parameters](https://developers.openai.com/api/reference/resources/images/methods/generate), [Sunburst](https://developers.openai.com/api/docs/models/gpt-image-2.6-sunburst), [Flare](https://developers.openai.com/api/docs/models/gpt-image-2.6-flare) and [Realtime voices](https://developers.openai.com/api/docs/guides/realtime-conversations) and [GPT-Realtime-2.1 mini](https://developers.openai.com/api/docs/models/gpt-realtime-2.1-mini)
 - [ChatGPT Plus and separate API billing](https://help.openai.com/en/articles/6950777-what-is-chatgpt-plus)

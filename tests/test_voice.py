@@ -11,17 +11,34 @@ import subprocess
 import sys
 import tempfile
 import unittest
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
 import wave
 from zipfile import ZipFile
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "skills/brief-to-cut/scripts"))
 sys.path.insert(0, str(ROOT))
-from studio import audio, cli, editor, media, models, online, plan, sampler, voice
+from studio import audio, cli, editor, models, online, plan, realtime, sampler, voice
 from tools.package import package
 
 MEDIA = bool(shutil.which("ffmpeg") and shutil.which("ffprobe"))
+
+
+PCM = b"\x00\x10" * 4800
+
+
+def events(text, pcm=PCM, status="completed"):
+    yield json.dumps({"type": "session.created"})
+    yield json.dumps({"type": "session.updated"})
+    yield json.dumps({"type": "conversation.item.done"})
+    yield json.dumps({"type": "response.created", "response": {"id": "r"}})
+    for chunk in (pcm[:2400], pcm[2400:]):
+        yield json.dumps({"type": "response.output_audio.delta", "response_id": "r",
+                          "delta": base64.b64encode(chunk).decode()})
+    yield json.dumps({"type": "response.output_audio.done", "response_id": "r"})
+    yield json.dumps({"type": "response.output_audio_transcript.done", "response_id": "r",
+                      "transcript": text})
+    yield json.dumps({"type": "response.done", "response": {"status": status, "id": "r"}})
 
 
 class VoiceTests(unittest.TestCase):
@@ -65,21 +82,86 @@ class VoiceTests(unittest.TestCase):
             voice.options(args, "fr")
 
     @patch.dict(os.environ, {"OPENAI_API_KEY": "fixture-openai"})
-    @patch.object(online, "call")
-    def test_openai_directions(self, call):
-        call.return_value = (b"RIFF1234WAVEdata", None)
+    @patch.object(realtime, "connector")
+    def test_openai_directions(self, connector):
+        connect = connector.return_value
+        socket = connect.return_value.__enter__.return_value
+        socket.recv.side_effect = events("WHERE is the moon.")
         cfg = voice.resolve(voice.Voice(engine="openai", accent="british", gender="male",
                                         age="middle_aged", emotion="curious", style="documentary", speed=.92))
         sound, marks = voice.synthesize(cfg, "Where is the moon?", self.root)
         self.assertTrue(sound.exists())
         self.assertIsNone(marks)
-        url, headers, body = call.call_args.args
-        self.assertEqual(url, "https://api.openai.com/v1/audio/speech")
+        url, = connect.call_args.args
+        headers = connect.call_args.kwargs["additional_headers"]
+        setup, item, response = [json.loads(c.args[0]) for c in socket.send.call_args_list]
+        body = setup["session"]
+        self.assertEqual(body["type"], "realtime")
+        self.assertEqual(item["item"]["content"], [{"text": "Where is the moon?", "type": "input_text"}])
+        self.assertEqual(response, {"type": "response.create", "response": {"output_modalities": ["audio"]}})
+        self.assertEqual(url, "wss://api.openai.com/v1/realtime?model=gpt-realtime-2.1-mini")
         self.assertEqual(headers["Authorization"], "Bearer fixture-openai")
-        self.assertEqual((body["voice"], body["speed"], body["response_format"]), ("cedar", .92, "wav"))
+        self.assertEqual(body["audio"]["output"], dict(
+            voice="cedar", speed=.92, format={"type": "audio/pcm", "rate": 24000}))
+        with wave.open(str(sound)) as wav:
+            self.assertEqual(wav.getparams()[:4], (1, 2, 24000, 4800))
+            self.assertEqual(wav.readframes(4800), PCM)
         for word in ("curious", "british", "middle-aged", "documentary", "English"):
             self.assertIn(word, body["instructions"])
         self.assertNotIn("fixture-openai", json.dumps(cfg.public()))
+
+    def test_persian_transcript_and_mismatches(self):
+        socket = MagicMock()
+        text = "چرا ۲ درخواست؟"
+        socket.recv.side_effect = events("چرا 2 درخواست")
+        self.assertEqual(realtime._take(socket, text, "marin", 1, "Read"), PCM)
+        for transcript in ("چرا ۳ درخواست؟", "چرا درخواست", "چرا ۲ درخواست؟ تمام.", "", None):
+            with self.subTest(transcript=transcript):
+                socket.recv.side_effect = events(transcript)
+                with self.assertRaisesRegex(realtime.TakeError, "transcript"):
+                    realtime._take(socket, text, "marin", 1, "Read")
+
+    @patch.object(realtime, "connector")
+    def test_unusable_turns_never_retry_or_write_partial_audio(self, connector):
+        connect = connector.return_value
+        socket = connect.return_value.__enter__.return_value
+        responses = [
+            list(events("Read this.", status="cancelled")),
+            list(events("Read this.", status="incomplete")),
+            list(events("Read this.", status="failed")),
+            list(events("Read this.", pcm=b"odd")),
+            list(events("Read this.", pcm=b"")),
+            list(events("Read this."))[:-1],
+            [json.dumps({"type": "error", "message": "do not log this"})],
+            [TimeoutError("do not log this")],
+        ]
+        for n, response in enumerate(responses, 1):
+            with self.subTest(attempt=n):
+                socket.recv.side_effect = response
+                with self.assertRaises((ValueError, RuntimeError)) as caught:
+                    realtime.speech("Read this.", "marin", 1, "Narrate", self.target, "test-key")
+                self.assertNotIn("do not log this", str(caught.exception))
+                self.assertNotIn("test-key", str(caught.exception))
+                self.assertFalse(self.target.exists())
+                self.assertEqual(connect.call_count, n)
+
+    @patch.dict(sys.modules, {"websockets.sync.client": None})
+    def test_voice_library_optional(self):
+        self.assertIn({"speaker": "marin"}, self.command("voices", "--voice", "openai"))
+        with self.assertRaisesRegex(ValueError, "websockets"):
+            realtime.connector()
+        with self.assertRaisesRegex(ValueError, "Unknown OpenAI voice"):
+            voice.resolve(voice.Voice(engine="openai", speaker="nova"))
+
+    @patch.dict(os.environ, {"OPENAI_API_KEY": "fixture"})
+    @patch.object(realtime, "connector")
+    def test_mismatch_reports_take_without_script(self, connector):
+        socket = connector.return_value.return_value.__enter__.return_value
+        socket.recv.side_effect = events("wrong words")
+        with self.assertRaisesRegex(ValueError, "take 3") as caught:
+            audio.record(voice.Voice(engine="openai", speaker="marin"), "private text", self.root, 3)
+        self.assertNotIn("private text", str(caught.exception))
+        self.assertNotIn("wrong words", str(caught.exception))
 
     @patch.dict(os.environ, {"ELEVENLABS_API_KEY": "fixture-eleven"})
     @patch.object(online, "call")
@@ -161,10 +243,13 @@ class VoiceTests(unittest.TestCase):
 
     @unittest.skipUnless(MEDIA, "FFmpeg missing")
     @patch.dict(os.environ, {"OPENAI_API_KEY": "test-key"})
-    @patch.object(online, "call")
-    def test_preview_mix_and_reuse(self, call):
-        call.return_value = (self.signal("test.wav", 12).read_bytes(), None)
-        out = self.command("preview", "--voice", "openai", "--accent", "australian",
+    @patch.object(realtime, "connector")
+    def test_preview_mix_and_reuse(self, connector):
+        call = connector.return_value
+        pcm = subprocess.check_output(["ffmpeg", "-v", "error", "-f", "lavfi", "-i",
+                                       "sine=frequency=340:duration=12", "-ar", "24000", "-f", "s16le", "-"])
+        call.return_value.__enter__.return_value.recv.side_effect = events("Hello", pcm)
+        out = self.command("preview", "--text", "Hello", "--voice", "openai", "--accent", "australian",
                            "--music", "glow", "--emotion", "warm", "--out", self.target)
         with wave.open(out["preview"], "rb") as wav:
             self.assertEqual((wav.getnchannels(), wav.getframerate()), (2, 48000))

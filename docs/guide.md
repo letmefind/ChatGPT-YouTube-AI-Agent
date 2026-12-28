@@ -37,7 +37,7 @@ The sample includes five original illustrations. Open `index.html` in the output
 
 ## ChatGPT and Codex
 
-Use the [published plugin ZIP](https://github.com/letmefind/ChatGPT-YouTube-AI-Agent/releases/download/v0.8.0/brief-to-cut.zip), or build it with `python3 tools/package.py`. In ChatGPT on the web, choose **Plugins → Add ZIP file** if available and select `brief-to-cut.zip`. Account and runtime support vary. See [OpenAI's plugin guide](https://help.openai.com/en/articles/20001256-plugins-in-chatgpt).
+Use the [published plugin ZIP](https://github.com/letmefind/ChatGPT-YouTube-AI-Agent/releases/download/v0.8.1/brief-to-cut.zip), or build it with `python3 tools/package.py`. In ChatGPT on the web, choose **Plugins → Add ZIP file** if available and select `brief-to-cut.zip`. Account and runtime support vary. See [OpenAI's plugin guide](https://help.openai.com/en/articles/20001256-plugins-in-chatgpt).
 
 In Codex, copy the folder `skills/brief-to-cut` into `.agents/skills/` in your project and mention `$brief-to-cut`. The skill includes its own Python entry point and references. When working directly inside that folder use `python3 scripts/agent.py` in place of `python3 agent.py`.
 
@@ -72,12 +72,12 @@ Set a [runtime](../skills/brief-to-cut/references/direction.md#requested-runtime
 | `discover` or `produce --research` | `YOUTUBE_API_KEY` | Search query, region, language and time window to YouTube Data API v3 |
 | `draft --ai` or `produce` | `OPENAI_API_KEY` | Topic, notes, any selected reference and observations, and optionally recent public titles to the Responses API |
 | `illustrate` or `produce --images` | `OPENAI_API_KEY` | One visual prompt per missing media scene to the image API |
-| `--voice openai` | `OPENAI_API_KEY` | Preview text or scene narration, speaker, speed and directions to OpenAI |
+| `--voice openai` | `OPENAI_API_KEY` | Preview text or scene narration, speaker, speed and directions to [OpenAI Realtime](voice.md#openai) |
 | `--voice elevenlabs` | `ELEVENLABS_API_KEY` plus voice ID or filters | Filters for account voice queries, narration, speed, language and speaker for synthesis |
 | `setup-vision` | Optional local setup | Requests classifier weights, class names and the example photograph from GitHub and Wikimedia |
 | `setup-kokoro` | Optional local setup | Requests two model files from GitHub without sending narration |
 | `channel tick` or `watch` with `--paid-draft` or `--paid-images` | `OPENAI_API_KEY` | Brief and notes for missing plans or visual prompts for missing illustrations to OpenAI |
-| `channel tick` or `watch` with `--paid-voice openai` and matching profile | `OPENAI_API_KEY` | Scene narration and performance directions to OpenAI |
+| `channel tick` or `watch` with `--paid-voice openai` and matching profile | `OPENAI_API_KEY` | Scene narration and performance directions to [OpenAI Realtime](voice.md#openai) |
 | `channel import` | Local FFmpeg and ffprobe | No network request. The copied MP4 waits for review. |
 | `channel connect` and approved `--upload` | Desktop OAuth client and local refresh token | Consent, channel lookup and token refresh with Google. Approved MP4, metadata and schedule to YouTube |
 | Confirmed one-off `upload` | `YOUTUBE_OAUTH_TOKEN` | Reviewed MP4, metadata and audience settings to YouTube |

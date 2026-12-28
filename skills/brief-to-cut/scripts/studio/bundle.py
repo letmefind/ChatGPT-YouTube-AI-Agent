@@ -108,6 +108,10 @@ def build(plan, output, render=False, voice="none", assets=None, *, cfg=None, mu
                                                "\n".join(plan["sources"])) if x)
         if voice != "none":
             dump(stage / "voice.json", cfg.public())
+        if voice == "openai":
+            report["review_notes"].append(
+                "Compare each recording with the script, including names and numbers. "
+                "The provider transcript check cannot verify pronunciation or the actual audio.")
         if voice not in ("none", "files"):
             description += "\n\n" + LANGUAGES[lang]["disclosure"]
         if len(description.encode()) > 5000:
