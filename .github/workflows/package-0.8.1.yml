@@ -12,24 +12,22 @@ env:
 
 jobs:
   verify:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
     timeout-minutes: 12
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          ref: bc40144ccbcada8c8303e146d7ed9fdefce97bb4
-          persist-credentials: false
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
-        with:
-          python-version: '3.12'
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
-        with:
-          node-version: '24'
+      - name: Fetch the pinned public source
+        run: |
+          git init -q
+          git fetch --no-tags --depth=1 https://github.com/letmefind/ChatGPT-YouTube-AI-Agent.git "$SOURCE"
+          git checkout --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$SOURCE"
       - name: Install test dependencies
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y --no-install-recommends ffmpeg fonts-dejavu-core
-          python -m pip install google-auth-oauthlib==1.6.0 websockets==16.1.1 numpy
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/python" -m pip install google-auth-oauthlib==1.6.0 "websockets>=14.2,<17" numpy
+          echo "$RUNNER_TEMP/venv/bin" >> "$GITHUB_PATH"
           npm ci --prefix skills/brief-to-cut/scripts --ignore-scripts
       - name: Run offline tests
         run: python -m unittest discover -s tests -v
@@ -42,15 +40,17 @@ jobs:
 
   publish:
     needs: verify
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
     permissions:
       contents: write
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          ref: bc40144ccbcada8c8303e146d7ed9fdefce97bb4
-          persist-credentials: false
+      - name: Fetch the tested public source
+        run: |
+          git init -q
+          git remote add origin https://github.com/letmefind/ChatGPT-YouTube-AI-Agent.git
+          git fetch --no-tags --depth=1 origin "$SOURCE"
+          git checkout --detach FETCH_HEAD
       - name: Build from the tested source
         run: |
           test "$(git rev-parse HEAD)" = "$SOURCE"
